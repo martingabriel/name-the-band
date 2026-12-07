@@ -4,7 +4,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { BANDS, REMOVED_BANDS } from "../src/lib/bands";
+import { BANDS, REMOVED_BANDS, SONG_LIMITS, songPool } from "../src/lib/bands";
 import { DeezerTrackSource } from "../src/lib/deezer/client";
 import { runMigrations } from "../src/lib/db/migrate";
 import { databasePath, openDatabase } from "../src/lib/db/open";
@@ -33,9 +33,13 @@ async function main() {
 
   const bands = BANDS.map((band) => ({
     band,
-    tracks: [...(tracksByBand.get(band.id) ?? [])].sort((a, b) => b.rank - a.rank),
+    tracks: songPool(band.id, tracksByBand.get(band.id) ?? []),
+    available: (tracksByBand.get(band.id) ?? []).length,
     instrumental: (raw.get(band.id) ?? []).filter((t) => isInstrumental(t)),
   }));
+  /** "5 of 48" for a band with a song limit, otherwise just the count. */
+  const songCount = (b: (typeof bands)[number]) =>
+    SONG_LIMITS.has(b.band.id) ? `${b.tracks.length} of ${b.available}` : String(b.tracks.length);
   const playable = bands.filter((b) => b.tracks.length > 0);
   const total = playable.reduce((n, b) => n + b.tracks.length, 0);
   const perGame = TOTAL_ROUNDS / playable.length;
@@ -75,6 +79,7 @@ async function main() {
     `- • can be the **answer** on Medium and Hard (the band's ${CORRECT_POOL_SIZE} most popular songs)`,
     "- no mark: appears only as a **wrong option** on Medium and Hard",
     "- Popularity is Deezer's `rank`; higher is more popular.",
+    `- "5 of 48": the band is limited to its 5 most popular songs (${SONG_LIMITS.size} bands have a limit).`,
     "",
     "## Overview",
     "",
@@ -84,7 +89,7 @@ async function main() {
       .sort((a, b) => a.band.name.localeCompare(b.band.name))
       .map(
         (b) =>
-          `| ${b.band.name} | ${b.tracks.length} | ${
+          `| ${b.band.name} | ${songCount(b)} | ${
             b.tracks
               .slice(0, EASY)
               .map((t) => t.title.replace(/\|/g, "\\|"))
@@ -96,10 +101,9 @@ async function main() {
     "",
   ];
 
-  for (const { band, tracks, instrumental } of [...bands].sort((a, b) =>
-    a.band.name.localeCompare(b.band.name),
-  )) {
-    lines.push(`### ${band.name} (${tracks.length})`, "");
+  for (const entry of [...bands].sort((a, b) => a.band.name.localeCompare(b.band.name))) {
+    const { band, tracks, instrumental } = entry;
+    lines.push(`### ${band.name} (${songCount(entry)})`, "");
     if (tracks.length === 0) lines.push("No songs.", "");
     tracks.forEach((t, i) => {
       const mark = i < EASY ? "★" : i < CORRECT_POOL_SIZE ? "•" : "  ";

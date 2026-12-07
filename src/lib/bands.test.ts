@@ -1,15 +1,49 @@
 import { describe, expect, it } from "vitest";
 import seed from "../data/metalcore-bands.json";
-import { BANDS, REMOVED_BANDS } from "./bands";
+import { BANDS, REMOVED_BANDS, SONG_LIMITS, songPool } from "./bands";
+import type { CachedTrack } from "./tracks/types";
+
+const track = (id: number, rank: number): CachedTrack => ({
+  id,
+  bandId: 536,
+  title: `Song ${id}`,
+  albumTitle: "",
+  coverUrl: null,
+  rank,
+});
 
 describe("band list", () => {
   it("is the metalcore seed list without the removed bands", () => {
     expect(seed.bands).toHaveLength(92);
     expect(BANDS).toHaveLength(92 - REMOVED_BANDS.size);
     const names = BANDS.map((b) => b.name);
-    for (const removed of ["Halestorm", "Jutes", "Black Tide"]) {
+    for (const removed of ["Halestorm", "Jutes", "Black Tide", "Caliban"]) {
       expect(names).not.toContain(removed);
     }
     expect(names).toContain("Architects");
+  });
+
+  it("has song limits only for bands in the game", () => {
+    expect(SONG_LIMITS.size).toBe(29);
+    for (const [id, { name, songs }] of SONG_LIMITS) {
+      expect(BANDS.find((b) => b.id === id)?.name).toBe(name);
+      expect(songs).toBeGreaterThan(0);
+    }
+    expect(SONG_LIMITS.get(536)).toEqual({ name: "Machine Head", songs: 5 });
+    expect(SONG_LIMITS.get(390124)).toEqual({ name: "Ice Nine Kills", songs: 25 });
+  });
+});
+
+describe("songPool", () => {
+  it("keeps a limited band's N most popular songs, most popular first", () => {
+    const tracks = [10, 70, 30, 90, 50, 20, 80].map((rank, i) => track(i + 1, rank));
+    // Machine Head is limited to 5 songs.
+    expect(songPool(536, tracks).map((t) => t.rank)).toEqual([90, 80, 70, 50, 30]);
+  });
+
+  it("keeps every song of a band without a limit", () => {
+    const tracks = [10, 70, 30].map((rank, i) => track(i + 1, rank));
+    // Architects has no limit.
+    expect(songPool(159126, tracks).map((t) => t.rank)).toEqual([70, 30, 10]);
   });
 });

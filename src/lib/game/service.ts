@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, isNotNull, avg } from "drizzle-orm";
-import { BANDS } from "../bands";
+import { BANDS, songPools } from "../bands";
 import type { TrackSource } from "../deezer/client";
 import { DeezerError } from "../deezer/http";
 import type { AppDatabase, DbOrTx } from "../db/open";
@@ -145,7 +145,8 @@ function generateRound(deps: GameDeps, game: Game, number: number): Promise<Roun
 async function buildRound(deps: GameDeps, game: Game, number: number): Promise<Round> {
   const { db, source } = deps;
   const rng = deps.rng ?? Math.random;
-  const { tracksByBand } = await loadAllBandTracks(db, source, BANDS);
+  // Each band's songs, cut to its song limit (see SONG_LIMITS in bands.ts).
+  const tracksByBand = songPools((await loadAllBandTracks(db, source, BANDS)).tracksByBand);
   const previous = roundsOf(db, game.id);
   const excluded = new Set<number>();
 

@@ -6,6 +6,7 @@ import { games, rounds } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 import { normalizeTitle } from "../tracks/song-key";
 import type { CachedTrack } from "../tracks/types";
+import { SONG_LIMITS, songPool } from "../bands";
 import { DIFFICULTY_SETTINGS, EDGE_MARGIN_MS, PREVIEW_MS } from "./config";
 import { seededRng } from "./random";
 import {
@@ -250,6 +251,32 @@ describe("game service", () => {
     expect(bestScores(db, PLAYER, "easy").entries).toEqual([]);
     expect(bestScores(db, OTHER, "hard").entries).toEqual([]);
   }, 20_000);
+
+  it("uses only a limited band's N most popular songs", async () => {
+    const topN = new Map<number, Set<number>>();
+    for (const [bandId, { songs }] of SONG_LIMITS) {
+      const tracks = await source.source.artistTopTracks(bandId);
+      topN.set(bandId, new Set(songPool(bandId, tracks).map((t) => t.id)));
+      expect(topN.get(bandId)!.size).toBe(Math.min(songs, tracks.length));
+    }
+    let checked = 0;
+    for (let g = 0; g < 20; g++) {
+      const { game } = await createGame(deps, { playerId: PLAYER, difficulty: "hard" });
+      for (let n = 1; n <= 10; n++) {
+        if (n > 1) await getQuestion(deps, { gameId: game.id, playerId: PLAYER, number: n });
+        answerRound(db, { gameId: game.id, playerId: PLAYER, round: n, optionIndex: 0 });
+      }
+    }
+    for (const round of db.select().from(rounds).all()) {
+      for (const option of round.options) {
+        const allowed = topN.get(option.bandId);
+        if (!allowed) continue;
+        expect(allowed.has(option.trackId), `${option.bandName} – ${option.title}`).toBe(true);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
+  }, 30_000);
 
   it("uses the clip length of each difficulty", () => {
     expect(DIFFICULTY_SETTINGS.easy).toMatchObject({ clipMs: 3000, maxReplays: 3 });
