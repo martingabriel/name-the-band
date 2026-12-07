@@ -2,6 +2,9 @@
  * Finds instrumental songs among every band's cached top tracks and writes
  * src/data/instrumental-songs.json. `npm run instrumentals`
  *
+ * Name bands to check only those and merge the result into the existing list, e.g.
+ * `npm run instrumentals -- RED "Some Band"` (the full run takes about half an hour).
+ *
  * Deezer has no "instrumental" flag, so this asks LRCLIB (lrclib.net, a free
  * lyrics database) about each song. A song counts as instrumental when most
  * LRCLIB entries with the same artist and title (at least 75 %) are marked
@@ -60,20 +63,30 @@ async function lrclib(artist: string, title: string) {
   throw new Error(`LRCLIB kept failing for ${artist} – ${title}`);
 }
 
+type ListedSong = { bandId: number; band: string; title: string; votes: string };
+
 async function main() {
+  const only = process.argv.slice(2).map(normalizeArtist);
+  const bands = only.length ? BANDS.filter((b) => only.includes(normalizeArtist(b.name))) : BANDS;
+  if (only.length && bands.length !== only.length) {
+    throw new Error(`Not all named bands are in the game: ${process.argv.slice(2).join(", ")}`);
+  }
+  const previous: { checked: number; unknown: number; songs: ListedSong[] } = fs.existsSync(OUT)
+    ? JSON.parse(fs.readFileSync(OUT, "utf8"))
+    : { checked: 0, unknown: 0, songs: [] };
   const db = openDatabase();
   runMigrations(db);
   const { tracksByBand } = await loadAllBandTracks(db, new DeezerTrackSource(), BANDS);
   db.$client.close();
 
-  const jobs = BANDS.flatMap((band) =>
+  const jobs = bands.flatMap((band) =>
     (tracksByBand.get(band.id) ?? [])
       .filter((t) => !hasInstrumentalLabel(t))
       .map((t) => ({ band, title: t.title })),
   );
   console.log(`Checking ${jobs.length} songs on LRCLIB…`);
 
-  const found: { bandId: number; band: string; title: string; votes: string }[] = [];
+  const found: ListedSong[] = [];
   let unknown = 0;
   let done = 0;
   let next = 0;
@@ -104,16 +117,24 @@ async function main() {
   }
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 
-  found.sort((a, b) => a.band.localeCompare(b.band) || a.title.localeCompare(b.title));
+  // A partial run replaces the checked bands' entries and keeps everyone else's.
+  const checkedIds = new Set(bands.map((b) => b.id));
+  const songs = [
+    ...(only.length ? previous.songs.filter((s) => !checkedIds.has(s.bandId)) : []),
+    ...found,
+  ].sort((a, b) => a.band.localeCompare(b.band) || a.title.localeCompare(b.title));
   const output = {
-    source: "lrclib.net (majority of matching entries marked instrumental)",
+    source: "lrclib.net (at least 75 % of matching entries marked instrumental)",
     generatedAt: new Date().toISOString(),
-    checked: jobs.length,
-    unknown,
-    songs: found,
+    checked: (only.length ? previous.checked : 0) + jobs.length,
+    unknown: (only.length ? previous.unknown : 0) + unknown,
+    songs,
   };
   fs.writeFileSync(OUT, JSON.stringify(output, null, 2) + "\n");
-  console.log(`\n${found.length} instrumental songs, ${unknown} unknown to LRCLIB → ${OUT}`);
+  console.log(
+    `\n${found.length} instrumental songs in ${jobs.length} checked ` +
+      `(${unknown} unknown to LRCLIB); ${songs.length} on the list → ${OUT}`,
+  );
 }
 
 void main();

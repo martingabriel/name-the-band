@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import seed from "../data/metalcore-bands.json";
-import { BANDS, REMOVED_BANDS, SONG_LIMITS, songPool } from "./bands";
+import { ADDED_BANDS, BANDS, REMOVED_BANDS, SONG_LIMITS, songPool } from "./bands";
 import type { CachedTrack } from "./tracks/types";
 
 const track = (id: number, rank: number): CachedTrack => ({
@@ -13,14 +13,16 @@ const track = (id: number, rank: number): CachedTrack => ({
 });
 
 describe("band list", () => {
-  it("is the metalcore seed list without the removed bands", () => {
+  it("is the metalcore seed list, without the removed bands, plus the added ones", () => {
     expect(seed.bands).toHaveLength(92);
-    expect(BANDS).toHaveLength(92 - REMOVED_BANDS.size);
+    expect(BANDS).toHaveLength(92 - REMOVED_BANDS.size + ADDED_BANDS.length);
+    expect(new Set(BANDS.map((b) => b.id)).size).toBe(BANDS.length);
     const names = BANDS.map((b) => b.name);
     for (const removed of ["Halestorm", "Jutes", "Black Tide", "Caliban"]) {
       expect(names).not.toContain(removed);
     }
     expect(names).toContain("Architects");
+    expect(BANDS).toContainEqual({ id: 7035, name: "RED" });
   });
 
   it("has song limits only for bands in the game", () => {

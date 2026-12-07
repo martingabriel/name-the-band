@@ -5,7 +5,7 @@ import type { Band, CachedTrack } from "./tracks/types";
 /**
  * The bands the game uses: the 92 metalcore bands exported from Artist Duel
  * (src/data/metalcore-bands.json, kept as exported) minus the ones removed
- * below. No other bands are ever used.
+ * below, plus the ones added below. No other bands are ever used.
  */
 const seedSchema = z.object({
   genre: z.literal("Metalcore"),
@@ -22,6 +22,9 @@ export const REMOVED_BANDS: ReadonlyMap<number, string> = new Map([
   [74302, "Black Tide"],
   [7009, "Caliban"],
 ]);
+
+/** Bands added on request that are not in the Artist Duel export (Deezer artist ID, name). */
+export const ADDED_BANDS: readonly Band[] = [{ id: 7035, name: "RED" }];
 
 /**
  * Bands limited to their N most popular songs (Deezer rank), on every
@@ -75,7 +78,12 @@ function loadBands(): readonly Band[] {
       throw new Error(`Band seed list: removed band ${name} (${id}) is not in the list`);
     }
   }
-  const bands = all.filter((b) => !REMOVED_BANDS.has(b.id));
+  for (const added of ADDED_BANDS) {
+    if (all.some((b) => b.id === added.id)) {
+      throw new Error(`Added band ${added.name} (${added.id}) is already in the seed list`);
+    }
+  }
+  const bands = [...all.filter((b) => !REMOVED_BANDS.has(b.id)), ...ADDED_BANDS];
   for (const [id, { name }] of SONG_LIMITS) {
     if (!bands.some((b) => b.id === id && b.name === name)) {
       throw new Error(`Song limit for ${name} (${id}): no such band in the game`);

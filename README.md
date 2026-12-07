@@ -13,9 +13,14 @@ and the song from five options. Ten rounds per game.
 - Phone layout plus a two-column desktop layout with keyboard shortcuts.
 
 The bands are the metalcore list in [`src/data/metalcore-bands.json`](src/data/metalcore-bands.json)
-(92 bands exported from Artist Duel's curated list, kept as exported) minus **Halestorm, Jutes and
-Black Tide**, which [`src/lib/bands.ts`](src/lib/bands.ts) removes: 89 bands. Nothing is looked up
-at runtime.
+(92 bands exported from Artist Duel's curated list, kept as exported) minus **Halestorm, Jutes,
+Black Tide and Caliban**, plus **RED** (added from Deezer, artist 7035). Both lists, and the
+per-band song limits below, are in [`src/lib/bands.ts`](src/lib/bands.ts): 89 bands, 88 of them
+with songs. Nothing is looked up at runtime.
+
+**Song limits:** 29 bands (e.g. Machine Head 5, Ice Nine Kills 25) use only their N most popular
+songs, on every difficulty. `SONG_LIMITS` in `bands.ts` holds the numbers; `npm run songs` writes
+[a Markdown list](#scripts) of every band and song the game can use.
 
 ## Stack
 
@@ -53,6 +58,7 @@ No API keys or environment variables are needed. Optional:
 | `npm run db:generate` / `db:migrate` | Create a migration from `schema.ts` / apply migrations                |
 | `npm run warm`                       | Fetch every band's top tracks into the cache and print a summary      |
 | `npm run instrumentals`              | Re-check all cached songs on LRCLIB and rewrite the instrumental list |
+| `npm run songs`                      | Write song-list.md: every band and song the game can use              |
 | `npm run icons`                      | Regenerate the app icons and favicon                                  |
 
 ## How it works
@@ -80,8 +86,8 @@ players answer 404.
 
 [`src/lib/game/question.ts`](src/lib/game/question.ts):
 
-0. On Easy, every band's songs are first cut to its 3 most popular (Deezer `rank`), for answers and
-   wrong options alike.
+0. Every band's songs are first cut to its song limit, if it has one (see above). On Easy they are
+   then cut again to the 3 most popular (Deezer `rank`), for answers and wrong options alike.
 1. Pick a band not yet used as an answer in this game, then one of its 10 most popular unused songs.
 2. For every other band, take its unused song closest in popularity (Deezer `rank`, log scale).
 3. Pick 4 of the 8 closest bands at random. So: 5 options, 1 correct, 5 different bands, and
@@ -104,8 +110,9 @@ players answer 404.
   Deezer has no instrumental flag, so two signals are used: "Instrumental(s)" in the track or album
   title (checked on every track), and [`src/data/instrumental-songs.json`](src/data/instrumental-songs.json),
   a list made by `npm run instrumentals` from [LRCLIB](https://lrclib.net)'s `instrumental` flags
-  (a song counts when most LRCLIB entries with the same artist and title are marked instrumental).
-  The game itself never calls LRCLIB; re-run the script now and then to pick up new songs.
+  (a song counts when at least 75 % of the LRCLIB entries with the same artist and title are marked
+  instrumental). The game itself never calls LRCLIB; re-run the script now and then to pick up new
+  songs, or name bands to check only those: `npm run instrumentals -- RED`.
 - Preview URLs are signed and expire about 15 minutes after they are issued (`hdnea=exp=…`;
   expired → HTTP 403). So the cache never stores them: `/track/{id}` is called for a fresh URL when
   a question is generated, and the audio route refreshes it if it has under 2 minutes left or
@@ -114,7 +121,7 @@ players answer 404.
   URL that identifies the track. So audio always goes through `/api/audio/{token}`, which streams
   the MP3 through as it arrives (`Cache-Control: no-store`). Audio is never stored or cached.
 - Known data gap: the seed ID for **Slaves** (390024) only lists tracks credited to another
-  "Slaves" artist ID, so the main-artist rule removes them all and the game uses the other 91 bands.
+  "Slaves" artist ID, so the main-artist rule removes them all and the band never appears.
   (The band renamed itself Rain City Drive, which is in the list.)
 
 ### Audio
