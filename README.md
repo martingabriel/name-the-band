@@ -161,12 +161,13 @@ mode, reduced motion, double-tap protection and resuming after a reload.
 Playwright's **WebKit build for Windows has no Web Audio** (and can't decode MP3 at all), so on
 Windows the iPhone project checks the game's "couldn't load the audio" fallback, where answering
 still works. To check the Web Audio path in WebKit, run the suite on Linux, e.g. in the official
-image against a running app:
+image against a running app (this is how the deployed app was verified: 6/6 passed):
 
 ```bash
-docker run --rm -v "$PWD:/work" -w /work -e E2E_BASE_URL=http://<host>:6003 \
-  mcr.microsoft.com/playwright:v1.65.2-noble \
-  sh -c "npm ci && npx playwright test"
+docker run --rm --ipc=host -v "$PWD:/src:ro" -e E2E_BASE_URL=http://<host>:6003 \
+  mcr.microsoft.com/playwright:v1.65.2-noble sh -c \
+  "mkdir /tmp/w && cp -r /src/e2e /src/playwright.config.ts /tmp/w && cd /tmp/w &&
+   npm init -y && npm i -D @playwright/test@1.65.2 && npx playwright test"
 ```
 
 ## Deployment
@@ -180,4 +181,4 @@ docker compose up -d --build
 ```
 
 Deployed on the home server at **http://192.168.50.229:6003** and over Tailscale at
-**http://100.70.153.0:6003**.
+**http://jozin.taildd65f2.ts.net:6003** (or http://100.70.153.0:6003).
