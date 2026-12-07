@@ -1,0 +1,468 @@
+{
+  "genre": "Metalcore",
+  "exportedFrom": "Artist Duel data/app.db",
+  "exportedAt": "2026-12-06",
+  "count": 92,
+  "bands": [
+    {
+      "name": "Architects",
+      "deezerId": 159126,
+      "origin": "pinned"
+    },
+    {
+      "name": "Bring Me The Horizon",
+      "deezerId": 12874,
+      "origin": "pinned"
+    },
+    {
+      "name": "Bullet For My Valentine",
+      "deezerId": 327,
+      "origin": "pinned"
+    },
+    {
+      "name": "Parkway Drive",
+      "deezerId": 16410,
+      "origin": "pinned"
+    },
+    {
+      "name": "Falling In Reverse",
+      "deezerId": 1346116,
+      "origin": "pinned"
+    },
+    {
+      "name": "I Prevail",
+      "deezerId": 7185748,
+      "origin": "pinned"
+    },
+    {
+      "name": "Enter Shikari",
+      "deezerId": 12107,
+      "origin": "pinned"
+    },
+    {
+      "name": "Beartooth",
+      "deezerId": 5010303,
+      "origin": "pinned"
+    },
+    {
+      "name": "Dayseeker",
+      "deezerId": 5289615,
+      "origin": "pinned"
+    },
+    {
+      "name": "Adept",
+      "deezerId": 359251,
+      "origin": "pinned"
+    },
+    {
+      "name": "Annisokay",
+      "deezerId": 3621331,
+      "origin": "pinned"
+    },
+    {
+      "name": "Dream On Dreamer",
+      "deezerId": 1392224,
+      "origin": "pinned"
+    },
+    {
+      "name": "Dream State",
+      "deezerId": 1459813,
+      "origin": "pinned"
+    },
+    {
+      "name": "Normandie",
+      "deezerId": 404744,
+      "origin": "pinned"
+    },
+    {
+      "name": "STARSET",
+      "deezerId": 5084069,
+      "origin": "pinned"
+    },
+    {
+      "name": "SCATTERBRAIN",
+      "deezerId": 363619422,
+      "origin": "pinned"
+    },
+    {
+      "name": "The Devil Wears Prada",
+      "deezerId": 68213,
+      "origin": "pinned"
+    },
+    {
+      "name": "Wildways",
+      "deezerId": 6043452,
+      "origin": "pinned"
+    },
+    {
+      "name": "Escape the Fate",
+      "deezerId": 12882,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Of Mice & Men",
+      "deezerId": 468724,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Asking Alexandria",
+      "deezerId": 288567,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Motionless In White",
+      "deezerId": 131886,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Atreyu",
+      "deezerId": 4501,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Ice Nine Kills",
+      "deezerId": 390124,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "The Plot In You",
+      "deezerId": 981734,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "A Day to Remember",
+      "deezerId": 17003,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Bad Omens",
+      "deezerId": 9700940,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "We Came As Romans",
+      "deezerId": 356815,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Crown The Empire",
+      "deezerId": 4039184,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Nothing More",
+      "deezerId": 414744,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Our Last Night",
+      "deezerId": 68249,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "The Amity Affliction",
+      "deezerId": 399203,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Wage War",
+      "deezerId": 8182062,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Imminence",
+      "deezerId": 1004734,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Fire From the Gods",
+      "deezerId": 392120,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Papa Roach",
+      "deezerId": 89,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Five Finger Death Punch",
+      "deezerId": 158710,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Breaking Benjamin",
+      "deezerId": 5286,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Black Veil Brides",
+      "deezerId": 443035,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Trivium",
+      "deezerId": 1245,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Killswitch Engage",
+      "deezerId": 2124,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "All That Remains",
+      "deezerId": 12054,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Memphis May Fire",
+      "deezerId": 275743,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Silverstein",
+      "deezerId": 5721,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "While She Sleeps",
+      "deezerId": 403781,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "From Ashes To New",
+      "deezerId": 5424025,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "I See Stars",
+      "deezerId": 210223,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "FEVER 333",
+      "deezerId": 13101799,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Holding Absence",
+      "deezerId": 10925070,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Avenged Sevenfold",
+      "deezerId": 406,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Disturbed",
+      "deezerId": 2127,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Three Days Grace",
+      "deezerId": 2978,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Stone Sour",
+      "deezerId": 3701,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Hollywood Undead",
+      "deezerId": 17000,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Sleeping With Sirens",
+      "deezerId": 389588,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Machine Head",
+      "deezerId": 536,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "In Flames",
+      "deezerId": 120,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Halestorm",
+      "deezerId": 108493,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Blessthefall",
+      "deezerId": 13114,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Sleep Token",
+      "deezerId": 11025166,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "August Burns Red",
+      "deezerId": 14046,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "As I Lay Dying",
+      "deezerId": 3823,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Bad Wolves",
+      "deezerId": 8156852,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Spiritbox",
+      "deezerId": 13321745,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "The Ghost Inside",
+      "deezerId": 1040345,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Story of the Year",
+      "deezerId": 1288,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "LANDMVRKS",
+      "deezerId": 9985838,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Bury Tomorrow",
+      "deezerId": 390473,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "The Word Alive",
+      "deezerId": 326481,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Pop Evil",
+      "deezerId": 288299,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Northlane",
+      "deezerId": 560902,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Caliban",
+      "deezerId": 7009,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Issues",
+      "deezerId": 411372,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Bleed From Within",
+      "deezerId": 389793,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Black Tide",
+      "deezerId": 74302,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Polaris",
+      "deezerId": 14095,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "DON BROCO",
+      "deezerId": 522533,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Sonic Syndicate",
+      "deezerId": 14973,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Novelists",
+      "deezerId": 1109853,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Lost Society",
+      "deezerId": 4055815,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Slaves",
+      "deezerId": 390024,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Sleep Theory",
+      "deezerId": 135241852,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Maphra",
+      "deezerId": 302289351,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Too Close To Touch",
+      "deezerId": 6714959,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Fightstar",
+      "deezerId": 13652,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Jutes",
+      "deezerId": 4739350,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Light The Torch",
+      "deezerId": 14037861,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "PRESIDENT",
+      "deezerId": 322792371,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "The Raven Age",
+      "deezerId": 5987728,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Caskets",
+      "deezerId": 12551392,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Bilmuri",
+      "deezerId": 9644968,
+      "origin": "related-to-seeds"
+    },
+    {
+      "name": "Rain City Drive",
+      "deezerId": 152141392,
+      "origin": "related-to-seeds"
+    }
+  ]
+}

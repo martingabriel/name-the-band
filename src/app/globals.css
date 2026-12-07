@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+/* Dark is the default; a light palette is used only when the system asks for it. */
+:root {
+  --background: #0a0a0c;
+  --surface: #16161b;
+  --surface-2: #24242c;
+  --foreground: #f4f4f6;
+  --muted: #a1a1ad;
+  --accent: #ff4d2e;
+  --accent-contrast: #160401; /* dark text: white on this orange is only ~3:1 */
+  --success: #2fd67b;
+  --danger: #ff5470;
+  --ring: #ffd166;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #f5f5f7;
+    --surface: #ffffff;
+    --surface-2: #e9e9ee;
+    --foreground: #131317;
+    --muted: #5b5b66;
+    --accent: #d1330f;
+    --accent-contrast: #ffffff;
+    --success: #0f8a46;
+    --danger: #c8102e;
+    --ring: #a86c00;
+    color-scheme: light;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-ring: var(--ring);
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* No double-tap zoom or 300 ms tap delay on interactive elements. */
+a,
+button,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Full-height screen that respects notches and the home indicator. */
+.screen {
+  height: 100dvh;
+  padding: max(env(safe-area-inset-top), 0.75rem) max(env(safe-area-inset-right), 1rem)
+    max(env(safe-area-inset-bottom), 0.75rem) max(env(safe-area-inset-left), 1rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 22px transparent;
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in 220ms ease-out both;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 1s ease-out infinite;
+}

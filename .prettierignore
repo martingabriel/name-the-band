@@ -1,0 +1,9 @@
+.next
+node_modules
+coverage
+playwright-report
+test-results
+drizzle
+data
+package-lock.json
+AGENTS.md
