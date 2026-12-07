@@ -74,8 +74,8 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
     const [first] = await audioLog(page);
     expect(first).toMatchObject({ kind: "clip", durationMs: 3000 });
     expect(first!.offsetMs).toBeGreaterThanOrEqual(2000);
-    // The clip ends by 22 s, so the 8 s after it still fit in the 30 s preview.
-    expect(first!.offsetMs + first!.durationMs).toBeLessThanOrEqual(22000);
+    // The clip ends by 20 s, so the 10 s after it still fit in the 30 s preview.
+    expect(first!.offsetMs + first!.durationMs).toBeLessThanOrEqual(20000);
     // Easy: three replays of the same clip, then the button gives up.
     for (let replay = 1; replay <= 3; replay++) {
       await expect(play).toBeEnabled();
@@ -112,7 +112,7 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
     const cover = page.getByRole("img", { name: /^Album cover of/ });
     if (await cover.count()) await expect(cover).toHaveAttribute("src", /dzcdn\.net/);
     if (webAudio) {
-      // After answering, the song carries on for 8 s from where the clip ended.
+      // After answering, the song carries on for 10 s from where the clip ended.
       await expect.poll(async () => (await audioLog(page)).length).toBeGreaterThan(before);
       const log = await audioLog(page);
       const reveal = log.at(-1)!;
@@ -121,14 +121,22 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
         kind: "reveal",
         url: clip.url,
         offsetMs: clip.offsetMs + clip.durationMs,
-        durationMs: 8000,
+        durationMs: 10000,
       });
+      // The bar on the cover fills over exactly that part of the song.
+      const bar = page.getByTestId("reveal-progress");
+      await expect(bar).toHaveAttribute("data-duration-ms", "10000");
+      await expect(bar).toHaveCSS("animation-duration", "10s");
+      const delay = parseFloat(await bar.evaluate((el) => getComputedStyle(el).animationDelay));
       if (n > 1) {
-        // Answered while the auto-played clip was still playing: no gap in between.
+        // Answered while the auto-played clip was still playing: no gap in between,
+        // and the bar waits for the clip to end before it starts.
         expect(reveal.startTime).toBeCloseTo(clip.endTime, 6);
+        expect(delay).toBeGreaterThan(0.1);
       } else {
-        // Round 1 waited for every replay to finish, so the reveal starts later.
+        // Round 1 waited for every replay to finish, so the reveal starts right away.
         expect(reveal.startTime).toBeGreaterThan(clip.endTime);
+        expect(delay).toBeLessThan(0.1);
       }
     }
     if (n === 1) await expectNoScroll(page);
@@ -189,6 +197,10 @@ test("resumes a game after a reload, with reduced motion", async ({ page }) => {
     .getByTestId("verdict")
     .evaluate((el) => getComputedStyle(el.parentElement!.parentElement!).animationDuration);
   expect(parseFloat(duration)).toBeLessThan(0.01);
+  if (await hasWebAudio(page)) {
+    // …except the song's progress bar, which is information, not decoration.
+    await expect(page.getByTestId("reveal-progress")).toHaveCSS("animation-duration", "10s");
+  }
   await page.getByRole("button", { name: "Next round" }).tap();
   await expect(page.getByTestId("round-counter")).toHaveText(/Round 2 \/ 10/);
 

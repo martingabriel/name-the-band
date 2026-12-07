@@ -35,6 +35,10 @@ export interface Playback {
   /** Resolves when the snippet ends or is stopped. */
   ended: Promise<void>;
   stop(): void;
+  /** How long from now until the sound starts (it may be scheduled after another one). */
+  startsInMs: number;
+  /** How long it plays. */
+  durationMs: number;
 }
 
 /** Short fade in/out so cutting into the middle of a song doesn't click. */
@@ -163,7 +167,12 @@ class AudioEngine {
     let done!: () => void;
     const ended = new Promise<void>((resolve) => (done = resolve));
     const sound: Sound = {
-      playback: { ended, stop: () => this.stopSound(sound) },
+      playback: {
+        ended,
+        stop: () => this.stopSound(sound),
+        startsInMs: Math.max(0, (when - ctx.currentTime) * 1000),
+        durationMs: duration * 1000,
+      },
       source,
       gain,
       url,

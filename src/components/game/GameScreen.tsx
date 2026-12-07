@@ -10,7 +10,7 @@ import { DIFFICULTY_SETTINGS, REVEAL_MS, type Difficulty } from "@/lib/game/conf
 import type { GameStatsView, QuestionView, RoundResultView } from "@/lib/game/views";
 import { OptionButton, type OptionState } from "./OptionButton";
 import { PlayButton } from "./PlayButton";
-import { RevealCard } from "./RevealCard";
+import { RevealCard, type RevealProgress } from "./RevealCard";
 
 interface GameMeta {
   difficulty: Difficulty;
@@ -60,6 +60,10 @@ export function GameScreen({ gameId }: { gameId: string }) {
   const [advancing, setAdvancing] = useState(false);
   /** Right (true) or wrong (false) for every answered round, in order. */
   const [history, setHistory] = useState<boolean[]>([]);
+  /** Timing of the song part playing after an answer, for the cover's progress bar. */
+  const [revealProgress, setRevealProgress] = useState<({ round: number } & RevealProgress) | null>(
+    null,
+  );
 
   const playbackRef = useRef<Playback | null>(null);
   // Set synchronously, so a fast double tap can't act twice before React re-renders.
@@ -174,10 +178,17 @@ export function GameScreen({ gameId }: { gameId: string }) {
       .load(question.audioUrl)
       .then((loaded) => {
         // The song carries on from where the clip ended; if the clip is still
-        // playing, without a gap (the server leaves room for 8 s after the clip).
+        // playing, without a gap (the server leaves room for 10 s after the clip).
         const start = question.clipOffsetMs + question.clipMs;
-        playbackRef.current = audio().play("reveal", question.audioUrl, loaded, start, REVEAL_MS, {
+        const playback = audio().play("reveal", question.audioUrl, loaded, start, REVEAL_MS, {
           after: playbackRef.current,
+        });
+        playbackRef.current = playback;
+        // The cover's progress bar runs exactly while this part plays.
+        setRevealProgress({
+          round: question.round,
+          delayMs: playback.startsInMs,
+          durationMs: playback.durationMs,
         });
       })
       .catch(() => undefined);
@@ -346,6 +357,7 @@ export function GameScreen({ gameId }: { gameId: string }) {
           <RevealCard
             key={question.round}
             result={result}
+            progress={revealProgress?.round === question.round ? revealProgress : null}
             isLast={stats.finished}
             advancing={advancing}
             onNext={onNext}

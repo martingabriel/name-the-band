@@ -29,11 +29,11 @@ export const PREVIEW_MS = 30_000;
 export const EDGE_MARGIN_MS = 2_000;
 
 /** After answering, the song carries on from where the clip ended for this long. */
-export const REVEAL_MS = 8_000;
+export const REVEAL_MS = 10_000;
 
 /**
  * Latest point a clip may end, so the reveal still fits in the preview:
- * 22 s, which also keeps clips away from the preview's last 2 s.
+ * 20 s, which also keeps clips away from the preview's last 2 s.
  */
 export const LATEST_CLIP_END_MS = PREVIEW_MS - Math.max(EDGE_MARGIN_MS, REVEAL_MS);
 

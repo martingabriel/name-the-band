@@ -6,8 +6,8 @@ and the song from five options. Ten rounds per game.
 - **Easy:** 3 s clip, auto-play + 3 replays, only each band's 3 most popular songs ·
   **Medium:** 2 s, + 2 replays · **Hard:** 1 s, + 1 replay
 - The clip starts at a random point of Deezer's 30 s preview: not in its first 2 s, and ending by
-  22 s so there is room for what follows.
-- After each answer: right or wrong, the album cover, the song, and the song **carries on for 8 s
+  20 s so there is room for what follows.
+- After each answer: right or wrong, the album cover, the song, and the song **carries on for 10 s
   from where the clip ended** (seamlessly, if the clip is still playing).
 - End screen with score, best streak and a review of all 10 rounds; best scores per player.
 - Phone layout plus a two-column desktop layout with keyboard shortcuts.
@@ -125,7 +125,7 @@ players answer 404.
   During the reveal, the next round's audio is already loading.
 - Clips play with `AudioBufferSourceNode.start(when, offset, duration)` (sample-accurate) with
   an 8 ms fade in/out against clicks; no `<audio>` seeking.
-- Answering doesn't stop the clip. The 8 s that follow start at the clip's end position; if the clip
+- Answering doesn't stop the clip. The 10 s that follow start at the clip's end position; if the clip
   is still playing they are scheduled at its exact end time on the audio clock and the fade between
   them is removed, so the song just keeps going.
 - The first tap (difficulty button) unlocks audio: `AudioContext.resume()`, a silent buffer, and
@@ -161,7 +161,7 @@ fetched_at   ms (24 h TTL)      difficulty    easy|medium|hard    audio_token   
                                 max_replays   3|2|1               band_id        answer's band
                                 total_rounds  10                  options        JSON RoundOption[5]
                                 status        active|finished     correct_index  0–4
-                                score, streak, best_streak        clip_offset_ms 2000…(22000 − clip)
+                                score, streak, best_streak        clip_offset_ms 2000…(20000 − clip)
                                 created_at, finished_at           preview_url    signed, refreshed
                                                                   preview_expires_at
                                                                   answer_index, is_correct, answered_at

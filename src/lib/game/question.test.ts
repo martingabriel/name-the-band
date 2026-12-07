@@ -224,7 +224,7 @@ describe("pickClipOffsetMs", () => {
       }
       expect(min).toBeGreaterThanOrEqual(EDGE_MARGIN_MS);
       expect(max + clipMs).toBeLessThanOrEqual(PREVIEW_MS - EDGE_MARGIN_MS);
-      // The 8 s that play after the clip still fit in the preview.
+      // The 10 s that play after the clip still fit in the preview.
       expect(max + clipMs + REVEAL_MS).toBeLessThanOrEqual(PREVIEW_MS);
       // The whole allowed range is actually used.
       expect(min).toBeLessThan(EDGE_MARGIN_MS + 100);

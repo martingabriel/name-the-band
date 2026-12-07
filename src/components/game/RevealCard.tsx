@@ -1,16 +1,25 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import type { RoundResultView } from "@/lib/game/views";
+
+/** When the song part after the answer starts (from now) and how long it plays. */
+export interface RevealProgress {
+  delayMs: number;
+  durationMs: number;
+}
 
 interface Props {
   result: RoundResultView;
+  /** Null until the song part is scheduled (or when audio isn't available). */
+  progress: RevealProgress | null;
   isLast: boolean;
   advancing: boolean;
   onNext: () => void;
 }
 
 /** Shown after answering: right or wrong, the album cover and the song. */
-export function RevealCard({ result, isLast, advancing, onNext }: Props) {
+export function RevealCard({ result, progress, isLast, advancing, onNext }: Props) {
   const { answer, correct } = result;
   return (
     <div className="animate-pop-in short:h-auto flex h-full min-h-0 w-full flex-col items-center gap-2">
@@ -25,20 +34,41 @@ export function RevealCard({ result, isLast, advancing, onNext }: Props) {
           {correct ? "Correct!" : "Wrong"}
         </p>
         <div className="short:col-start-1 short:row-span-2 short:row-start-1 short:size-16 short:flex-none flex min-h-0 w-full flex-1 items-center justify-center">
-          {answer.coverUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- Deezer's CDN serves the size we need; no optimizer in between.
-            <img
-              src={answer.coverUrl}
-              alt={`Album cover of ${answer.albumTitle || answer.title}`}
-              width={500}
-              height={500}
-              className="short:size-16 short:rounded-lg aspect-square h-full max-h-56 w-auto rounded-2xl object-cover shadow-2xl lg:max-h-80"
-            />
-          ) : (
-            <div className="bg-surface-2 text-muted short:size-16 flex aspect-square h-full max-h-56 items-center justify-center rounded-2xl text-xs lg:max-h-80">
-              No cover
-            </div>
-          )}
+          <div className="short:size-16 relative aspect-square h-full max-h-56 shrink-0 lg:max-h-80">
+            {answer.coverUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- Deezer's CDN serves the size we need; no optimizer in between.
+              <img
+                src={answer.coverUrl}
+                alt={`Album cover of ${answer.albumTitle || answer.title}`}
+                width={500}
+                height={500}
+                className="short:rounded-lg size-full rounded-2xl object-cover shadow-2xl"
+              />
+            ) : (
+              <div className="bg-surface-2 text-muted short:rounded-lg flex size-full items-center justify-center rounded-2xl text-xs">
+                No cover
+              </div>
+            )}
+            {progress && (
+              // How much of the song part after the answer is left.
+              <div
+                aria-hidden="true"
+                className="short:inset-x-1.5 short:bottom-1.5 short:h-1 absolute inset-x-3 bottom-3 h-1.5 overflow-hidden rounded-full bg-black/50 shadow-[0_0_0_1px_rgb(255_255_255/0.15)] lg:inset-x-4 lg:bottom-4 lg:h-2"
+              >
+                <div
+                  data-testid="reveal-progress"
+                  data-duration-ms={Math.round(progress.durationMs)}
+                  className="reveal-progress bg-accent-gradient h-full w-full origin-left rounded-full"
+                  style={
+                    {
+                      "--reveal-duration": `${progress.durationMs}ms`,
+                      animationDelay: `${progress.delayMs}ms`,
+                    } as CSSProperties
+                  }
+                />
+              </div>
+            )}
+          </div>
         </div>
         <div className="short:col-start-2 short:row-start-2 short:text-left min-w-0 shrink-0 text-center leading-tight">
           <p
