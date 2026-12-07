@@ -7,6 +7,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import { DIFFICULTIES } from "../game/config";
 import type { CachedTrack } from "../tracks/types";
 
 const timestamp = (name: string) => integer(name, { mode: "timestamp_ms" });
@@ -26,9 +27,6 @@ export const bandTracks = sqliteTable("band_tracks", {
   tracks: text("tracks", { mode: "json" }).$type<CachedTrack[]>().notNull(),
   fetchedAt: timestamp("fetched_at").notNull(),
 });
-
-export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
-export type Difficulty = (typeof DIFFICULTIES)[number];
 
 export const games = sqliteTable(
   "games",
