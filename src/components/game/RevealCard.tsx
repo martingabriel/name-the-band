@@ -13,42 +13,44 @@ interface Props {
 export function RevealCard({ result, isLast, advancing, onNext }: Props) {
   const { answer, correct } = result;
   return (
-    <div className="animate-pop-in flex h-full min-h-0 w-full flex-col items-center gap-2">
-      <p
-        role="status"
-        data-testid="verdict"
-        className={`shrink-0 rounded-full px-4 py-1 text-sm font-black tracking-wide uppercase ${
-          correct ? "bg-success text-success-contrast" : "bg-danger text-danger-contrast"
-        }`}
-      >
-        {correct ? "Correct!" : "Wrong"}
-      </p>
-      <div className="flex min-h-0 w-full flex-1 items-center justify-center">
-        {answer.coverUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- Deezer's CDN serves the size we need; no optimizer in between.
-          <img
-            src={answer.coverUrl}
-            alt={`Album cover of ${answer.albumTitle || answer.title}`}
-            width={500}
-            height={500}
-            className="aspect-square h-full max-h-56 w-auto rounded-2xl object-cover shadow-xl"
-          />
-        ) : (
-          <div className="bg-surface-2 text-muted flex aspect-square h-full max-h-56 items-center justify-center rounded-2xl">
-            No cover
-          </div>
-        )}
-      </div>
-      <div className="shrink-0 text-center leading-tight">
-        <p className="text-lg font-black" data-testid="reveal-band">
-          {answer.bandName}
+    <div className="animate-pop-in short:h-auto flex h-full min-h-0 w-full flex-col items-center gap-2">
+      <div className="short:grid short:flex-none short:grid-cols-[4rem_1fr] short:items-center short:gap-x-3 short:gap-y-1 flex min-h-0 w-full flex-1 flex-col items-center gap-2">
+        <p
+          role="status"
+          data-testid="verdict"
+          className={`short:col-start-2 short:row-start-1 short:justify-self-start short:px-3 short:py-0.5 short:text-xs shrink-0 rounded-full px-4 py-1 text-sm font-black tracking-wide uppercase ${
+            correct ? "bg-success text-success-contrast" : "bg-danger text-danger-contrast"
+          }`}
+        >
+          {correct ? "Correct!" : "Wrong"}
         </p>
-        <p className="line-clamp-1 font-semibold" data-testid="reveal-title">
-          {answer.title}
-        </p>
-        {answer.albumTitle && (
-          <p className="text-muted line-clamp-1 text-xs">{answer.albumTitle}</p>
-        )}
+        <div className="short:col-start-1 short:row-span-2 short:row-start-1 short:size-16 short:flex-none flex min-h-0 w-full flex-1 items-center justify-center">
+          {answer.coverUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- Deezer's CDN serves the size we need; no optimizer in between.
+            <img
+              src={answer.coverUrl}
+              alt={`Album cover of ${answer.albumTitle || answer.title}`}
+              width={500}
+              height={500}
+              className="short:size-16 short:rounded-lg aspect-square h-full max-h-56 w-auto rounded-2xl object-cover shadow-xl"
+            />
+          ) : (
+            <div className="bg-surface-2 text-muted short:size-16 flex aspect-square h-full max-h-56 items-center justify-center rounded-2xl text-xs">
+              No cover
+            </div>
+          )}
+        </div>
+        <div className="short:col-start-2 short:row-start-2 short:text-left min-w-0 shrink-0 text-center leading-tight">
+          <p className="short:text-base line-clamp-1 text-lg font-black" data-testid="reveal-band">
+            {answer.bandName}
+          </p>
+          <p className="line-clamp-1 font-semibold" data-testid="reveal-title">
+            {answer.title}
+          </p>
+          {answer.albumTitle && (
+            <p className="text-muted line-clamp-1 text-xs">{answer.albumTitle}</p>
+          )}
+        </div>
       </div>
       <button
         type="button"

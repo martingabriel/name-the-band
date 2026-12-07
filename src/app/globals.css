@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Very short screens (small phones in landscape-ish browser chrome): compact layouts. */
+@custom-variant short (@media (max-height: 560px));
+
 /* Dark is the default; a light palette is used only when the system asks for it. */
 :root {
   --background: #0a0a0c;
