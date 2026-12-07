@@ -23,8 +23,14 @@ export default defineConfig({
     ignoreHTTPSErrors: true,
   },
   projects: [
-    { name: "iphone-webkit", use: { ...devices["iPhone 13"] } },
-    { name: "pixel-chromium", use: { ...devices["Pixel 7"] } },
+    // Touch flows on phones; tests tagged @desktop run only on the desktop project.
+    { name: "iphone-webkit", use: { ...devices["iPhone 13"] }, grepInvert: /@desktop/ },
+    { name: "pixel-chromium", use: { ...devices["Pixel 7"] }, grepInvert: /@desktop/ },
+    {
+      name: "desktop-chromium",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+      grep: /@desktop/,
+    },
   ],
   webServer: external
     ? undefined

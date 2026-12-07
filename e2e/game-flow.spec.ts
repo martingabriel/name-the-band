@@ -49,7 +49,8 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Name That Band" })).toBeVisible();
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 10, 12)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(12, 8, 18)");
+  await expect(page.locator("body")).toHaveCSS("background-image", /radial-gradient/);
   await expectNoScroll(page);
   await expectTapTargets(page);
 
@@ -177,7 +178,7 @@ test("a double tap on an answer only counts once", async ({ page }) => {
 test("resumes a game after a reload, with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   await page.goto("/");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(245, 245, 247)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(251, 246, 244)");
   await page.getByRole("button", { name: /^Play Medium/ }).tap();
   await page.waitForURL(/\/play\//);
   await expect(page.getByTestId("option").first()).toBeEnabled();
