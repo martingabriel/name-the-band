@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { TrackSource } from "../deezer/client";
 import type { AppDatabase } from "../db/open";
 import { bandTracks } from "../db/schema";
+import { isInstrumental } from "./instrumental";
 import { cachedTracksSchema, type Band, type CachedTrack } from "./types";
 
 /** How long a band's top tracks are reused before asking Deezer again. */
@@ -13,7 +14,9 @@ const inFlight = new Map<number, Promise<CachedTrack[]>>();
 function readRow(row: { tracks: unknown; fetchedAt: Date } | undefined) {
   if (!row) return null;
   const parsed = cachedTracksSchema.safeParse(row.tracks);
-  return parsed.success ? { tracks: parsed.data, fetchedAt: row.fetchedAt } : null;
+  if (!parsed.success) return null;
+  // Rows cached before a song was known to be instrumental are cleaned on read.
+  return { tracks: parsed.data.filter((t) => !isInstrumental(t)), fetchedAt: row.fetchedAt };
 }
 
 function refresh(db: AppDatabase, source: TrackSource, bandId: number, now: number) {

@@ -47,6 +47,16 @@ describe("toCachedTracks", () => {
     expect(tracks.map((t) => t.id)).toEqual([3]);
   });
 
+  it("drops instrumental versions, by title or album, but keeps the sung song", () => {
+    const tracks = toCachedTracks(159126, [
+      track({ id: 1, title: "Sugar (Instrumental)", rank: 900 }),
+      track({ id: 2, title: "Sugar", rank: 100 }),
+      track({ id: 3, title: "Unaware", album: { title: "Arms Instrumentals", cover_big: null } }),
+      track({ id: 4, title: "Get It Right (Instrumental Version)" }),
+    ]);
+    expect(tracks.map((t) => t.id)).toEqual([2]);
+  });
+
   it("keeps one release per song, the most popular, sorted by rank", () => {
     const tracks = toCachedTracks(159126, [
       track({ id: 1, title: "Doomed", rank: 100 }),

@@ -1,0 +1,80 @@
+{
+  "source": "lrclib.net (at least 75 % of matching entries marked instrumental)",
+  "generatedAt": "2026-12-07T22:03:04.548Z",
+  "checked": 2602,
+  "unknown": 19,
+  "songs": [
+    {
+      "bandId": 3823,
+      "band": "As I Lay Dying",
+      "title": "Departed",
+      "votes": "6/6"
+    },
+    {
+      "bandId": 14046,
+      "band": "August Burns Red",
+      "title": "Carol of the Bells",
+      "votes": "18/20"
+    },
+    {
+      "bandId": 14046,
+      "band": "August Burns Red",
+      "title": "What Child Is This? (Greensleeves)",
+      "votes": "12/13"
+    },
+    {
+      "bandId": 12874,
+      "band": "Bring Me The Horizon",
+      "title": "canyoufeelmy<3.tmpx",
+      "votes": "6/6"
+    },
+    {
+      "bandId": 1004734,
+      "band": "Imminence",
+      "title": "L'appel du Vide",
+      "votes": "4/4"
+    },
+    {
+      "bandId": 1004734,
+      "band": "Imminence",
+      "title": "Le Noir",
+      "votes": "6/6"
+    },
+    {
+      "bandId": 120,
+      "band": "In Flames",
+      "title": "The Beginning Of All Things That Will End",
+      "votes": "4/4"
+    },
+    {
+      "bandId": 120,
+      "band": "In Flames",
+      "title": "The Jester's Dance",
+      "votes": "17/17"
+    },
+    {
+      "bandId": 9985838,
+      "band": "LANDMVRKS",
+      "title": "November 15th",
+      "votes": "3/3"
+    },
+    {
+      "bandId": 536,
+      "band": "Machine Head",
+      "title": "EXTERØCEPTIØN",
+      "votes": "4/4"
+    },
+    {
+      "bandId": 399203,
+      "band": "The Amity Affliction",
+      "title": "Beso De La Muerte",
+      "votes": "1/1"
+    },
+    {
+      "bandId": 5987728,
+      "band": "The Raven Age",
+      "title": "Bloom of the Poison Seed",
+      "votes": "3/3"
+    }
+  ]
+}

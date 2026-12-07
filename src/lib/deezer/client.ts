@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isInstrumental } from "../tracks/instrumental";
 import { songKey } from "../tracks/song-key";
 import type { CachedTrack, FreshPreview } from "../tracks/types";
 import { DeezerError, DeezerHttp } from "./http";
@@ -46,8 +47,8 @@ const REMIX = /\bremix\b/i;
 
 /**
  * Keeps tracks where the band is the main artist, that can be played and have a
- * preview, and drops remixes and other releases of the same song (keeping the
- * most popular).
+ * preview, and drops remixes, instrumentals and other releases of the same song
+ * (keeping the most popular).
  */
 export function toCachedTracks(bandId: number, items: unknown[]): CachedTrack[] {
   const bySong = new Map<string, CachedTrack>();
@@ -57,6 +58,8 @@ export function toCachedTracks(bandId: number, items: unknown[]): CachedTrack[] 
     const t = parsed.data;
     if (t.artist.id !== bandId || t.readable === false || !isPlayable(t.preview)) continue;
     if (REMIX.test(t.title)) continue;
+    // Before de-duplicating, so an instrumental version can't push out the sung one.
+    if (isInstrumental({ bandId, title: t.title, albumTitle: t.album.title ?? "" })) continue;
     const track: CachedTrack = {
       id: t.id,
       bandId,

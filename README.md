@@ -3,15 +3,19 @@
 A mobile-first guessing game. You hear a 1–3 second snippet of a metalcore song and pick the band
 and the song from five options. Ten rounds per game.
 
-- **Easy:** 3 s clip, auto-play + 3 replays · **Medium:** 2 s, + 2 replays · **Hard:** 1 s, + 1 replay
-- The clip starts at a random point of Deezer's 30 s preview, never in its first or last 2 s.
-- After each answer: right or wrong, the album cover, the song, and 5 s of the song (from where the
-  clip started).
+- **Easy:** 3 s clip, auto-play + 3 replays, only each band's 3 most popular songs ·
+  **Medium:** 2 s, + 2 replays · **Hard:** 1 s, + 1 replay
+- The clip starts at a random point of Deezer's 30 s preview: not in its first 2 s, and ending by
+  22 s so there is room for what follows.
+- After each answer: right or wrong, the album cover, the song, and the song **carries on for 8 s
+  from where the clip ended** (seamlessly, if the clip is still playing).
 - End screen with score, best streak and a review of all 10 rounds; best scores per player.
+- Phone layout plus a two-column desktop layout with keyboard shortcuts.
 
-Only the 92 bands in [`src/data/metalcore-bands.json`](src/data/metalcore-bands.json) are used
-(exported from Artist Duel's curated metalcore list; a fixed seed file, nothing is looked up at
-runtime).
+The bands are the metalcore list in [`src/data/metalcore-bands.json`](src/data/metalcore-bands.json)
+(92 bands exported from Artist Duel's curated list, kept as exported) minus **Halestorm, Jutes and
+Black Tide**, which [`src/lib/bands.ts`](src/lib/bands.ts) removes: 89 bands. Nothing is looked up
+at runtime.
 
 ## Stack
 
@@ -38,17 +42,18 @@ No API keys or environment variables are needed. Optional:
 
 ## Scripts
 
-| Script                               | What it does                                                         |
-| ------------------------------------ | -------------------------------------------------------------------- |
-| `npm run dev` / `dev:lan`            | Development server (localhost / LAN)                                 |
-| `npm run build` / `start`            | Production build / server                                            |
-| `npm run lint` / `typecheck`         | ESLint / `tsc --noEmit` (with Next's generated route types)          |
-| `npm run format` / `format:check`    | Prettier                                                             |
-| `npm test`                           | Vitest: question generation, game service, Deezer client, cache      |
-| `npm run test:e2e`                   | Builds, then Playwright on iPhone 13 (WebKit) and Pixel 7 (Chromium) |
-| `npm run db:generate` / `db:migrate` | Create a migration from `schema.ts` / apply migrations               |
-| `npm run warm`                       | Fetch every band's top tracks into the cache and print a summary     |
-| `npm run icons`                      | Regenerate the app icons and favicon                                 |
+| Script                               | What it does                                                          |
+| ------------------------------------ | --------------------------------------------------------------------- |
+| `npm run dev` / `dev:lan`            | Development server (localhost / LAN)                                  |
+| `npm run build` / `start`            | Production build / server                                             |
+| `npm run lint` / `typecheck`         | ESLint / `tsc --noEmit` (with Next's generated route types)           |
+| `npm run format` / `format:check`    | Prettier                                                              |
+| `npm test`                           | Vitest: question generation, game service, Deezer client, cache       |
+| `npm run test:e2e`                   | Builds, then Playwright on iPhone 13 (WebKit) and Pixel 7 (Chromium)  |
+| `npm run db:generate` / `db:migrate` | Create a migration from `schema.ts` / apply migrations                |
+| `npm run warm`                       | Fetch every band's top tracks into the cache and print a summary      |
+| `npm run instrumentals`              | Re-check all cached songs on LRCLIB and rewrite the instrumental list |
+| `npm run icons`                      | Regenerate the app icons and favicon                                  |
 
 ## How it works
 
@@ -75,6 +80,8 @@ players answer 404.
 
 [`src/lib/game/question.ts`](src/lib/game/question.ts):
 
+0. On Easy, every band's songs are first cut to its 3 most popular (Deezer `rank`), for answers and
+   wrong options alike.
 1. Pick a band not yet used as an answer in this game, then one of its 10 most popular unused songs.
 2. For every other band, take its unused song closest in popularity (Deezer `rank`, log scale).
 3. Pick 4 of the 8 closest bands at random. So: 5 options, 1 correct, 5 different bands, and
@@ -90,8 +97,15 @@ players answer 404.
   40 requests / 5 s (Deezer allows ~50), retries network errors, 429/5xx and temporary Deezer errors
   with exponential backoff, and treats `HTTP 200 {error:{code}}` as an error.
 - `/artist/{id}/top?limit=50` gives each band's popular tracks. Kept: tracks whose main artist is
-  the listed band, that are readable and have a preview. Dropped: remixes, extra releases of the
-  same song. Cached per band in SQLite for 24 h (stale data is used if Deezer is down).
+  the listed band, that are readable and have a preview. Dropped: remixes, instrumentals (below),
+  extra releases of the same song. Cached per band in SQLite for 24 h (stale data is used if
+  Deezer is down).
+- **Instrumentals** are left out ([`src/lib/tracks/instrumental.ts`](src/lib/tracks/instrumental.ts)).
+  Deezer has no instrumental flag, so two signals are used: "Instrumental(s)" in the track or album
+  title (checked on every track), and [`src/data/instrumental-songs.json`](src/data/instrumental-songs.json),
+  a list made by `npm run instrumentals` from [LRCLIB](https://lrclib.net)'s `instrumental` flags
+  (a song counts when most LRCLIB entries with the same artist and title are marked instrumental).
+  The game itself never calls LRCLIB; re-run the script now and then to pick up new songs.
 - Preview URLs are signed and expire about 15 minutes after they are issued (`hdnea=exp=…`;
   expired → HTTP 403). So the cache never stores them: `/track/{id}` is called for a fresh URL when
   a question is generated, and the audio route refreshes it if it has under 2 minutes left or
@@ -111,6 +125,9 @@ players answer 404.
   During the reveal, the next round's audio is already loading.
 - Clips play with `AudioBufferSourceNode.start(when, offset, duration)` (sample-accurate) with
   an 8 ms fade in/out against clicks; no `<audio>` seeking.
+- Answering doesn't stop the clip. The 8 s that follow start at the clip's end position; if the clip
+  is still playing they are scheduled at its exact end time on the audio clock and the fade between
+  them is removed, so the song just keeps going.
 - The first tap (difficulty button) unlocks audio: `AudioContext.resume()`, a silent buffer, and
   on iOS `navigator.audioSession.type = "playback"` so the ringer switch doesn't mute the game.
   After a reload the game asks for one tap ("Tap to listen") before it can play.
@@ -122,6 +139,12 @@ players answer 404.
 100dvh screens with no scrolling, safe-area padding, tap targets ≥ 44 px, dark mode by default
 (light mode follows the system), `prefers-reduced-motion` turns animations off, haptics via the
 Vibration API (Android) or the iOS 18 switch-tick trick, and a PWA manifest with icons.
+
+The look: a layered gradient background (ember/violet on dark, peach/lavender on light), frosted
+glass panels and gradient primary buttons. From 1024 px wide the screens switch to two columns
+(start: intro + difficulty panel; game: player/reveal panel beside the answers; results: summary
+beside the round review) and the keyboard works: **1–5** answer, **Space** plays/replays,
+**Enter** goes to the next round.
 
 ## Data model
 
@@ -138,7 +161,7 @@ fetched_at   ms (24 h TTL)      difficulty    easy|medium|hard    audio_token   
                                 max_replays   3|2|1               band_id        answer's band
                                 total_rounds  10                  options        JSON RoundOption[5]
                                 status        active|finished     correct_index  0–4
-                                score, streak, best_streak        clip_offset_ms 2000…(28000 − clip)
+                                score, streak, best_streak        clip_offset_ms 2000…(22000 − clip)
                                 created_at, finished_at           preview_url    signed, refreshed
                                                                   preview_expires_at
                                                                   answer_index, is_correct, answered_at
@@ -150,12 +173,12 @@ fetched_at   ms (24 h TTL)      difficulty    easy|medium|hard    audio_token   
 ## Testing
 
 ```bash
-npm test           # 60 unit tests
+npm test           # unit tests (Vitest)
 npm run test:e2e   # builds, starts on :3200 with data/e2e.db, live Deezer
 ```
 
 The e2e suite plays a full game on both devices and checks auto-play, replay limits, exact clip and
-reveal timing, that the question JSON has no answer in it, no scrolling, 44 px targets, dark/light
+seamless reveal timing, that the question JSON has no answer in it, no scrolling, 44 px targets, dark/light
 mode, reduced motion, double-tap protection and resuming after a reload.
 
 Playwright's **WebKit build for Windows has no Web Audio** (and can't decode MP3 at all), so on

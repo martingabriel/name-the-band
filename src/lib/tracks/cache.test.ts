@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrackSource } from "../deezer/client";
 import type { AppDatabase } from "../db/open";
+import { bandTracks } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 import { getBandTracks, loadAllBandTracks, TOP_TRACKS_TTL_MS } from "./cache";
 import type { CachedTrack } from "./types";
@@ -39,6 +40,19 @@ describe("band track cache", () => {
     expect(artistTopTracks).toHaveBeenCalledTimes(1);
     await getBandTracks(db, source, 1, TOP_TRACKS_TTL_MS + 1);
     expect(artistTopTracks).toHaveBeenCalledTimes(2);
+  });
+
+  it("drops instrumentals from rows cached before they were filtered", async () => {
+    const { source, artistTopTracks } = fakeSource();
+    db.insert(bandTracks)
+      .values({
+        bandId: 1,
+        tracks: [t(1, 10), { ...t(1, 11), title: "Song 11 (Instrumental)" }],
+        fetchedAt: new Date(0),
+      })
+      .run();
+    await expect(getBandTracks(db, source, 1, 1000)).resolves.toEqual([t(1, 10)]);
+    expect(artistTopTracks).not.toHaveBeenCalled();
   });
 
   it("falls back to stale data when Deezer fails", async () => {
