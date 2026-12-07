@@ -130,7 +130,7 @@ export function generateQuestion(input: QuestionInput): Question {
 
 /**
  * Random clip start inside the 30 s preview: never in its first 2 s, and early
- * enough that the 5 s reveal after the clip still fits (so never in the last 2 s).
+ * enough that the 8 s reveal after the clip still fits (so never in the last 2 s).
  */
 export function pickClipOffsetMs(clipMs: number, rng: Rng): number {
   const latest = LATEST_CLIP_END_MS - clipMs;

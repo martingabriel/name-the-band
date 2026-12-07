@@ -174,7 +174,7 @@ export function GameScreen({ gameId }: { gameId: string }) {
       .load(question.audioUrl)
       .then((loaded) => {
         // The song carries on from where the clip ended; if the clip is still
-        // playing, without a gap (the server leaves room for 5 s after the clip).
+        // playing, without a gap (the server leaves room for 8 s after the clip).
         const start = question.clipOffsetMs + question.clipMs;
         playbackRef.current = audio().play("reveal", question.audioUrl, loaded, start, REVEAL_MS, {
           after: playbackRef.current,

@@ -74,8 +74,8 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
     const [first] = await audioLog(page);
     expect(first).toMatchObject({ kind: "clip", durationMs: 3000 });
     expect(first!.offsetMs).toBeGreaterThanOrEqual(2000);
-    // The clip ends by 25 s, so the 5 s after it still fit in the 30 s preview.
-    expect(first!.offsetMs + first!.durationMs).toBeLessThanOrEqual(25000);
+    // The clip ends by 22 s, so the 8 s after it still fit in the 30 s preview.
+    expect(first!.offsetMs + first!.durationMs).toBeLessThanOrEqual(22000);
     // Easy: three replays of the same clip, then the button gives up.
     for (let replay = 1; replay <= 3; replay++) {
       await expect(play).toBeEnabled();
@@ -112,7 +112,7 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
     const cover = page.getByRole("img", { name: /^Album cover of/ });
     if (await cover.count()) await expect(cover).toHaveAttribute("src", /dzcdn\.net/);
     if (webAudio) {
-      // After answering, the song carries on for 5 s from where the clip ended.
+      // After answering, the song carries on for 8 s from where the clip ended.
       await expect.poll(async () => (await audioLog(page)).length).toBeGreaterThan(before);
       const log = await audioLog(page);
       const reveal = log.at(-1)!;
@@ -121,7 +121,7 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
         kind: "reveal",
         url: clip.url,
         offsetMs: clip.offsetMs + clip.durationMs,
-        durationMs: 5000,
+        durationMs: 8000,
       });
       if (n > 1) {
         // Answered while the auto-played clip was still playing: no gap in between.
