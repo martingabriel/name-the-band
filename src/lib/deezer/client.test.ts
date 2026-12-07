@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { FALLBACK_PREVIEW_LIFETIME_MS, previewExpiry, toCachedTracks } from "./client";
+
+const PREVIEW =
+  "https://cdnt-preview.dzcdn.net/api/1/1/f/4/f/0/abc.mp3?hdnea=exp=1796676703~acl=/api/1/1/f/4/f/0/abc.mp3*~data=user_id=0,application_id=42~hmac=f8e9";
+
+const track = (over: Record<string, unknown> = {}) => ({
+  id: 1,
+  readable: true,
+  title: "Animals",
+  rank: 600_000,
+  preview: PREVIEW,
+  artist: { id: 159126, name: "Architects" },
+  album: { title: "For Those That Wish To Exist", cover_big: "https://cdn/c/500x500.jpg" },
+  ...over,
+});
+
+describe("previewExpiry", () => {
+  it("reads the exp= timestamp from the signed URL", () => {
+    expect(previewExpiry(PREVIEW).getTime()).toBe(1796676703 * 1000);
+  });
+
+  it("falls back to a short lifetime when the URL has no expiry", () => {
+    expect(previewExpiry("https://example.com/a.mp3", 1000).getTime()).toBe(
+      1000 + FALLBACK_PREVIEW_LIFETIME_MS,
+    );
+  });
+});
+
+describe("toCachedTracks", () => {
+  it("keeps only tracks where the band is the main artist", () => {
+    const tracks = toCachedTracks(159126, [
+      track({ id: 1 }),
+      track({ id: 2, title: "Guest spot", artist: { id: 999, name: "Someone Else" } }),
+    ]);
+    expect(tracks.map((t) => t.id)).toEqual([1]);
+  });
+
+  it("drops unreadable tracks, tracks without a preview and malformed items", () => {
+    const tracks = toCachedTracks(159126, [
+      track({ id: 1, readable: false }),
+      track({ id: 2, preview: "" }),
+      track({ id: 4, title: "The Sound of Silence (CYRIL Remix)" }),
+      { id: "nope" },
+      track({ id: 3, title: "Doomed" }),
+    ]);
+    expect(tracks.map((t) => t.id)).toEqual([3]);
+  });
+
+  it("keeps one release per song, the most popular, sorted by rank", () => {
+    const tracks = toCachedTracks(159126, [
+      track({ id: 1, title: "Doomed", rank: 100 }),
+      track({ id: 2, title: "Doomed (Live)", rank: 300 }),
+      track({ id: 3, title: "Gravedigger", rank: 200 }),
+    ]);
+    expect(tracks.map((t) => [t.id, t.title])).toEqual([
+      [2, "Doomed (Live)"],
+      [3, "Gravedigger"],
+    ]);
+  });
+
+  it("stores the album's cover_big and never the preview URL", () => {
+    const [t] = toCachedTracks(159126, [track()]);
+    expect(t).toEqual({
+      id: 1,
+      bandId: 159126,
+      title: "Animals",
+      albumTitle: "For Those That Wish To Exist",
+      coverUrl: "https://cdn/c/500x500.jpg",
+      rank: 600_000,
+    });
+  });
+});
