@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { api, createdGames } from "@/lib/client/api";
 import { audio, type LoadedAudio, type Playback } from "@/lib/client/audio";
 import { haptic } from "@/lib/client/haptics";
@@ -42,6 +42,10 @@ const newRound = (question: QuestionView): RoundState => ({
 
 const EMPTY_STATS: GameStatsView = { score: 0, streak: 0, bestStreak: 0, finished: false };
 
+/** Answers open once the clip has been heard (or its audio failed to load). */
+const canAnswerRound = (round: RoundState) =>
+  round.chosen === null && !round.result && (round.plays > 0 || round.audio === "error");
+
 export function GameScreen({ gameId }: { gameId: string }) {
   const router = useRouter();
   // A game just created on the start screen arrives with its first question.
@@ -54,6 +58,8 @@ export function GameScreen({ gameId }: { gameId: string }) {
   const [needsTap, setNeedsTap] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [advancing, setAdvancing] = useState(false);
+  /** Right (true) or wrong (false) for every answered round, in order. */
+  const [history, setHistory] = useState<boolean[]>([]);
 
   const playbackRef = useRef<Playback | null>(null);
   // Set synchronously, so a fast double tap can't act twice before React re-renders.
@@ -75,6 +81,7 @@ export function GameScreen({ gameId }: { gameId: string }) {
       }
       setMeta(game.data);
       setStats(game.data);
+      setHistory(game.data.results.map((r) => r.correct));
       const question = await api.question(gameId, game.data.nextRound);
       if (cancelled) return;
       if (!question.ok) return setError(question.error.message);
@@ -196,6 +203,11 @@ export function GameScreen({ gameId }: { gameId: string }) {
     const { result, ...nextStats } = response.data;
     setRound((r) => (r && r.question === question ? { ...r, result } : r));
     setStats(nextStats);
+    setHistory((h) => {
+      const next = [...h];
+      next[question.round - 1] = result.correct;
+      return next;
+    });
     haptic(result.correct ? "success" : "error");
     playReveal(question);
     // Fetch the next question and decode its audio while the reveal plays.
@@ -235,13 +247,40 @@ export function GameScreen({ gameId }: { gameId: string }) {
     setRound(newRound(next));
   }
 
+  // --- Keyboard (desktop): 1–5 answer, Space plays/replays, Enter goes on.
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (!round || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+    const digit = Number(event.key);
+    if (Number.isInteger(digit) && digit >= 1 && digit <= round.question.options.length) {
+      if (canAnswerRound(round)) {
+        event.preventDefault();
+        void onAnswer(digit - 1);
+      }
+      return;
+    }
+    // A focused button or link already handles Space and Enter itself.
+    if (event.target instanceof Element && event.target.closest("button, a")) return;
+    if (event.key === " " && !round.result) {
+      event.preventDefault();
+      onPlay();
+    } else if (event.key === "Enter" && round.result) {
+      event.preventDefault();
+      void onNext();
+    }
+  });
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onKeyDown(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
+
   if (error && !round) {
     return (
       <main className="screen flex flex-col items-center justify-center gap-4 text-center">
         <p className="text-lg font-semibold">{error}</p>
         <Link
           href="/"
-          className="bg-accent text-accent-contrast flex min-h-12 items-center rounded-2xl px-6 font-bold"
+          className="bg-accent-gradient text-accent-contrast flex min-h-12 items-center rounded-2xl px-6 font-bold"
         >
           Back to start
         </Link>
@@ -258,8 +297,7 @@ export function GameScreen({ gameId }: { gameId: string }) {
   }
 
   const { question, result } = round;
-  const canAnswer =
-    round.chosen === null && !result && (round.plays > 0 || round.audio === "error");
+  const canAnswer = canAnswerRound(round);
   const optionState = (index: number): OptionState => {
     if (result) {
       if (index === result.correctIndex) return "correct";
@@ -270,34 +308,40 @@ export function GameScreen({ gameId }: { gameId: string }) {
   };
 
   return (
-    <main className="screen mx-auto flex max-w-md flex-col gap-3">
-      <header className="flex h-11 shrink-0 items-center justify-between gap-2">
-        <Link
-          href="/"
-          aria-label="Quit game"
-          className="text-muted hover:text-foreground -ml-2 flex size-11 items-center justify-center rounded-full"
-        >
-          <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
-            <path
-              d="M6 6l12 12M18 6L6 18"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        </Link>
-        <p className="text-sm font-bold tracking-wide uppercase" data-testid="round-counter">
-          Round {question.round} / {question.totalRounds}
-        </p>
-        <p className="text-right text-sm leading-tight">
-          <span className="block font-bold" data-testid="score">
-            Score {stats.score}
-          </span>
-          <span className="text-muted block">Streak {stats.streak}</span>
-        </p>
+    <main className="screen mx-auto flex max-w-md flex-col gap-3 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-6 lg:px-12 lg:py-8">
+      <header className="flex shrink-0 flex-col gap-2 lg:col-span-2">
+        <div className="flex h-11 items-center justify-between gap-2">
+          <Link
+            href="/"
+            aria-label="Quit game"
+            className="text-muted hover:text-foreground -ml-2 flex size-11 items-center justify-center rounded-full"
+          >
+            <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
+              <path
+                d="M6 6l12 12M18 6L6 18"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </Link>
+          <p
+            className="text-sm font-bold tracking-wide uppercase lg:text-base"
+            data-testid="round-counter"
+          >
+            Round {question.round} / {question.totalRounds}
+          </p>
+          <p className="text-right text-sm leading-tight lg:text-base">
+            <span className="block font-bold" data-testid="score">
+              Score {stats.score}
+            </span>
+            <span className="text-muted block">Streak {stats.streak}</span>
+          </p>
+        </div>
+        <RoundProgress history={history} current={question.round} total={question.totalRounds} />
       </header>
 
-      <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
+      <section className="lg:glass flex min-h-0 flex-1 flex-col items-center justify-center gap-3 lg:h-full lg:max-h-[36rem] lg:self-center lg:rounded-3xl lg:p-8 lg:shadow-2xl">
         {result ? (
           <RevealCard
             key={question.round}
@@ -333,25 +377,58 @@ export function GameScreen({ gameId }: { gameId: string }) {
         )}
       </section>
 
-      {error && (
-        <p role="alert" className="text-danger shrink-0 text-center text-sm">
-          {error}
+      <div className="flex shrink-0 flex-col gap-2 lg:min-h-0 lg:justify-center lg:gap-3 lg:self-center">
+        {error && (
+          <p role="alert" className="text-danger shrink-0 text-center text-sm">
+            {error}
+          </p>
+        )}
+        <p className="text-muted hidden text-sm font-bold tracking-wide uppercase lg:block">
+          Which band and song is it?
         </p>
-      )}
-
-      <ul className="flex shrink-0 flex-col gap-2" aria-label="Answers">
-        {question.options.map((option) => (
-          <li key={option.index}>
-            <OptionButton
-              bandName={option.bandName}
-              title={option.title}
-              state={optionState(option.index)}
-              disabled={!canAnswer}
-              onSelect={() => onAnswer(option.index)}
-            />
-          </li>
-        ))}
-      </ul>
+        <ul className="flex shrink-0 flex-col gap-2 lg:gap-3" aria-label="Answers">
+          {question.options.map((option) => (
+            <li key={option.index}>
+              <OptionButton
+                bandName={option.bandName}
+                title={option.title}
+                shortcut={option.index + 1}
+                state={optionState(option.index)}
+                disabled={!canAnswer}
+                onSelect={() => onAnswer(option.index)}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
     </main>
+  );
+}
+
+/** Ten segments: right, wrong, the current round, and rounds still to come. */
+function RoundProgress({
+  history,
+  current,
+  total,
+}: {
+  history: readonly boolean[];
+  current: number;
+  total: number;
+}) {
+  return (
+    <div className="short:hidden flex gap-1" aria-hidden="true" data-testid="round-progress">
+      {Array.from({ length: total }, (_, i) => {
+        const done = history[i];
+        const color =
+          done === true
+            ? "bg-success"
+            : done === false
+              ? "bg-danger"
+              : i + 1 === current
+                ? "bg-accent-gradient"
+                : "bg-surface-2";
+        return <span key={i} className={`h-1.5 flex-1 rounded-full ${color}`} />;
+      })}
+    </div>
   );
 }

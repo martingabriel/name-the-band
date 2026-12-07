@@ -60,7 +60,7 @@ export function ResultsScreen({ gameId }: { gameId: string }) {
             <p className="text-lg font-semibold">{error}</p>
             <Link
               href="/"
-              className="bg-accent text-accent-contrast flex min-h-12 items-center rounded-2xl px-6 font-bold"
+              className="bg-accent-gradient text-accent-contrast flex min-h-12 items-center rounded-2xl px-6 font-bold"
             >
               Back to start
             </Link>
@@ -73,15 +73,18 @@ export function ResultsScreen({ gameId }: { gameId: string }) {
   }
 
   return (
-    <main className="screen mx-auto flex max-w-md flex-col gap-3">
-      <header className="shrink-0 text-center">
-        <p className="text-accent text-xs font-bold tracking-[0.25em] uppercase">
+    <main className="screen mx-auto flex max-w-md flex-col gap-3 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-x-12 lg:gap-y-6 lg:px-12 lg:py-10">
+      <header className="shrink-0 text-center lg:col-start-1 lg:row-start-1 lg:self-end lg:text-left">
+        <p className="text-gradient text-xs font-black tracking-[0.25em] uppercase lg:text-sm">
           Game over · {DIFFICULTY_SETTINGS[game.difficulty].label}
         </p>
-        <h1 className="text-5xl leading-tight font-black" data-testid="final-score">
+        <h1
+          className="text-5xl leading-tight font-black lg:my-2 lg:text-8xl"
+          data-testid="final-score"
+        >
           {game.score} / {game.totalRounds}
         </h1>
-        <p className="text-muted text-sm">
+        <p className="text-muted text-sm lg:text-lg">
           Best streak{" "}
           <strong className="text-foreground" data-testid="best-streak">
             {game.bestStreak}
@@ -90,8 +93,14 @@ export function ResultsScreen({ gameId }: { gameId: string }) {
         </p>
       </header>
 
-      <section aria-labelledby="review-heading" className="flex min-h-0 flex-1 flex-col gap-1">
-        <h2 id="review-heading" className="sr-only">
+      <section
+        aria-labelledby="review-heading"
+        className="lg:glass flex min-h-0 flex-1 flex-col gap-1 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:gap-2 lg:rounded-3xl lg:p-5 lg:shadow-2xl"
+      >
+        <h2
+          id="review-heading"
+          className="lg:text-muted sr-only lg:not-sr-only lg:px-1 lg:text-sm lg:font-bold lg:tracking-wide lg:uppercase"
+        >
           Round review
         </h2>
         <ol className="flex min-h-0 flex-1 flex-col gap-1" data-testid="review">
@@ -100,7 +109,7 @@ export function ResultsScreen({ gameId }: { gameId: string }) {
             return (
               <li
                 key={r.round}
-                className="bg-surface flex min-h-0 flex-1 items-center gap-2.5 overflow-hidden rounded-lg px-2"
+                className="bg-surface flex min-h-0 flex-1 items-center gap-2.5 overflow-hidden rounded-lg px-2 lg:gap-4 lg:rounded-xl lg:px-3"
               >
                 <span className="text-muted w-5 shrink-0 text-right text-xs tabular-nums">
                   {r.round}
@@ -113,17 +122,17 @@ export function ResultsScreen({ gameId }: { gameId: string }) {
                     width={32}
                     height={32}
                     loading="lazy"
-                    className="size-8 shrink-0 rounded object-cover"
+                    className="size-8 shrink-0 rounded object-cover lg:size-10 lg:rounded-md"
                   />
                 ) : (
                   <span className="bg-surface-2 size-8 shrink-0 rounded" />
                 )}
                 <span className="min-w-0 flex-1 leading-tight">
-                  <span className="block truncate text-sm">
+                  <span className="block truncate text-sm lg:text-base">
                     <strong>{r.answer.bandName}</strong> – {r.answer.title}
                   </span>
                   {!r.correct && yours && (
-                    <span className="text-muted block truncate text-xs">
+                    <span className="text-muted block truncate text-xs lg:text-sm">
                       You: {yours.bandName} – {yours.title}
                     </span>
                   )}
@@ -155,30 +164,33 @@ export function ResultsScreen({ gameId }: { gameId: string }) {
       </section>
 
       {error && (
-        <p role="alert" className="text-danger shrink-0 text-center text-sm">
+        <p
+          role="alert"
+          className="text-danger shrink-0 text-center text-sm lg:col-start-1 lg:row-start-3 lg:self-start"
+        >
           {error}
         </p>
       )}
 
-      <div className="flex shrink-0 flex-col gap-2">
+      <div className="flex shrink-0 flex-col gap-2 lg:col-start-1 lg:row-start-2 lg:mt-4">
         <button
           type="button"
           onClick={playAgain}
           disabled={starting}
-          className="bg-accent text-accent-contrast focus-visible:ring-ring h-12 rounded-2xl font-bold transition-transform focus-visible:ring-4 focus-visible:outline-none active:scale-[0.98] disabled:opacity-60"
+          className="bg-accent-gradient text-accent-contrast focus-visible:ring-ring h-12 rounded-2xl font-bold transition-transform focus-visible:ring-4 focus-visible:outline-none active:scale-[0.98] disabled:opacity-60 lg:h-14 lg:text-lg"
         >
           {starting ? "Starting…" : "Play again"}
         </button>
         <div className="grid grid-cols-2 gap-2">
           <Link
             href={`/scores?difficulty=${game.difficulty}`}
-            className="bg-surface-2 flex h-11 items-center justify-center rounded-2xl font-bold"
+            className="glass flex h-11 items-center justify-center rounded-2xl font-bold lg:h-12"
           >
             Best scores
           </Link>
           <Link
             href="/"
-            className="bg-surface-2 flex h-11 items-center justify-center rounded-2xl font-bold"
+            className="glass flex h-11 items-center justify-center rounded-2xl font-bold lg:h-12"
           >
             Home
           </Link>

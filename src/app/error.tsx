@@ -11,7 +11,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
         <button
           type="button"
           onClick={reset}
-          className="bg-accent text-accent-contrast min-h-12 rounded-2xl px-6 font-bold"
+          className="bg-accent-gradient text-accent-contrast min-h-12 rounded-2xl px-6 font-bold"
         >
           Try again
         </button>

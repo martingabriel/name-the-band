@@ -31,7 +31,7 @@ export function PlayButton(props: Props) {
         <button
           type="button"
           onClick={onRetry}
-          className="bg-surface-2 min-h-12 rounded-2xl px-6 font-bold"
+          className="glass min-h-12 rounded-2xl px-6 font-bold"
         >
           Retry audio
         </button>
@@ -73,8 +73,8 @@ export function PlayButton(props: Props) {
         data-testid="play-button"
         data-plays={plays}
         className={[
-          "relative flex aspect-square h-[min(11rem,26dvh)] min-h-24 items-center justify-center rounded-full",
-          "bg-accent text-accent-contrast shadow-lg transition-transform active:scale-95",
+          "relative flex aspect-square h-[min(11rem,26dvh)] min-h-24 items-center justify-center rounded-full lg:h-[min(15rem,34dvh)]",
+          "bg-accent-gradient text-accent-contrast shadow-[0_10px_40px_-8px_var(--accent)] transition-transform hover:scale-[1.03] active:scale-95",
           "focus-visible:ring-ring focus-visible:ring-4 focus-visible:outline-none",
           "disabled:active:scale-100",
           exhausted ? "opacity-40" : "",
@@ -124,9 +124,14 @@ export function PlayButton(props: Props) {
       </button>
 
       <div className="flex flex-col items-center gap-1.5 text-center">
-        <p className="text-sm font-semibold" aria-live="polite">
+        <p className="text-sm font-semibold lg:text-base" aria-live="polite">
           {caption}
         </p>
+        {!exhausted && status === "ready" && !playing && (
+          <p className="text-muted hidden text-xs lg:block" aria-hidden="true">
+            Press <span className="kbd">Space</span> to {firstPlay ? "play" : "replay"}
+          </p>
+        )}
         <div className="text-muted flex items-center gap-2 text-xs">
           <span>
             {label} · {clipMs / 1000} s

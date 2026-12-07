@@ -30,7 +30,7 @@ export function ScoresScreen({ initialDifficulty }: { initialDifficulty: Difficu
   const current = scores?.difficulty === difficulty ? scores : null;
 
   return (
-    <main className="screen mx-auto flex max-w-md flex-col gap-3">
+    <main className="screen mx-auto flex max-w-md flex-col gap-3 lg:max-w-3xl lg:gap-5 lg:py-10">
       <header className="flex h-11 shrink-0 items-center gap-2">
         <Link
           href="/"
@@ -48,13 +48,13 @@ export function ScoresScreen({ initialDifficulty }: { initialDifficulty: Difficu
             />
           </svg>
         </Link>
-        <h1 className="text-2xl font-black">Best scores</h1>
+        <h1 className="text-2xl font-black lg:text-4xl">Best scores</h1>
       </header>
 
       <div
         role="tablist"
         aria-label="Difficulty"
-        className="bg-surface grid shrink-0 grid-cols-3 gap-1 rounded-2xl p-1"
+        className="glass grid shrink-0 grid-cols-3 gap-1 rounded-2xl p-1"
       >
         {DIFFICULTIES.map((d) => (
           <button
@@ -64,7 +64,7 @@ export function ScoresScreen({ initialDifficulty }: { initialDifficulty: Difficu
             aria-selected={d === difficulty}
             onClick={() => setDifficulty(d)}
             className={`focus-visible:ring-ring h-11 rounded-xl font-bold transition-colors focus-visible:ring-4 focus-visible:outline-none ${
-              d === difficulty ? "bg-accent text-accent-contrast" : "text-muted"
+              d === difficulty ? "bg-accent-gradient text-accent-contrast" : "text-muted"
             }`}
           >
             {DIFFICULTY_SETTINGS[d].label}
@@ -80,13 +80,20 @@ export function ScoresScreen({ initialDifficulty }: { initialDifficulty: Difficu
           : (error ?? "Loading…")}
       </p>
 
-      <ol className="flex min-h-0 flex-1 flex-col gap-1" data-testid="scores">
+      <ol
+        className="lg:glass flex min-h-0 flex-1 flex-col gap-1 lg:gap-2 lg:rounded-3xl lg:p-5 lg:shadow-2xl"
+        data-testid="scores"
+      >
         {current?.entries.map((entry, i) => (
           <li
             key={entry.gameId}
-            className="bg-surface flex max-h-14 min-h-0 flex-1 items-center gap-3 rounded-xl px-3"
+            className="bg-surface flex max-h-14 min-h-0 flex-1 items-center gap-3 rounded-xl px-3 lg:px-5"
           >
-            <span className="text-muted w-6 text-right font-black tabular-nums">{i + 1}</span>
+            <span
+              className={`w-6 text-right font-black tabular-nums ${i === 0 ? "text-gradient" : "text-muted"}`}
+            >
+              {i + 1}
+            </span>
             <span className="min-w-0 flex-1 text-xl font-black tabular-nums">
               {entry.score} / {entry.totalRounds}
             </span>
@@ -104,7 +111,7 @@ export function ScoresScreen({ initialDifficulty }: { initialDifficulty: Difficu
             </p>
             <Link
               href="/"
-              className="bg-accent text-accent-contrast flex min-h-12 items-center rounded-2xl px-6 font-bold"
+              className="bg-accent-gradient text-accent-contrast flex min-h-12 items-center rounded-2xl px-6 font-bold"
             >
               Play now
             </Link>

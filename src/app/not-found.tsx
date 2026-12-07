@@ -7,7 +7,7 @@ export default function NotFound() {
       <p className="text-muted">This page dropped out of the setlist.</p>
       <Link
         href="/"
-        className="bg-accent text-accent-contrast flex min-h-12 items-center rounded-2xl px-6 font-bold"
+        className="bg-accent-gradient text-accent-contrast flex min-h-12 items-center rounded-2xl px-6 font-bold"
       >
         Back to start
       </Link>

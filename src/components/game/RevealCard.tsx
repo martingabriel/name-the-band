@@ -32,19 +32,22 @@ export function RevealCard({ result, isLast, advancing, onNext }: Props) {
               alt={`Album cover of ${answer.albumTitle || answer.title}`}
               width={500}
               height={500}
-              className="short:size-16 short:rounded-lg aspect-square h-full max-h-56 w-auto rounded-2xl object-cover shadow-xl"
+              className="short:size-16 short:rounded-lg aspect-square h-full max-h-56 w-auto rounded-2xl object-cover shadow-2xl lg:max-h-80"
             />
           ) : (
-            <div className="bg-surface-2 text-muted short:size-16 flex aspect-square h-full max-h-56 items-center justify-center rounded-2xl text-xs">
+            <div className="bg-surface-2 text-muted short:size-16 flex aspect-square h-full max-h-56 items-center justify-center rounded-2xl text-xs lg:max-h-80">
               No cover
             </div>
           )}
         </div>
         <div className="short:col-start-2 short:row-start-2 short:text-left min-w-0 shrink-0 text-center leading-tight">
-          <p className="short:text-base line-clamp-1 text-lg font-black" data-testid="reveal-band">
+          <p
+            className="short:text-base line-clamp-1 text-lg font-black lg:text-3xl"
+            data-testid="reveal-band"
+          >
             {answer.bandName}
           </p>
-          <p className="line-clamp-1 font-semibold" data-testid="reveal-title">
+          <p className="line-clamp-1 font-semibold lg:text-xl" data-testid="reveal-title">
             {answer.title}
           </p>
           {answer.albumTitle && (
@@ -56,9 +59,15 @@ export function RevealCard({ result, isLast, advancing, onNext }: Props) {
         type="button"
         onClick={onNext}
         disabled={advancing}
-        className="bg-accent text-accent-contrast focus-visible:ring-ring h-12 w-full shrink-0 rounded-2xl font-bold transition-transform focus-visible:ring-4 focus-visible:outline-none active:scale-[0.98] disabled:opacity-60"
+        className="bg-accent-gradient text-accent-contrast focus-visible:ring-ring flex h-12 w-full shrink-0 items-center justify-center gap-3 rounded-2xl font-bold transition-transform focus-visible:ring-4 focus-visible:outline-none active:scale-[0.98] disabled:opacity-60 lg:h-14 lg:text-lg"
       >
         {advancing ? "Loading…" : isLast ? "See results" : "Next round"}
+        <span
+          className="kbd hidden border-current/30 bg-transparent lg:inline-flex"
+          aria-hidden="true"
+        >
+          Enter
+        </span>
       </button>
     </div>
   );

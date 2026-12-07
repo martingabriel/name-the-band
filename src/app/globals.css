@@ -3,18 +3,28 @@
 /* Very short screens (small phones in landscape-ish browser chrome): compact layouts. */
 @custom-variant short (@media (max-height: 560px));
 
-/* Dark is the default; a light palette is used only when the system asks for it. */
+/*
+ * Dark is the default; a light palette is used only when the system asks for it.
+ * Surfaces are translucent "glass" over a gradient background.
+ */
 :root {
-  --background: #0a0a0c;
-  --surface: #16161b;
-  --surface-2: #24242c;
-  --foreground: #f4f4f6;
-  --muted: #a1a1ad;
-  --accent: #ff4d2e;
-  --accent-contrast: #160401; /* dark text: white on this orange is only ~3:1 */
-  --success: #2fd67b;
+  --background: #0c0812;
+  --background-gradient:
+    radial-gradient(70rem 45rem at -10% -15%, rgb(255 77 46 / 0.32), transparent 60%),
+    radial-gradient(60rem 40rem at 115% 5%, rgb(150 60 255 / 0.3), transparent 60%),
+    radial-gradient(55rem 35rem at 50% 120%, rgb(255 47 109 / 0.22), transparent 65%),
+    linear-gradient(165deg, #120a1d 0%, #0c0812 50%, #16070d 100%);
+  --surface: rgb(255 255 255 / 0.07);
+  --surface-2: rgb(255 255 255 / 0.13);
+  --surface-border: rgb(255 255 255 / 0.12);
+  --foreground: #f6f3fa;
+  --muted: #b3abc0;
+  --accent: #ff5a2e;
+  --accent-gradient: linear-gradient(120deg, #ff6a2e 0%, #ff2f6d 55%, #c13cff 100%);
+  --accent-contrast: #170410; /* dark text: white on these colors is only ~3:1 */
+  --success: #35e08a;
   --success-contrast: #04140a;
-  --danger: #ff5470;
+  --danger: #ff5c78;
   --danger-contrast: #1c0207;
   --ring: #ffd166;
   color-scheme: dark;
@@ -22,12 +32,19 @@
 
 @media (prefers-color-scheme: light) {
   :root {
-    --background: #f5f5f7;
-    --surface: #ffffff;
-    --surface-2: #e9e9ee;
-    --foreground: #131317;
-    --muted: #5b5b66;
+    --background: #fbf6f4;
+    --background-gradient:
+      radial-gradient(70rem 45rem at -10% -15%, rgb(255 140 100 / 0.35), transparent 60%),
+      radial-gradient(60rem 40rem at 115% 5%, rgb(170 120 255 / 0.3), transparent 60%),
+      radial-gradient(55rem 35rem at 50% 120%, rgb(255 90 140 / 0.2), transparent 65%),
+      linear-gradient(165deg, #fff6f1 0%, #f8f2ff 55%, #fff1f5 100%);
+    --surface: rgb(255 255 255 / 0.62);
+    --surface-2: rgb(255 255 255 / 0.9);
+    --surface-border: rgb(60 20 80 / 0.1);
+    --foreground: #1a1220;
+    --muted: #5e5468;
     --accent: #d1330f;
+    --accent-gradient: linear-gradient(120deg, #d1330f 0%, #c2185b 55%, #7b2cbf 100%);
     --accent-contrast: #ffffff;
     --success: #0b7a3e;
     --success-contrast: #ffffff;
@@ -38,10 +55,31 @@
   }
 }
 
+/* Primary buttons and highlights: the accent as a gradient. */
+@utility bg-accent-gradient {
+  background-image: var(--accent-gradient);
+}
+
+/* Frosted panel over the gradient background. */
+@utility glass {
+  background-color: var(--surface);
+  border: 1px solid var(--surface-border);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+@utility text-gradient {
+  background-image: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-border: var(--surface-border);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
@@ -68,7 +106,10 @@ body {
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image: var(--background-gradient);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
   color: var(--foreground);
   font-family: var(--font-sans);
 }
@@ -82,11 +123,53 @@ button,
   user-select: none;
 }
 
-/* Full-height screen that respects notches and the home indicator. */
-.screen {
-  height: 100dvh;
-  padding: max(env(safe-area-inset-top), 0.75rem) max(env(safe-area-inset-right), 1rem)
-    max(env(safe-area-inset-bottom), 0.75rem) max(env(safe-area-inset-left), 1rem);
+/*
+ * Component classes live in a layer so Tailwind utilities (hidden, lg:px-12, …)
+ * can override them; unlayered CSS would always win.
+ */
+@layer components {
+  /* Full-height screen that respects notches and the home indicator. */
+  .screen {
+    height: 100dvh;
+    padding: max(env(safe-area-inset-top), 0.75rem) max(env(safe-area-inset-right), 1rem)
+      max(env(safe-area-inset-bottom), 0.75rem) max(env(safe-area-inset-left), 1rem);
+  }
+
+  .animate-pop-in {
+    animation: pop-in 220ms ease-out both;
+  }
+
+  .animate-pulse-ring {
+    animation: pulse-ring 1s ease-out infinite;
+  }
+
+  /* Ring around the Play button that fills during the clip (duration set inline). */
+  .clip-progress {
+    animation-name: clip-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  /* Logo equalizer: each bar bounces at its own phase. */
+  .eq-bar {
+    animation: eq-bounce 1.1s ease-in-out infinite;
+  }
+
+  /* Keyboard shortcut hint (desktop only). */
+  .kbd {
+    display: inline-flex;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.45rem;
+    border: 1px solid var(--surface-border);
+    background: var(--surface);
+    padding: 0 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -120,15 +203,6 @@ button,
   }
 }
 
-.animate-pop-in {
-  animation: pop-in 220ms ease-out both;
-}
-
-.animate-pulse-ring {
-  animation: pulse-ring 1s ease-out infinite;
-}
-
-/* Ring around the Play button that fills during the clip (duration set inline). */
 @keyframes clip-progress {
   from {
     stroke-dashoffset: var(--clip-circumference);
@@ -138,8 +212,18 @@ button,
   }
 }
 
-.clip-progress {
-  animation-name: clip-progress;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
+@keyframes eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar {
+    animation: none;
+  }
 }
