@@ -26,13 +26,28 @@ describe("band list", () => {
   });
 
   it("has song limits only for bands in the game", () => {
-    expect(SONG_LIMITS.size).toBe(29);
+    expect(SONG_LIMITS.size).toBe(31);
     for (const [id, { name, songs }] of SONG_LIMITS) {
       expect(BANDS.find((b) => b.id === id)?.name).toBe(name);
       expect(songs).toBeGreaterThan(0);
     }
     expect(SONG_LIMITS.get(536)).toEqual({ name: "Machine Head", songs: 5 });
     expect(SONG_LIMITS.get(390124)).toEqual({ name: "Ice Nine Kills", songs: 25 });
+    // Changed to these values on request.
+    expect(
+      Object.fromEntries([...SONG_LIMITS.values()].map((l) => [l.name, l.songs])),
+    ).toMatchObject({
+      "Bad Wolves": 2,
+      "Fire From the Gods": 2,
+      "Sonic Syndicate": 2,
+      "I See Stars": 2,
+      "Stone Sour": 5,
+      Disturbed: 5,
+      "Papa Roach": 10,
+      "Pop Evil": 3,
+      "Breaking Benjamin": 7,
+      "Holding Absence": 2,
+    });
   });
 });
 

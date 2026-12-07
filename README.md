@@ -18,7 +18,7 @@ Black Tide and Caliban**, plus **RED** (added from Deezer, artist 7035). Both li
 per-band song limits below, are in [`src/lib/bands.ts`](src/lib/bands.ts): 89 bands, 88 of them
 with songs. Nothing is looked up at runtime.
 
-**Song limits:** 29 bands (e.g. Machine Head 5, Ice Nine Kills 25) use only their N most popular
+**Song limits:** 31 bands (e.g. Machine Head 5, Ice Nine Kills 25) use only their N most popular
 songs, on every difficulty. `SONG_LIMITS` in `bands.ts` holds the numbers; `npm run songs` writes
 [a Markdown list](#scripts) of every band and song the game can use.
 
