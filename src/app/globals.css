@@ -10,7 +10,9 @@
   --accent: #ff4d2e;
   --accent-contrast: #160401; /* dark text: white on this orange is only ~3:1 */
   --success: #2fd67b;
+  --success-contrast: #04140a;
   --danger: #ff5470;
+  --danger-contrast: #1c0207;
   --ring: #ffd166;
   color-scheme: dark;
 }
@@ -24,8 +26,10 @@
     --muted: #5b5b66;
     --accent: #d1330f;
     --accent-contrast: #ffffff;
-    --success: #0f8a46;
-    --danger: #c8102e;
+    --success: #0b7a3e;
+    --success-contrast: #ffffff;
+    --danger: #b00020;
+    --danger-contrast: #ffffff;
     --ring: #a86c00;
     color-scheme: light;
   }
@@ -40,7 +44,9 @@
   --color-accent: var(--accent);
   --color-accent-contrast: var(--accent-contrast);
   --color-success: var(--success);
+  --color-success-contrast: var(--success-contrast);
   --color-danger: var(--danger);
+  --color-danger-contrast: var(--danger-contrast);
   --color-ring: var(--ring);
   --font-sans:
     system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
@@ -117,4 +123,20 @@ button,
 
 .animate-pulse-ring {
   animation: pulse-ring 1s ease-out infinite;
+}
+
+/* Ring around the Play button that fills during the clip (duration set inline). */
+@keyframes clip-progress {
+  from {
+    stroke-dashoffset: var(--clip-circumference);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.clip-progress {
+  animation-name: clip-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
 }
