@@ -64,6 +64,7 @@ export const SONG_LIMITS: ReadonlyMap<number, { name: string; songs: number }> =
       [3701, "Stone Sour", 5],
       [5987728, "The Raven Age", 5],
       [2978, "Three Days Grace", 15],
+      [6043452, "Wildways", 3],
     ] as const
   ).map(([id, name, songs]) => [id, { name, songs }]),
 );

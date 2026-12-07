@@ -26,7 +26,7 @@ describe("band list", () => {
   });
 
   it("has song limits only for bands in the game", () => {
-    expect(SONG_LIMITS.size).toBe(31);
+    expect(SONG_LIMITS.size).toBe(32);
     for (const [id, { name, songs }] of SONG_LIMITS) {
       expect(BANDS.find((b) => b.id === id)?.name).toBe(name);
       expect(songs).toBeGreaterThan(0);
@@ -47,6 +47,7 @@ describe("band list", () => {
       "Pop Evil": 3,
       "Breaking Benjamin": 7,
       "Holding Absence": 2,
+      Wildways: 3,
     });
   });
 });
