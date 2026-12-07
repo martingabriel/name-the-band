@@ -19,6 +19,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "warm": "tsx scripts/warm-cache.ts",
     "instrumentals": "tsx scripts/find-instrumentals.ts",
+    "songs": "tsx scripts/song-list.ts",
     "icons": "node scripts/generate-icons.mjs",
     "predev": "npm run db:migrate --silent",
     "prestart": "npm run db:migrate --silent"

@@ -54,3 +54,6 @@ next-env.d.ts
 
 
 
+
+# generated song list (npm run songs)
+/song-list.md
