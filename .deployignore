@@ -1,5 +1,5 @@
 ./.next
-./data/*.db*
+./data/*
 ./test-results
 ./playwright-report
 ./coverage

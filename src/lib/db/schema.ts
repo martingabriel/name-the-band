@@ -1,34 +1,36 @@
-import { sql } from "drizzle-orm";
 import {
+  bigint,
+  boolean,
   index,
   integer,
+  jsonb,
+  pgTable,
   primaryKey,
-  sqliteTable,
   text,
+  timestamp,
   uniqueIndex,
-} from "drizzle-orm/sqlite-core";
+} from "drizzle-orm/pg-core";
 import { DIFFICULTIES } from "../game/config";
 import type { CachedTrack } from "../tracks/types";
 
-const timestamp = (name: string) => integer(name, { mode: "timestamp_ms" });
-const createdAt = () =>
-  timestamp("created_at")
-    .notNull()
-    .default(sql`(unixepoch('subsec') * 1000)`);
+const timestampTz = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
+const createdAt = () => timestampTz("created_at").notNull().defaultNow();
+/** Deezer IDs: tracks go past 2^31 (4.3 billion seen), so plain integers would overflow. */
+const deezerId = (name: string) => bigint(name, { mode: "number" });
 
 /**
  * Each band's top tracks from Deezer (/artist/{id}/top), filtered to tracks
  * where the band is the main artist. Refreshed when older than 24 h. Holds no
  * audio and no preview URLs (those are signed and expire).
  */
-export const bandTracks = sqliteTable("band_tracks", {
+export const bandTracks = pgTable("band_tracks", {
   /** Deezer artist ID from the seed list. */
-  bandId: integer("band_id").primaryKey(),
-  tracks: text("tracks", { mode: "json" }).$type<CachedTrack[]>().notNull(),
-  fetchedAt: timestamp("fetched_at").notNull(),
+  bandId: deezerId("band_id").primaryKey(),
+  tracks: jsonb("tracks").$type<CachedTrack[]>().notNull(),
+  fetchedAt: timestampTz("fetched_at").notNull(),
 });
 
-export const games = sqliteTable(
+export const games = pgTable(
   "games",
   {
     id: text("id").primaryKey(),
@@ -44,7 +46,7 @@ export const games = sqliteTable(
     streak: integer("streak").notNull().default(0),
     bestStreak: integer("best_streak").notNull().default(0),
     createdAt: createdAt(),
-    finishedAt: timestamp("finished_at"),
+    finishedAt: timestampTz("finished_at"),
   },
   (t) => [index("games_player_scores_idx").on(t.playerId, t.status, t.difficulty, t.score)],
 );
@@ -64,7 +66,7 @@ export interface RoundOption {
  * One question. Everything here stays on the server until the round is
  * answered; the client only ever sees the option labels and `audioToken`.
  */
-export const rounds = sqliteTable(
+export const rounds = pgTable(
   "rounds",
   {
     gameId: text("game_id")
@@ -74,17 +76,17 @@ export const rounds = sqliteTable(
     number: integer("number").notNull(),
     /** Opaque, random ID the client uses to fetch the audio (/api/audio/{token}). */
     audioToken: text("audio_token").notNull(),
-    trackId: integer("track_id").notNull(),
-    bandId: integer("band_id").notNull(),
-    options: text("options", { mode: "json" }).$type<RoundOption[]>().notNull(),
+    trackId: deezerId("track_id").notNull(),
+    bandId: deezerId("band_id").notNull(),
+    options: jsonb("options").$type<RoundOption[]>().notNull(),
     correctIndex: integer("correct_index").notNull(),
     clipOffsetMs: integer("clip_offset_ms").notNull(),
     /** Signed Deezer preview URL, fetched fresh when the question was generated. */
     previewUrl: text("preview_url").notNull(),
-    previewExpiresAt: timestamp("preview_expires_at").notNull(),
+    previewExpiresAt: timestampTz("preview_expires_at").notNull(),
     answerIndex: integer("answer_index"),
-    isCorrect: integer("is_correct", { mode: "boolean" }),
-    answeredAt: timestamp("answered_at"),
+    isCorrect: boolean("is_correct"),
+    answeredAt: timestampTz("answered_at"),
     createdAt: createdAt(),
   },
   (t) => [

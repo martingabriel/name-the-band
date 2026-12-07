@@ -24,8 +24,14 @@ songs, on every difficulty. `SONG_LIMITS` in `bands.ts` holds the numbers; `npm 
 
 ## Stack
 
-Next.js 16 (App Router) · TypeScript (strict, no `any`) · Tailwind CSS 4 · SQLite via Drizzle
-(better-sqlite3) · Zod · Vitest · Playwright · ESLint + Prettier.
+Next.js 16 (App Router) · TypeScript (strict, no `any`) · Tailwind CSS 4 · Postgres via Drizzle ·
+Zod · Vitest · Playwright · ESLint + Prettier.
+
+**Database:** Postgres, in two forms behind one code path. With `DATABASE_URL` (or `POSTGRES_URL`)
+set, the app uses that Postgres server through `pg` (Vercel + Neon, or any Postgres). Without it,
+it uses [PGlite](https://pglite.dev): real Postgres compiled to WebAssembly, running inside the
+app and keeping its data in a folder (`data/pglite`). So `npm install && npm run dev` and the
+Docker image need no database server, and the tests run on real Postgres too.
 
 ## Setup
 
@@ -33,17 +39,20 @@ Requires Node.js ≥ 20.19 (24 recommended).
 
 ```bash
 npm install
-npm run dev            # http://localhost:3000 (applies migrations first)
+npm run dev            # http://localhost:3000 (applies migrations at start)
 npm run dev:lan        # same, reachable from a phone on the same Wi-Fi
 ```
 
 No API keys or environment variables are needed. Optional:
 
-| Variable        | Default       | Meaning                                                 |
-| --------------- | ------------- | ------------------------------------------------------- |
-| `DATABASE_PATH` | `data/app.db` | SQLite file                                             |
-| `WARM_CACHE`    | `1`           | `0` skips loading all bands' top tracks at server start |
-| `E2E_BASE_URL`  | –             | Run the Playwright tests against an already running app |
+| Variable            | Default       | Meaning                                                 |
+| ------------------- | ------------- | ------------------------------------------------------- |
+| `DATABASE_URL`      | –             | Postgres connection string; unset → PGlite              |
+| `PGLITE_PATH`       | `data/pglite` | Where PGlite keeps its data (when no `DATABASE_URL`)    |
+| `DATABASE_POOL_MAX` | `5`           | Connections per server instance (Postgres only)         |
+| `WARM_CACHE`        | `1`           | `0` skips loading all bands' top tracks at server start |
+| `CRON_SECRET`       | –             | Lets Vercel Cron call `/api/cron/warm` (see Deployment) |
+| `E2E_BASE_URL`      | –             | Run the Playwright tests against an already running app |
 
 ## Scripts
 
@@ -67,7 +76,7 @@ No API keys or environment variables are needed. Optional:
 
 The browser never learns the answer before it answers. A question contains only the five labels
 (`band`, `title`), the clip offset and length, and an audio URL `/api/audio/{token}` where the
-token is a random UUID. The correct option, track ID, album and cover are stored in SQLite and
+token is a random UUID. The correct option, track ID, album and cover are stored in the database and
 returned only by the answer endpoint. Round _n + 1_ is generated only after round _n_ is answered.
 
 | Endpoint                         | Purpose                                                         |
@@ -104,7 +113,7 @@ players answer 404.
   with exponential backoff, and treats `HTTP 200 {error:{code}}` as an error.
 - `/artist/{id}/top?limit=50` gives each band's popular tracks. Kept: tracks whose main artist is
   the listed band, that are readable and have a preview. Dropped: remixes, instrumentals (below),
-  extra releases of the same song. Cached per band in SQLite for 24 h (stale data is used if
+  extra releases of the same song. Cached per band in the database for 24 h (stale data is used if
   Deezer is down).
 - **Instrumentals** are left out ([`src/lib/tracks/instrumental.ts`](src/lib/tracks/instrumental.ts)).
   Deezer has no instrumental flag, so two signals are used: "Instrumental(s)" in the track or album
@@ -155,18 +164,19 @@ beside the round review) and the keyboard works: **1–5** answer, **Space** pla
 
 ## Data model
 
-SQLite, schema in [`src/lib/db/schema.ts`](src/lib/db/schema.ts), migrations in
-[`drizzle/`](drizzle) (committed, applied automatically at server start).
+Postgres, schema in [`src/lib/db/schema.ts`](src/lib/db/schema.ts), migrations in
+[`drizzle/`](drizzle) (committed; applied at server start, or during the build on Vercel).
+Deezer IDs are `bigint`: track IDs go past 2³¹.
 
 ```
 band_tracks                     games                             rounds
 ─────────────                   ─────                             ──────
 band_id      PK (Deezer ID)     id            PK (UUID)           game_id        FK → games, PK
-tracks       JSON CachedTrack[] player_id     anonymous UUID      number         1–10, PK
-fetched_at   ms (24 h TTL)      difficulty    easy|medium|hard    audio_token    UUID, unique
+tracks       jsonb CachedTrack[] player_id    anonymous UUID      number         1–10, PK
+fetched_at   timestamptz (24 h) difficulty    easy|medium|hard    audio_token    UUID, unique
                                 clip_ms       3000|2000|1000      track_id       answer's Deezer track
                                 max_replays   3|2|1               band_id        answer's band
-                                total_rounds  10                  options        JSON RoundOption[5]
+                                total_rounds  10                  options        jsonb RoundOption[5]
                                 status        active|finished     correct_index  0–4
                                 score, streak, best_streak        clip_offset_ms 2000…(20000 − clip)
                                 created_at, finished_at           preview_url    signed, refreshed
@@ -180,11 +190,11 @@ fetched_at   ms (24 h TTL)      difficulty    easy|medium|hard    audio_token   
 ## Testing
 
 ```bash
-npm test           # unit tests (Vitest)
-npm run test:e2e   # builds, starts on :3200 with data/e2e.db, live Deezer
+npm test           # unit tests (Vitest), on in-memory PGlite
+npm run test:e2e   # builds, starts on :3200 with PGlite in data/e2e-pg, live Deezer
 ```
 
-The e2e suite plays a full game on both devices and checks auto-play, replay limits, exact clip and
+The e2e suite plays a full game on both phones (and a keyboard game on desktop) and checks auto-play, replay limits, exact clip and
 seamless reveal timing, that the question JSON has no answer in it, no scrolling, 44 px targets, dark/light
 mode, reduced motion, double-tap protection and resuming after a reload.
 
@@ -202,9 +212,12 @@ docker run --rm --ipc=host -v "$PWD:/src:ro" -e E2E_BASE_URL=http://<host>:6003 
 
 ## Deployment
 
-`Dockerfile` (multi-stage, Next.js standalone output, `node:24-alpine`) and `docker-compose.yml`
-(port `${HOST_PORT:-6003}` → 3000, SQLite in the named volume `name-that-band-data`). Migrations
-and the cache warm-up run when the container starts.
+### Docker (home server)
+
+`Dockerfile` (multi-stage, Next.js standalone output, `node:24-alpine`, no native modules) and
+`docker-compose.yml` (port `${HOST_PORT:-6003}` → 3000, PGlite data in the named volume
+`name-that-band-data`). Migrations and the cache warm-up run when the container starts. Set
+`DATABASE_URL` in the compose file to use an external Postgres instead.
 
 ```bash
 docker compose up -d --build
@@ -212,3 +225,23 @@ docker compose up -d --build
 
 Deployed on the home server at **http://192.168.50.229:6003** and over Tailscale at
 **http://jozin.taildd65f2.ts.net:6003** (or http://100.70.153.0:6003).
+
+### Vercel
+
+[`vercel.json`](vercel.json) sets the function region to Frankfurt (`fra1`; Deezer decides which
+songs are playable by where a request comes from), runs migrations during the build, and schedules
+a daily cache refresh. Vercel has no disk that lasts and runs many short-lived copies of the app,
+so it needs a real Postgres:
+
+1. Push the repo to GitHub and import it in Vercel.
+2. In the project, **Storage → Create Database → Neon** (Postgres), region Frankfurt. This sets
+   `DATABASE_URL` and `POSTGRES_URL` for the project. Without one the build stops with a clear error.
+3. Add an environment variable `CRON_SECRET` (any long random string). Vercel Cron then calls
+   `/api/cron/warm` once a day with it; that loads every band's top tracks from Deezer, so no
+   player has to wait for it. Without `CRON_SECRET` the endpoint refuses every call, and the
+   first game of each day does the loading itself (about 10 s).
+4. Deploy. Every push to `main` deploys again; migrations run at the start of each build.
+
+On Vercel the server does not migrate or warm the cache at start (functions freeze after
+answering); the build and the daily job do that instead. Answers are made safe against
+simultaneous requests (a double tap, or two instances) by locking the game row in a transaction.

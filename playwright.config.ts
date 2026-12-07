@@ -6,7 +6,7 @@ const external = process.env.E2E_BASE_URL;
 
 /**
  * Game flow on an emulated iPhone (WebKit) and Pixel (Chromium) against a
- * production build with its own database (data/e2e.db). Uses the live Deezer
+ * production build with its own database (PGlite in data/e2e-pg). Uses the live Deezer
  * API. Run with `npm run test:e2e` (builds first).
  */
 export default defineConfig({
@@ -39,6 +39,6 @@ export default defineConfig({
         url: `http://localhost:${PORT}`,
         timeout: 180_000,
         reuseExistingServer: false,
-        env: { DATABASE_PATH: "data/e2e.db" },
+        env: { PGLITE_PATH: "data/e2e-pg", DATABASE_URL: "", POSTGRES_URL: "" },
       },
 });

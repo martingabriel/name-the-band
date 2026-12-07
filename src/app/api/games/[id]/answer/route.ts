@@ -9,6 +9,6 @@ export function POST(request: Request, ctx: RouteContext<"/api/games/[id]/answer
     const playerId = requirePlayerId(request);
     const gameId = parse(gameIdSchema, (await ctx.params).id);
     const body = await parseJson(request, answerBody);
-    return json(answerRound(getDb(), { gameId, playerId, ...body }));
+    return json(await answerRound(getDb(), { gameId, playerId, ...body }));
   });
 }

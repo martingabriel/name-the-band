@@ -2,6 +2,9 @@ import { gameDeps, handle, json, parse, requirePlayerId } from "@/lib/api/handle
 import { gameIdSchema, roundNumberSchema } from "@/lib/api/validation";
 import { getQuestion } from "@/lib/game/service";
 
+/** The first game on an empty database loads every band from Deezer (about 10 s). */
+export const maxDuration = 60;
+
 /**
  * A round's question (options and opaque audio URL, never the answer). The
  * next round becomes available once the current one is answered.

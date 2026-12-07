@@ -17,8 +17,7 @@ import path from "node:path";
 import { z } from "zod";
 import { BANDS } from "../src/lib/bands";
 import { DeezerTrackSource } from "../src/lib/deezer/client";
-import { runMigrations } from "../src/lib/db/migrate";
-import { openDatabase } from "../src/lib/db/open";
+import { connect } from "../src/lib/db/open";
 import { loadAllBandTracks } from "../src/lib/tracks/cache";
 import { hasInstrumentalLabel } from "../src/lib/tracks/instrumental";
 import { normalizeTitle } from "../src/lib/tracks/song-key";
@@ -74,10 +73,14 @@ async function main() {
   const previous: { checked: number; unknown: number; songs: ListedSong[] } = fs.existsSync(OUT)
     ? JSON.parse(fs.readFileSync(OUT, "utf8"))
     : { checked: 0, unknown: 0, songs: [] };
-  const db = openDatabase();
-  runMigrations(db);
-  const { tracksByBand } = await loadAllBandTracks(db, new DeezerTrackSource(), BANDS);
-  db.$client.close();
+  const connection = connect({ forMigrations: true });
+  let tracksByBand;
+  try {
+    await connection.migrate();
+    ({ tracksByBand } = await loadAllBandTracks(connection.db, new DeezerTrackSource(), BANDS));
+  } finally {
+    await connection.close();
+  }
 
   const jobs = bands.flatMap((band) =>
     (tracksByBand.get(band.id) ?? [])

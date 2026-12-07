@@ -8,6 +8,6 @@ export function GET(request: Request, ctx: RouteContext<"/api/games/[id]">) {
   return handle(async () => {
     const playerId = requirePlayerId(request);
     const gameId = parse(gameIdSchema, (await ctx.params).id);
-    return json(getGame(getDb(), gameId, playerId));
+    return json(await getGame(getDb(), gameId, playerId));
   });
 }

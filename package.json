@@ -20,14 +20,13 @@
     "warm": "tsx scripts/warm-cache.ts",
     "instrumentals": "tsx scripts/find-instrumentals.ts",
     "songs": "tsx scripts/song-list.ts",
-    "icons": "node scripts/generate-icons.mjs",
-    "predev": "npm run db:migrate --silent",
-    "prestart": "npm run db:migrate --silent"
+    "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
-    "better-sqlite3": "^13.2.0",
+    "@electric-sql/pglite": "^0.6.2",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
+    "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
@@ -36,8 +35,8 @@
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^24.19.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",

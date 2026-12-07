@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrackSource } from "../deezer/client";
-import type { AppDatabase } from "../db/open";
+import type { AppDatabase, Connection } from "../db/open";
 import { bandTracks } from "../db/schema";
-import { createTestDb } from "../db/test-db";
+import { createTestDb, resetTestDb } from "../db/test-db";
 import { getBandTracks, loadAllBandTracks, TOP_TRACKS_TTL_MS } from "./cache";
 import type { CachedTrack } from "./types";
 
@@ -28,12 +28,16 @@ function fakeSource(fail = new Set<number>()) {
 }
 
 describe("band track cache", () => {
+  let connection: Connection;
   let db: AppDatabase;
-  beforeEach(() => {
-    db = createTestDb();
+  beforeAll(async () => {
+    connection = await createTestDb();
+    db = connection.db;
   });
+  afterAll(() => connection.close());
+  beforeEach(() => resetTestDb(db));
 
-  it("fetches once and serves from SQLite for 24 h", async () => {
+  it("fetches once and serves from the database for 24 h", async () => {
     const { source, artistTopTracks } = fakeSource();
     await getBandTracks(db, source, 1, 0);
     await getBandTracks(db, source, 1, TOP_TRACKS_TTL_MS - 1);
@@ -44,13 +48,11 @@ describe("band track cache", () => {
 
   it("drops instrumentals from rows cached before they were filtered", async () => {
     const { source, artistTopTracks } = fakeSource();
-    db.insert(bandTracks)
-      .values({
-        bandId: 1,
-        tracks: [t(1, 10), { ...t(1, 11), title: "Song 11 (Instrumental)" }],
-        fetchedAt: new Date(0),
-      })
-      .run();
+    await db.insert(bandTracks).values({
+      bandId: 1,
+      tracks: [t(1, 10), { ...t(1, 11), title: "Song 11 (Instrumental)" }],
+      fetchedAt: new Date(0),
+    });
     await expect(getBandTracks(db, source, 1, 1000)).resolves.toEqual([t(1, 10)]);
     expect(artistTopTracks).not.toHaveBeenCalled();
   });
@@ -76,5 +78,28 @@ describe("band track cache", () => {
     expect(b.tracksByBand.size).toBe(2);
     // Bands 1 and 2 were fetched once even though two loads ran at the same time.
     expect(artistTopTracks.mock.calls.filter(([id]) => id === 1)).toHaveLength(1);
+  });
+
+  it("refreshes bands older than maxAgeMs, so a scheduled job can keep the cache young", async () => {
+    const { source, artistTopTracks } = fakeSource();
+    const bands = [{ id: 1, name: "Band 1" }];
+    await loadAllBandTracks(db, source, bands, 0);
+    const hours = (h: number) => h * 60 * 60 * 1000;
+    // 13 h later: still fresh for the normal 24 h rule, stale for a 12 h rule.
+    await loadAllBandTracks(db, source, bands, hours(13));
+    expect(artistTopTracks).toHaveBeenCalledTimes(1);
+    await loadAllBandTracks(db, source, bands, hours(13), hours(12));
+    expect(artistTopTracks).toHaveBeenCalledTimes(2);
+  });
+
+  it("stores Deezer IDs above 2^31, which a plain integer column could not hold", async () => {
+    const big = 4_322_912_912;
+    const { source } = fakeSource();
+    await db.insert(bandTracks).values({
+      bandId: big,
+      tracks: [t(big, big)],
+      fetchedAt: new Date(0),
+    });
+    await expect(getBandTracks(db, source, big, 1000)).resolves.toEqual([t(big, big)]);
   });
 });

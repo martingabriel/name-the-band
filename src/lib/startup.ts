@@ -1,30 +1,52 @@
 import { BANDS } from "./bands";
-import { getDb } from "./db/client";
-import { runMigrations } from "./db/migrate";
-import { databasePath } from "./db/open";
+import { getConnection, getDb } from "./db/client";
 import { getTrackSource } from "./deezer/client";
 import { loadAllBandTracks } from "./tracks/cache";
 
-/** Applies pending migrations. Safe to run on every start. */
-export function prepareDatabase(): void {
-  runMigrations(getDb());
-  console.log(`[startup] database ready at ${databasePath()}`);
+/**
+ * Opens the database and applies pending migrations (safe to run on every
+ * start). On Vercel, migrations run during the build instead (npm run
+ * db:migrate), so cold starts don't pay for them.
+ */
+export async function prepareDatabase(): Promise<void> {
+  const connection = getConnection();
+  if (!process.env.VERCEL) await connection.migrate();
+  console.log(`[startup] database ready (${connection.kind})`);
 }
 
 /**
- * Loads every band's top tracks that are missing or older than 24 h, so the
- * first game starts without waiting for ~92 throttled Deezer requests.
+ * Loads every band's top tracks that are missing or older than `maxAgeMs`
+ * (default 24 h), so the first game starts without waiting for ~90 throttled
+ * Deezer requests.
  */
-export async function warmCache(): Promise<void> {
+export async function warmCache(maxAgeMs?: number): Promise<{
+  bands: number;
+  tracks: number;
+  failed: number;
+}> {
+  const { tracksByBand, failed } = await loadAllBandTracks(
+    getDb(),
+    getTrackSource(),
+    BANDS,
+    Date.now(),
+    maxAgeMs,
+  );
+  const lists = [...tracksByBand.values()];
+  return {
+    bands: lists.filter((t) => t.length > 0).length,
+    tracks: lists.reduce((sum, t) => sum + t.length, 0),
+    failed: failed.length,
+  };
+}
+
+/** warmCache() for server start: logs the outcome and never throws. */
+export async function warmCacheAtStartup(): Promise<void> {
   try {
     const started = Date.now();
-    const { tracksByBand, failed } = await loadAllBandTracks(getDb(), getTrackSource(), BANDS);
-    const lists = [...tracksByBand.values()];
-    const total = lists.reduce((sum, t) => sum + t.length, 0);
-    const playable = lists.filter((t) => t.length > 0).length;
+    const { bands, tracks, failed } = await warmCache();
     console.log(
-      `[startup] cache warm: ${playable}/${BANDS.length} bands with tracks, ${total} tracks` +
-        (failed.length ? `, ${failed.length} failed` : "") +
+      `[startup] cache warm: ${bands}/${BANDS.length} bands with tracks, ${tracks} tracks` +
+        (failed ? `, ${failed} failed` : "") +
         ` (${Date.now() - started} ms)`,
     );
   } catch (error) {

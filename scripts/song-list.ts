@@ -6,8 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { BANDS, REMOVED_BANDS, SONG_LIMITS, songPool } from "../src/lib/bands";
 import { DeezerTrackSource } from "../src/lib/deezer/client";
-import { runMigrations } from "../src/lib/db/migrate";
-import { databasePath, openDatabase } from "../src/lib/db/open";
+import { connect } from "../src/lib/db/open";
 import { bandTracks } from "../src/lib/db/schema";
 import { CORRECT_POOL_SIZE, DIFFICULTY_SETTINGS, TOTAL_ROUNDS } from "../src/lib/game/config";
 import { loadAllBandTracks } from "../src/lib/tracks/cache";
@@ -18,18 +17,22 @@ const OUT = path.resolve(process.argv[2] ?? "song-list.md");
 const EASY = DIFFICULTY_SETTINGS.easy.songsPerBand ?? 3;
 
 async function main() {
-  const db = openDatabase();
-  runMigrations(db);
-  const { tracksByBand } = await loadAllBandTracks(db, new DeezerTrackSource(), BANDS);
-  // Raw rows still contain songs the read filter drops, to show what was left out.
-  const raw = new Map(
-    db
-      .select()
-      .from(bandTracks)
-      .all()
-      .map((r) => [r.bandId, cachedTracksSchema.safeParse(r.tracks).data ?? []]),
-  );
-  db.$client.close();
+  const connection = connect({ forMigrations: true });
+  let tracksByBand;
+  let raw;
+  try {
+    await connection.migrate();
+    ({ tracksByBand } = await loadAllBandTracks(connection.db, new DeezerTrackSource(), BANDS));
+    // Raw rows still contain songs the read filter drops, to show what was left out.
+    raw = new Map(
+      (await connection.db.select().from(bandTracks)).map((r) => [
+        r.bandId,
+        cachedTracksSchema.safeParse(r.tracks).data ?? [],
+      ]),
+    );
+  } finally {
+    await connection.close();
+  }
 
   const bands = BANDS.map((band) => ({
     band,
@@ -49,7 +52,7 @@ async function main() {
     "# Songs in Name That Band",
     "",
     `Generated ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC from the game's track`,
-    `cache (${databasePath()}): Deezer top tracks of each band, with the game's filters applied`,
+    `cache (${connection.kind}): Deezer top tracks of each band, with the game's filters applied`,
     "(band is the main artist, has a preview, no remixes, no instrumentals, one release per song).",
     "",
     `- **${playable.length} bands** with songs, **${total} songs** in total.`,

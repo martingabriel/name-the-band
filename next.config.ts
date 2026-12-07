@@ -19,14 +19,15 @@ const nextConfig: NextConfig = {
   // The Docker image runs Next's minimal standalone server (see Dockerfile).
   // Local `npm start` / e2e keep using `next start`, which needs the normal output.
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
-  // better-sqlite3 picks its native binary per platform at runtime; tracing only
-  // sees the build machine's architecture, so ship all Linux ones.
-  outputFileTracingIncludes: {
-    "/**": [
-      "./node_modules/better-sqlite3/prebuilds/linux*.node",
-      "./node_modules/better-sqlite3/build/Release/*.node",
-    ],
-  },
+  // Loaded from node_modules at runtime instead of being bundled: PGlite reads its
+  // WebAssembly files from its own folder, and pg is a plain Node driver.
+  serverExternalPackages: ["@electric-sql/pglite", "pg"],
+  // The standalone (Docker) build must ship PGlite's WebAssembly files, which are
+  // loaded by path and so are not always found by Next's file tracing.
+  outputFileTracingIncludes:
+    process.env.NEXT_OUTPUT === "standalone"
+      ? { "/**": ["./node_modules/@electric-sql/pglite/dist/**"] }
+      : undefined,
   images: {
     // Album covers are shown straight from Deezer's CDN in the size Deezer
     // serves; nothing is proxied, resized or rehosted.

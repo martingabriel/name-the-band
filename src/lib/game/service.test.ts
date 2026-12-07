@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { and, eq } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrackSource } from "../deezer/client";
 import { DeezerError } from "../deezer/http";
-import type { AppDatabase } from "../db/open";
+import type { AppDatabase, Connection } from "../db/open";
 import { games, rounds } from "../db/schema";
-import { createTestDb } from "../db/test-db";
+import { createTestDb, resetTestDb } from "../db/test-db";
 import { normalizeTitle } from "../tracks/song-key";
 import type { CachedTrack } from "../tracks/types";
 import { SONG_LIMITS, songPool } from "../bands";
@@ -60,22 +61,33 @@ const errorCode = async (p: Promise<unknown> | (() => unknown)) => {
 };
 
 describe("game service", () => {
+  let connection: Connection;
   let db: AppDatabase;
   let deps: GameDeps;
   let source: ReturnType<typeof fakeSource>;
 
-  beforeEach(() => {
-    db = createTestDb();
+  beforeAll(async () => {
+    connection = await createTestDb();
+    db = connection.db;
+  });
+  afterAll(() => connection.close());
+  beforeEach(async () => {
+    await resetTestDb(db);
     source = fakeSource();
     deps = { db, source: source.source, rng: seededRng(5), now: () => NOW };
   });
 
-  const answerFor = (gameId: string, round: number) =>
-    db
+  const allRounds = () => db.select().from(rounds);
+  const firstRound = async () => (await allRounds())[0]!;
+  const answerFor = async (gameId: string, round: number) => {
+    const [r] = await db
       .select()
       .from(rounds)
-      .all()
-      .find((r) => r.gameId === gameId && r.number === round)!.correctIndex;
+      .where(and(eq(rounds.gameId, gameId), eq(rounds.number, round)));
+    return r!.correctIndex;
+  };
+  const answer = (gameId: string, round: number, optionIndex: number, playerId = PLAYER) =>
+    answerRound(db, { gameId, playerId, round, optionIndex });
 
   it("creates a game with the chosen difficulty and a first question", async () => {
     const { game, question } = await createGame(deps, { playerId: PLAYER, difficulty: "hard" });
@@ -98,7 +110,7 @@ describe("game service", () => {
   it("never sends the answer, track or preview URL with a question", async () => {
     const { question } = await createGame(deps, { playerId: PLAYER, difficulty: "easy" });
     const json = JSON.stringify(question);
-    const stored = db.select().from(rounds).get()!;
+    const stored = await firstRound();
     expect(json).not.toContain(String(stored.trackId));
     expect(json).not.toContain("dzcdn");
     expect(json).not.toMatch(/correct|cover|album|rank|track/i);
@@ -111,7 +123,7 @@ describe("game service", () => {
     expect(
       await errorCode(getQuestion(deps, { gameId: game.id, playerId: PLAYER, number: 2 })),
     ).toBe("round_not_available");
-    answerRound(db, { gameId: game.id, playerId: PLAYER, round: 1, optionIndex: 0 });
+    await answer(game.id, 1, 0);
     const q2 = await getQuestion(deps, { gameId: game.id, playerId: PLAYER, number: 2 });
     expect(q2.round).toBe(2);
     expect(
@@ -125,19 +137,19 @@ describe("game service", () => {
     const plan = [true, true, false, true, true, true, true, true, true, true];
     for (let n = 1; n <= 10; n++) {
       if (n > 1) await getQuestion(deps, { gameId: game.id, playerId: PLAYER, number: n });
-      const correctIndex = answerFor(game.id, n);
+      const correctIndex = await answerFor(game.id, n);
       const optionIndex = plan[n - 1] ? correctIndex : (correctIndex + 1) % 5;
-      const view = answerRound(db, { gameId: game.id, playerId: PLAYER, round: n, optionIndex });
+      const view = await answer(game.id, n, optionIndex);
       expect(view.result.correct).toBe(plan[n - 1]);
       expect(view.result.correctIndex).toBe(correctIndex);
       expect(view.result.answer.coverUrl).toContain("500x500");
       expect(view.finished).toBe(n === 10);
     }
-    const final = getGame(db, game.id, PLAYER);
+    const final = await getGame(db, game.id, PLAYER);
     expect(final).toMatchObject({ score: 9, bestStreak: 7, finished: true, nextRound: null });
     expect(final.results).toHaveLength(10);
 
-    const all = db.select().from(rounds).all();
+    const all = await allRounds();
     const songs = all.flatMap((r) => r.options.map((o) => normalizeTitle(o.title)));
     expect(new Set(songs).size).toBe(songs.length);
     expect(source.trackPreview).toHaveBeenCalledTimes(10);
@@ -149,31 +161,31 @@ describe("game service", () => {
 
   it("ignores a second answer to the same round", async () => {
     const { game } = await createGame(deps, { playerId: PLAYER, difficulty: "easy" });
-    const correctIndex = answerFor(game.id, 1);
-    const first = answerRound(db, {
-      gameId: game.id,
-      playerId: PLAYER,
-      round: 1,
-      optionIndex: correctIndex,
-    });
-    const second = answerRound(db, {
-      gameId: game.id,
-      playerId: PLAYER,
-      round: 1,
-      optionIndex: (correctIndex + 1) % 5,
-    });
+    const correctIndex = await answerFor(game.id, 1);
+    const first = await answer(game.id, 1, correctIndex);
+    const second = await answer(game.id, 1, (correctIndex + 1) % 5);
     expect(second).toEqual(first);
-    expect(getGame(db, game.id, PLAYER).score).toBe(1);
+    expect((await getGame(db, game.id, PLAYER)).score).toBe(1);
+  });
+
+  it("counts an answer once when two arrive at the same time", async () => {
+    const { game } = await createGame(deps, { playerId: PLAYER, difficulty: "easy" });
+    const correctIndex = await answerFor(game.id, 1);
+    // A double tap, or two server instances: one right answer and one wrong.
+    const [a, b] = await Promise.all([
+      answer(game.id, 1, correctIndex),
+      answer(game.id, 1, (correctIndex + 1) % 5),
+    ]);
+    expect(b).toEqual(a);
+    const after = await getGame(db, game.id, PLAYER);
+    expect(after.score).toBe(a.result.correct ? 1 : 0);
+    expect(after.results).toHaveLength(1);
   });
 
   it("hides games from other players", async () => {
     const { game, question } = await createGame(deps, { playerId: PLAYER, difficulty: "easy" });
     expect(await errorCode(() => getGame(db, game.id, OTHER))).toBe("not_found");
-    expect(
-      await errorCode(() =>
-        answerRound(db, { gameId: game.id, playerId: OTHER, round: 1, optionIndex: 0 }),
-      ),
-    ).toBe("not_found");
+    expect(await errorCode(() => answer(game.id, 1, 0, OTHER))).toBe("not_found");
     const token = question.audioUrl.split("/").pop()!;
     expect(await errorCode(resolveAudio(deps, { token, playerId: OTHER }))).toBe("not_found");
   });
@@ -196,7 +208,7 @@ describe("game service", () => {
       { ...deps, source: flaky },
       { playerId: PLAYER, difficulty: "easy" },
     );
-    const stored = db.select().from(rounds).get()!;
+    const stored = await firstRound();
     expect(failed).toHaveLength(2);
     expect(failed).not.toContain(stored.trackId);
     expect(question.options).toHaveLength(5);
@@ -215,7 +227,7 @@ describe("game service", () => {
       ),
     ).toBe("source_unavailable");
     // The half-created game is removed again.
-    expect(db.select().from(games).all()).toHaveLength(0);
+    expect(await db.select().from(games)).toHaveLength(0);
   });
 
   it("refreshes a preview URL that is about to expire", async () => {
@@ -234,23 +246,18 @@ describe("game service", () => {
       const { game } = await createGame(deps, { playerId: PLAYER, difficulty: "hard" });
       for (let n = 1; n <= 10; n++) {
         if (n > 1) await getQuestion(deps, { gameId: game.id, playerId: PLAYER, number: n });
-        const ci = answerFor(game.id, n);
-        answerRound(db, {
-          gameId: game.id,
-          playerId: PLAYER,
-          round: n,
-          optionIndex: n <= target ? ci : (ci + 1) % 5,
-        });
+        const ci = await answerFor(game.id, n);
+        await answer(game.id, n, n <= target ? ci : (ci + 1) % 5);
       }
     }
     await createGame(deps, { playerId: PLAYER, difficulty: "hard" }); // unfinished: not listed
-    const scores = bestScores(db, PLAYER, "hard");
+    const scores = await bestScores(db, PLAYER, "hard");
     expect(scores.entries.map((e) => e.score)).toEqual([8, 5, 3]);
     expect(scores.gamesPlayed).toBe(3);
     expect(scores.averageScore).toBeCloseTo(16 / 3);
-    expect(bestScores(db, PLAYER, "easy").entries).toEqual([]);
-    expect(bestScores(db, OTHER, "hard").entries).toEqual([]);
-  }, 20_000);
+    expect((await bestScores(db, PLAYER, "easy")).entries).toEqual([]);
+    expect((await bestScores(db, OTHER, "hard")).entries).toEqual([]);
+  }, 30_000);
 
   it("uses only a limited band's N most popular songs", async () => {
     const topN = new Map<number, Set<number>>();
@@ -264,10 +271,10 @@ describe("game service", () => {
       const { game } = await createGame(deps, { playerId: PLAYER, difficulty: "hard" });
       for (let n = 1; n <= 10; n++) {
         if (n > 1) await getQuestion(deps, { gameId: game.id, playerId: PLAYER, number: n });
-        answerRound(db, { gameId: game.id, playerId: PLAYER, round: n, optionIndex: 0 });
+        await answer(game.id, n, 0);
       }
     }
-    for (const round of db.select().from(rounds).all()) {
+    for (const round of await allRounds()) {
       for (const option of round.options) {
         const allowed = topN.get(option.bandId);
         if (!allowed) continue;
@@ -276,7 +283,7 @@ describe("game service", () => {
       }
     }
     expect(checked).toBeGreaterThan(100);
-  }, 30_000);
+  }, 120_000);
 
   it("uses the clip length of each difficulty", () => {
     expect(DIFFICULTY_SETTINGS.easy).toMatchObject({ clipMs: 3000, maxReplays: 3 });

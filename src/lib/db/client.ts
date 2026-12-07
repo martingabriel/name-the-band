@@ -1,10 +1,14 @@
 import "server-only";
-import { openDatabase, type AppDatabase } from "./open";
+import { connect, type AppDatabase, type Connection } from "./open";
 
-const globalForDb = globalThis as unknown as { __appDb?: AppDatabase };
+const globalForDb = globalThis as unknown as { __appConnection?: Connection };
 
-/** Shared connection for the Next.js server (reused across dev hot reloads). */
+/** The shared connection of the Next.js server (reused across dev hot reloads). */
+export function getConnection(): Connection {
+  globalForDb.__appConnection ??= connect();
+  return globalForDb.__appConnection;
+}
+
 export function getDb(): AppDatabase {
-  globalForDb.__appDb ??= openDatabase();
-  return globalForDb.__appDb;
+  return getConnection().db;
 }

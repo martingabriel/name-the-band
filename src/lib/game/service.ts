@@ -109,22 +109,34 @@ function gameView(game: Game, gameRounds: Round[]): GameView {
 // ---------------------------------------------------------------------------
 // Queries
 
-function requireGame(db: DbOrTx, gameId: string, playerId: string): Game {
-  const game = db.select().from(games).where(eq(games.id, gameId)).get();
+/**
+ * The player's game. With `lock` (inside a transaction) the row is locked until
+ * the transaction ends, so concurrent requests for one game queue up.
+ */
+async function requireGame(
+  db: DbOrTx,
+  gameId: string,
+  playerId: string,
+  options: { lock?: boolean } = {},
+): Promise<Game> {
+  const query = db.select().from(games).where(eq(games.id, gameId)).limit(1);
+  const [game] = await (options.lock ? query.for("update") : query);
   // Someone else's game is reported as missing, so IDs can't be probed.
   if (!game || game.playerId !== playerId) throw new GameError("not_found", "Game not found.");
   return game;
 }
 
-const roundsOf = (db: AppDatabase, gameId: string) =>
-  db.select().from(rounds).where(eq(rounds.gameId, gameId)).orderBy(asc(rounds.number)).all();
+const roundsOf = (db: DbOrTx, gameId: string) =>
+  db.select().from(rounds).where(eq(rounds.gameId, gameId)).orderBy(asc(rounds.number));
 
-const findRound = (db: AppDatabase, gameId: string, number: number) =>
-  db
+async function findRound(db: DbOrTx, gameId: string, number: number) {
+  const [round] = await db
     .select()
     .from(rounds)
     .where(and(eq(rounds.gameId, gameId), eq(rounds.number, number)))
-    .get();
+    .limit(1);
+  return round;
+}
 
 // ---------------------------------------------------------------------------
 // Round generation
@@ -147,7 +159,7 @@ async function buildRound(deps: GameDeps, game: Game, number: number): Promise<R
   const rng = deps.rng ?? Math.random;
   // Each band's songs, cut to its song limit (see SONG_LIMITS in bands.ts).
   const tracksByBand = songPools((await loadAllBandTracks(db, source, BANDS)).tracksByBand);
-  const previous = roundsOf(db, game.id);
+  const previous = await roundsOf(db, game.id);
   const excluded = new Set<number>();
 
   for (let attempt = 1; attempt <= MAX_PREVIEW_ATTEMPTS; attempt++) {
@@ -182,7 +194,9 @@ async function buildRound(deps: GameDeps, game: Game, number: number): Promise<R
       throw new GameError("source_unavailable", "Deezer is not responding. Try again soon.");
     }
 
-    db.insert(rounds)
+    // If another server instance created this round first, its row wins and is returned.
+    await db
+      .insert(rounds)
       .values({
         gameId: game.id,
         number,
@@ -195,9 +209,8 @@ async function buildRound(deps: GameDeps, game: Game, number: number): Promise<R
         previewUrl: preview.url,
         previewExpiresAt: preview.expiresAt,
       })
-      .onConflictDoNothing()
-      .run();
-    return findRound(db, game.id, number)!;
+      .onConflictDoNothing();
+    return (await findRound(db, game.id, number))!;
   }
   throw new GameError("source_unavailable", "Couldn't find a playable song. Try again.");
 }
@@ -211,7 +224,7 @@ export async function createGame(
 ): Promise<CreatedGameView> {
   const { db } = deps;
   const settings = DIFFICULTY_SETTINGS[input.difficulty];
-  const game = db
+  const [game] = await db
     .insert(games)
     .values({
       id: randomUUID(),
@@ -222,20 +235,24 @@ export async function createGame(
       totalRounds: TOTAL_ROUNDS,
       status: "active",
     })
-    .returning()
-    .get();
+    .returning();
+  if (!game) throw new Error("Could not create the game");
   try {
     const first = await generateRound(deps, game, 1);
     return { game: gameView(game, [first]), question: questionView(first, game) };
   } catch (error) {
-    db.delete(games).where(eq(games.id, game.id)).run();
+    await db.delete(games).where(eq(games.id, game.id));
     throw error;
   }
 }
 
-export function getGame(db: AppDatabase, gameId: string, playerId: string): GameView {
-  const game = requireGame(db, gameId, playerId);
-  return gameView(game, roundsOf(db, gameId));
+export async function getGame(
+  db: AppDatabase,
+  gameId: string,
+  playerId: string,
+): Promise<GameView> {
+  const game = await requireGame(db, gameId, playerId);
+  return gameView(game, await roundsOf(db, gameId));
 }
 
 /**
@@ -247,33 +264,34 @@ export async function getQuestion(
   deps: GameDeps,
   input: { gameId: string; playerId: string; number: number },
 ): Promise<QuestionView> {
-  const game = requireGame(deps.db, input.gameId, input.playerId);
+  const game = await requireGame(deps.db, input.gameId, input.playerId);
   if (input.number < 1 || input.number > game.totalRounds) {
     throw new GameError("not_found", "This game has no such round.");
   }
-  const existing = findRound(deps.db, game.id, input.number);
+  const existing = await findRound(deps.db, game.id, input.number);
   if (existing) return questionView(existing, game);
   if (game.status === "finished") throw new GameError("game_finished", "This game is over.");
-  const answered = roundsOf(deps.db, game.id).filter((r) => r.answerIndex !== null).length;
+  const answered = (await roundsOf(deps.db, game.id)).filter((r) => r.answerIndex !== null).length;
   if (input.number !== answered + 1) {
     throw new GameError("round_not_available", "Answer the current round first.");
   }
   return questionView(await generateRound(deps, game, input.number), game);
 }
 
-/** Records an answer. Repeating the same request returns the stored result. */
-export function answerRound(
+/**
+ * Records an answer. Repeating the same request returns the stored result.
+ * The game row is locked for the transaction, so two answers arriving together
+ * (a double tap, or two server instances) are handled one after the other and
+ * the second just gets the first one's result.
+ */
+export async function answerRound(
   db: AppDatabase,
   input: { gameId: string; playerId: string; round: number; optionIndex: number },
   now: () => number = Date.now,
-): AnswerView {
-  return db.transaction((tx) => {
-    const game = requireGame(tx, input.gameId, input.playerId);
-    const round = tx
-      .select()
-      .from(rounds)
-      .where(and(eq(rounds.gameId, game.id), eq(rounds.number, input.round)))
-      .get();
+): Promise<AnswerView> {
+  return db.transaction(async (tx) => {
+    const game = await requireGame(tx, input.gameId, input.playerId, { lock: true });
+    const round = await findRound(tx, game.id, input.round);
     if (!round) throw new GameError("round_not_available", "This round hasn't started.");
     if (round.answerIndex !== null) return { result: resultView(round), ...statsView(game) };
     if (game.status === "finished") throw new GameError("game_finished", "This game is over.");
@@ -285,13 +303,12 @@ export function answerRound(
     const streak = correct ? game.streak + 1 : 0;
     const finished = round.number >= game.totalRounds;
     const answeredAt = new Date(now());
-    const updatedRound = tx
+    const [updatedRound] = await tx
       .update(rounds)
       .set({ answerIndex: input.optionIndex, isCorrect: correct, answeredAt })
       .where(and(eq(rounds.gameId, game.id), eq(rounds.number, round.number)))
-      .returning()
-      .get();
-    const updatedGame = tx
+      .returning();
+    const [updatedGame] = await tx
       .update(games)
       .set({
         score: game.score + (correct ? 1 : 0),
@@ -300,8 +317,8 @@ export function answerRound(
         ...(finished ? { status: "finished" as const, finishedAt: answeredAt } : {}),
       })
       .where(eq(games.id, game.id))
-      .returning()
-      .get();
+      .returning();
+    if (!updatedRound || !updatedGame) throw new Error("Could not save the answer");
     return { result: resultView(updatedRound), ...statsView(updatedGame) };
   });
 }
@@ -316,42 +333,44 @@ export async function resolveAudio(
 ): Promise<string> {
   const { db, source } = deps;
   const now = deps.now ?? Date.now;
-  const round = db.select().from(rounds).where(eq(rounds.audioToken, input.token)).get();
+  const [round] = await db.select().from(rounds).where(eq(rounds.audioToken, input.token)).limit(1);
   if (!round) throw new GameError("not_found", "Audio not found.");
-  requireGame(db, round.gameId, input.playerId);
+  await requireGame(db, round.gameId, input.playerId);
   const expiresSoon = round.previewExpiresAt.getTime() - now() < PREVIEW_REFRESH_MARGIN_MS;
   if (!expiresSoon && !input.forceRefresh) return round.previewUrl;
   try {
     const fresh = await source.trackPreview(round.trackId);
-    db.update(rounds)
+    await db
+      .update(rounds)
       .set({ previewUrl: fresh.url, previewExpiresAt: fresh.expiresAt })
-      .where(eq(rounds.audioToken, input.token))
-      .run();
+      .where(eq(rounds.audioToken, input.token));
     return fresh.url;
   } catch {
     throw new GameError("source_unavailable", "Couldn't load this song's audio.");
   }
 }
 
-export function bestScores(db: AppDatabase, playerId: string, difficulty: Difficulty): ScoresView {
+export async function bestScores(
+  db: AppDatabase,
+  playerId: string,
+  difficulty: Difficulty,
+): Promise<ScoresView> {
   const finished = and(
     eq(games.playerId, playerId),
     eq(games.difficulty, difficulty),
     eq(games.status, "finished"),
     isNotNull(games.finishedAt),
   );
-  const top = db
+  const top = await db
     .select()
     .from(games)
     .where(finished)
     .orderBy(desc(games.score), desc(games.bestStreak), asc(games.finishedAt))
-    .limit(SCORES_LIMIT)
-    .all();
-  const totals = db
+    .limit(SCORES_LIMIT);
+  const [totals] = await db
     .select({ played: count(), average: avg(games.score) })
     .from(games)
-    .where(finished)
-    .get();
+    .where(finished);
   return {
     difficulty,
     entries: top.map((g) => ({
