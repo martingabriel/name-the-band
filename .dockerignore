@@ -10,3 +10,6 @@ test-results
 Dockerfile
 docker-compose.yml
 .dockerignore
+e2e
+tsconfig.tsbuildinfo
+.deployignore

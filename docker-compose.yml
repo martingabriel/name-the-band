@@ -1,0 +1,17 @@
+services:
+  name-that-band:
+    build: .
+    image: name-that-band:latest
+    container_name: name-that-band
+    restart: unless-stopped
+    ports:
+      # All host interfaces: LAN and Tailscale. HOST_PORT comes from .env on the server.
+      - "${HOST_PORT:-6003}:3000"
+    volumes:
+      - name-that-band-data:/app/data
+    environment:
+      # Set to "0" to skip loading every band's top tracks in the background at startup.
+      WARM_CACHE: "1"
+
+volumes:
+  name-that-band-data:

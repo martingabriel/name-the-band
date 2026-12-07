@@ -1,0 +1,183 @@
+# Name That Band — metalcore edition
+
+A mobile-first guessing game. You hear a 1–3 second snippet of a metalcore song and pick the band
+and the song from five options. Ten rounds per game.
+
+- **Easy:** 3 s clip, auto-play + 3 replays · **Medium:** 2 s, + 2 replays · **Hard:** 1 s, + 1 replay
+- The clip starts at a random point of Deezer's 30 s preview, never in its first or last 2 s.
+- After each answer: right or wrong, the album cover, the song, and 5 s of the song (from where the
+  clip started).
+- End screen with score, best streak and a review of all 10 rounds; best scores per player.
+
+Only the 92 bands in [`src/data/metalcore-bands.json`](src/data/metalcore-bands.json) are used
+(exported from Artist Duel's curated metalcore list; a fixed seed file, nothing is looked up at
+runtime).
+
+## Stack
+
+Next.js 16 (App Router) · TypeScript (strict, no `any`) · Tailwind CSS 4 · SQLite via Drizzle
+(better-sqlite3) · Zod · Vitest · Playwright · ESLint + Prettier.
+
+## Setup
+
+Requires Node.js ≥ 20.19 (24 recommended).
+
+```bash
+npm install
+npm run dev            # http://localhost:3000 (applies migrations first)
+npm run dev:lan        # same, reachable from a phone on the same Wi-Fi
+```
+
+No API keys or environment variables are needed. Optional:
+
+| Variable        | Default       | Meaning                                                 |
+| --------------- | ------------- | ------------------------------------------------------- |
+| `DATABASE_PATH` | `data/app.db` | SQLite file                                             |
+| `WARM_CACHE`    | `1`           | `0` skips loading all bands' top tracks at server start |
+| `E2E_BASE_URL`  | –             | Run the Playwright tests against an already running app |
+
+## Scripts
+
+| Script                               | What it does                                                         |
+| ------------------------------------ | -------------------------------------------------------------------- |
+| `npm run dev` / `dev:lan`            | Development server (localhost / LAN)                                 |
+| `npm run build` / `start`            | Production build / server                                            |
+| `npm run lint` / `typecheck`         | ESLint / `tsc --noEmit` (with Next's generated route types)          |
+| `npm run format` / `format:check`    | Prettier                                                             |
+| `npm test`                           | Vitest: question generation, game service, Deezer client, cache      |
+| `npm run test:e2e`                   | Builds, then Playwright on iPhone 13 (WebKit) and Pixel 7 (Chromium) |
+| `npm run db:generate` / `db:migrate` | Create a migration from `schema.ts` / apply migrations               |
+| `npm run warm`                       | Fetch every band's top tracks into the cache and print a summary     |
+| `npm run icons`                      | Regenerate the app icons and favicon                                 |
+
+## How it works
+
+### Server owns the game
+
+The browser never learns the answer before it answers. A question contains only the five labels
+(`band`, `title`), the clip offset and length, and an audio URL `/api/audio/{token}` where the
+token is a random UUID. The correct option, track ID, album and cover are stored in SQLite and
+returned only by the answer endpoint. Round _n + 1_ is generated only after round _n_ is answered.
+
+| Endpoint                         | Purpose                                                         |
+| -------------------------------- | --------------------------------------------------------------- |
+| `POST /api/games`                | `{ difficulty }` → game + first question                        |
+| `GET /api/games/{id}`            | Game state and answered rounds (resume, end screen)             |
+| `GET /api/games/{id}/rounds/{n}` | Question for round _n_ (current, or next once current answered) |
+| `POST /api/games/{id}/answer`    | `{ round, optionIndex }` → verdict, correct option, song, cover |
+| `GET /api/audio/{token}`         | Streams the round's preview MP3 (see below)                     |
+| `GET /api/scores?difficulty=`    | The player's best finished games                                |
+
+Every request carries `x-player-id`, an anonymous UUID kept in `localStorage`. Games of other
+players answer 404.
+
+### Questions
+
+[`src/lib/game/question.ts`](src/lib/game/question.ts):
+
+1. Pick a band not yet used as an answer in this game, then one of its 10 most popular unused songs.
+2. For every other band, take its unused song closest in popularity (Deezer `rank`, log scale).
+3. Pick 4 of the 8 closest bands at random. So: 5 options, 1 correct, 5 different bands, and
+   wrong options that are about as popular as the answer.
+4. No song is used twice in a game, as answer or option. Songs are compared by normalized title
+   across bands, so "Doomed (Live)" and a cover of an earlier song are skipped too. No two options
+   share a title.
+
+### Deezer
+
+- Public API, no key, server-side only, `Accept-Language: en`.
+  [`src/lib/deezer/http.ts`](src/lib/deezer/http.ts) (adapted from Artist Duel) throttles to
+  40 requests / 5 s (Deezer allows ~50), retries network errors, 429/5xx and temporary Deezer errors
+  with exponential backoff, and treats `HTTP 200 {error:{code}}` as an error.
+- `/artist/{id}/top?limit=50` gives each band's popular tracks. Kept: tracks whose main artist is
+  the listed band, that are readable and have a preview. Dropped: remixes, extra releases of the
+  same song. Cached per band in SQLite for 24 h (stale data is used if Deezer is down).
+- Preview URLs are signed and expire about 15 minutes after they are issued (`hdnea=exp=…`;
+  expired → HTTP 403). So the cache never stores them: `/track/{id}` is called for a fresh URL when
+  a question is generated, and the audio route refreshes it if it has under 2 minutes left or
+  Deezer answers 403.
+- Deezer's preview CDN does send `Access-Control-Allow-Origin: *`, but the browser would then see a
+  URL that identifies the track. So audio always goes through `/api/audio/{token}`, which streams
+  the MP3 through as it arrives (`Cache-Control: no-store`). Audio is never stored or cached.
+- Known data gap: the seed ID for **Slaves** (390024) only lists tracks credited to another
+  "Slaves" artist ID, so the main-artist rule removes them all and the game uses the other 91 bands.
+  (The band renamed itself Rain City Drive, which is in the list.)
+
+### Audio
+
+[`src/lib/client/audio.ts`](src/lib/client/audio.ts):
+
+- The full preview is fetched and decoded (`decodeAudioData`) before the round can be played.
+  During the reveal, the next round's audio is already loading.
+- Clips play with `AudioBufferSourceNode.start(when, offset, duration)` (sample-accurate) with
+  an 8 ms fade in/out against clicks; no `<audio>` seeking.
+- The first tap (difficulty button) unlocks audio: `AudioContext.resume()`, a silent buffer, and
+  on iOS `navigator.audioSession.type = "playback"` so the ringer switch doesn't mute the game.
+  After a reload the game asks for one tap ("Tap to listen") before it can play.
+- Every playback is recorded in `window.__ntbAudioLog` so the e2e test can check exact offsets and
+  lengths.
+
+### UI
+
+100dvh screens with no scrolling, safe-area padding, tap targets ≥ 44 px, dark mode by default
+(light mode follows the system), `prefers-reduced-motion` turns animations off, haptics via the
+Vibration API (Android) or the iOS 18 switch-tick trick, and a PWA manifest with icons.
+
+## Data model
+
+SQLite, schema in [`src/lib/db/schema.ts`](src/lib/db/schema.ts), migrations in
+[`drizzle/`](drizzle) (committed, applied automatically at server start).
+
+```
+band_tracks                     games                             rounds
+─────────────                   ─────                             ──────
+band_id      PK (Deezer ID)     id            PK (UUID)           game_id        FK → games, PK
+tracks       JSON CachedTrack[] player_id     anonymous UUID      number         1–10, PK
+fetched_at   ms (24 h TTL)      difficulty    easy|medium|hard    audio_token    UUID, unique
+                                clip_ms       3000|2000|1000      track_id       answer's Deezer track
+                                max_replays   3|2|1               band_id        answer's band
+                                total_rounds  10                  options        JSON RoundOption[5]
+                                status        active|finished     correct_index  0–4
+                                score, streak, best_streak        clip_offset_ms 2000…(28000 − clip)
+                                created_at, finished_at           preview_url    signed, refreshed
+                                                                  preview_expires_at
+                                                                  answer_index, is_correct, answered_at
+```
+
+`CachedTrack` = `{ id, bandId, title, albumTitle, coverUrl (album.cover_big), rank }`.
+`RoundOption` = the same plus `bandName`.
+
+## Testing
+
+```bash
+npm test           # 60 unit tests
+npm run test:e2e   # builds, starts on :3200 with data/e2e.db, live Deezer
+```
+
+The e2e suite plays a full game on both devices and checks auto-play, replay limits, exact clip and
+reveal timing, that the question JSON has no answer in it, no scrolling, 44 px targets, dark/light
+mode, reduced motion, double-tap protection and resuming after a reload.
+
+Playwright's **WebKit build for Windows has no Web Audio** (and can't decode MP3 at all), so on
+Windows the iPhone project checks the game's "couldn't load the audio" fallback, where answering
+still works. To check the Web Audio path in WebKit, run the suite on Linux, e.g. in the official
+image against a running app:
+
+```bash
+docker run --rm -v "$PWD:/work" -w /work -e E2E_BASE_URL=http://<host>:6003 \
+  mcr.microsoft.com/playwright:v1.65.2-noble \
+  sh -c "npm ci && npx playwright test"
+```
+
+## Deployment
+
+`Dockerfile` (multi-stage, Next.js standalone output, `node:24-alpine`) and `docker-compose.yml`
+(port `${HOST_PORT:-6003}` → 3000, SQLite in the named volume `name-that-band-data`). Migrations
+and the cache warm-up run when the container starts.
+
+```bash
+docker compose up -d --build
+```
+
+Deployed on the home server at **http://192.168.50.229:6003** and over Tailscale at
+**http://100.70.153.0:6003**.
