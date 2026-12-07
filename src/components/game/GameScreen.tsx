@@ -56,6 +56,8 @@ export function GameScreen({ gameId }: { gameId: string }) {
   const [advancing, setAdvancing] = useState(false);
 
   const playbackRef = useRef<Playback | null>(null);
+  // Set synchronously, so a fast double tap can't act twice before React re-renders.
+  const busyRef = useRef({ playing: false, answeredRound: 0, advancing: false });
   const autoPlayedRef = useRef<string | null>(null);
   const nextQuestionRef = useRef<Promise<QuestionView | null> | null>(null);
 
@@ -108,10 +110,13 @@ export function GameScreen({ gameId }: { gameId: string }) {
   }, [audioUrl]);
 
   const playClip = useCallback(async (question: QuestionView) => {
+    if (busyRef.current.playing) return;
+    busyRef.current.playing = true;
     let loaded: LoadedAudio;
     try {
       loaded = await audio().load(question.audioUrl);
     } catch {
+      busyRef.current.playing = false;
       return;
     }
     playbackRef.current?.stop();
@@ -127,6 +132,7 @@ export function GameScreen({ gameId }: { gameId: string }) {
       r && r.question === question ? { ...r, plays: r.plays + 1, playing: true } : r,
     );
     await playback.ended;
+    busyRef.current.playing = false;
     setRound((r) => (r && r.question === question ? { ...r, playing: false } : r));
   }, []);
 
@@ -148,6 +154,7 @@ export function GameScreen({ gameId }: { gameId: string }) {
 
   function onPlay() {
     if (!round || round.audio !== "ready" || round.playing || round.result) return;
+    if (busyRef.current.playing) return;
     audio().unlock();
     setNeedsTap(false);
     if (round.plays >= maxPlays) return;
@@ -169,6 +176,9 @@ export function GameScreen({ gameId }: { gameId: string }) {
   async function onAnswer(index: number) {
     if (!round || round.chosen !== null || round.result) return;
     const { question } = round;
+    if (busyRef.current.answeredRound === question.round) return;
+    busyRef.current.answeredRound = question.round;
+    setError(null);
     audio().unlock();
     audio().stop();
     haptic("tap");
@@ -176,6 +186,7 @@ export function GameScreen({ gameId }: { gameId: string }) {
     const response = await api.answer(gameId, question.round, index);
     if (!response.ok) {
       setError(response.error.message);
+      busyRef.current.answeredRound = 0;
       setRound((r) => (r && r.question === question ? { ...r, chosen: null } : r));
       return;
     }
@@ -197,7 +208,9 @@ export function GameScreen({ gameId }: { gameId: string }) {
   }
 
   async function onNext() {
-    if (!round?.result || advancing) return;
+    if (!round?.result || advancing || busyRef.current.advancing) return;
+    busyRef.current.advancing = true;
+    setError(null);
     audio().unlock();
     audio().stop();
     haptic("tap");
@@ -209,6 +222,7 @@ export function GameScreen({ gameId }: { gameId: string }) {
     const next = await (nextQuestionRef.current ??
       api.question(gameId, round.question.round + 1).then((r) => (r.ok ? r.data : null)));
     nextQuestionRef.current = null;
+    busyRef.current.advancing = false;
     setAdvancing(false);
     if (!next) {
       setError("Couldn't load the next round. Check your connection and try again.");
