@@ -21,6 +21,9 @@ export interface PlaybackRecord {
   url: string;
   offsetMs: number;
   durationMs: number;
+  /** AudioContext times (s) the sound is scheduled to start and end. */
+  startTime: number;
+  endTime: number;
 }
 
 export interface LoadedAudio {
@@ -42,7 +45,8 @@ const LEAD_S = 0.03;
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private readonly loaded = new Map<string, Promise<LoadedAudio>>();
-  private current: { stop: () => void } | null = null;
+  /** Sounds playing now or scheduled to play. */
+  private sounds: Sound[] = [];
 
   private context(): AudioContext {
     if (!this.ctx) {
@@ -111,62 +115,106 @@ class AudioEngine {
     for (const url of this.loaded.keys()) if (!keep.includes(url)) this.loaded.delete(url);
   }
 
-  /** Plays exactly `durationMs` of the preview, starting at `offsetMs`. */
+  /**
+   * Plays exactly `durationMs` of the preview, starting at `offsetMs`.
+   *
+   * With `after`, the sound continues that playback: if it is still playing
+   * and ends where this one starts in the song, this one is scheduled at its
+   * end time on the audio clock, without fades in between, so the two join
+   * seamlessly. Otherwise whatever plays is stopped and this starts now.
+   */
   play(
     kind: PlaybackRecord["kind"],
     url: string,
     audio: LoadedAudio,
     offsetMs: number,
     durationMs: number,
+    options: { after?: Playback | null } = {},
   ): Playback {
-    this.stop();
     const ctx = this.context();
     const offset = Math.max(0, Math.min(offsetMs, audio.durationMs - 50)) / 1000;
     const duration = Math.max(50, Math.min(durationMs, audio.durationMs - offset * 1000)) / 1000;
-    const when = ctx.currentTime + LEAD_S;
+
+    const previous = this.sounds.find((s) => s.playback === options.after);
+    const seamless =
+      previous !== undefined &&
+      previous.url === url &&
+      Math.abs(previous.endOffset - offset) < 0.001 &&
+      previous.endTime > ctx.currentTime + LEAD_S;
+    if (!seamless) this.stop();
+    const when = seamless ? previous.endTime : ctx.currentTime + LEAD_S;
 
     const source = ctx.createBufferSource();
     source.buffer = audio.buffer;
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, when);
-    gain.gain.linearRampToValueAtTime(1, when + FADE_S);
+    if (seamless) {
+      // Keep the previous sound at full volume to its end instead of fading out.
+      previous.gain.gain.cancelScheduledValues(previous.endTime - FADE_S);
+      previous.gain.gain.setValueAtTime(1, previous.endTime - FADE_S);
+      gain.gain.setValueAtTime(1, when);
+    } else {
+      gain.gain.setValueAtTime(0, when);
+      gain.gain.linearRampToValueAtTime(1, when + FADE_S);
+    }
     gain.gain.setValueAtTime(1, when + duration - FADE_S);
     gain.gain.linearRampToValueAtTime(0, when + duration);
     source.connect(gain).connect(ctx.destination);
 
     let done!: () => void;
     const ended = new Promise<void>((resolve) => (done = resolve));
-    const handle = {
-      stop: () => {
-        try {
-          source.stop();
-        } catch {
-          // Already stopped.
-        }
-        done();
-      },
+    const sound: Sound = {
+      playback: { ended, stop: () => this.stopSound(sound) },
+      source,
+      gain,
+      url,
+      endTime: when + duration,
+      endOffset: offset + duration,
+      done,
     };
     source.onended = () => {
-      if (this.current === handle) this.current = null;
+      this.sounds = this.sounds.filter((s) => s !== sound);
       done();
     };
     source.start(when, offset, duration);
-    this.current = handle;
+    this.sounds.push(sound);
 
     (window.__ntbAudioLog ??= []).push({
       kind,
       url,
       offsetMs: Math.round(offset * 1000),
       durationMs: Math.round(duration * 1000),
+      startTime: when,
+      endTime: when + duration,
     });
-    return { ended, stop: () => this.current === handle && this.stop() };
+    return sound.playback;
   }
 
-  stop(): void {
-    const playing = this.current;
-    this.current = null;
-    playing?.stop();
+  private stopSound(sound: Sound): void {
+    this.sounds = this.sounds.filter((s) => s !== sound);
+    try {
+      sound.source.stop();
+    } catch {
+      // Already stopped.
+    }
+    sound.done();
   }
+
+  /** Stops everything that plays or is scheduled. */
+  stop(): void {
+    for (const sound of this.sounds) this.stopSound(sound);
+  }
+}
+
+interface Sound {
+  playback: Playback;
+  source: AudioBufferSourceNode;
+  gain: GainNode;
+  url: string;
+  /** AudioContext time (s) the sound ends. */
+  endTime: number;
+  /** Position in the preview (s) where the sound ends. */
+  endOffset: number;
+  done: () => void;
 }
 
 let engine: AudioEngine | null = null;

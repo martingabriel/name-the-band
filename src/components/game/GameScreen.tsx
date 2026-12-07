@@ -166,9 +166,12 @@ export function GameScreen({ gameId }: { gameId: string }) {
     void audio()
       .load(question.audioUrl)
       .then((loaded) => {
-        // Five seconds from where the clip started, moved back if the preview ends sooner.
-        const start = Math.max(0, Math.min(question.clipOffsetMs, loaded.durationMs - REVEAL_MS));
-        playbackRef.current = audio().play("reveal", question.audioUrl, loaded, start, REVEAL_MS);
+        // The song carries on from where the clip ended; if the clip is still
+        // playing, without a gap (the server leaves room for 5 s after the clip).
+        const start = question.clipOffsetMs + question.clipMs;
+        playbackRef.current = audio().play("reveal", question.audioUrl, loaded, start, REVEAL_MS, {
+          after: playbackRef.current,
+        });
       })
       .catch(() => undefined);
   }
@@ -179,10 +182,10 @@ export function GameScreen({ gameId }: { gameId: string }) {
     if (busyRef.current.answeredRound === question.round) return;
     busyRef.current.answeredRound = question.round;
     setError(null);
+    // The clip keeps playing: the reveal will carry on from where it ends.
     audio().unlock();
-    audio().stop();
     haptic("tap");
-    setRound({ ...round, chosen: index, playing: false });
+    setRound({ ...round, chosen: index });
     const response = await api.answer(gameId, question.round, index);
     if (!response.ok) {
       setError(response.error.message);

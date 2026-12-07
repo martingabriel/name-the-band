@@ -5,8 +5,8 @@ import {
   CORRECT_POOL_SIZE,
   DISTRACTOR_CANDIDATES,
   EDGE_MARGIN_MS,
+  LATEST_CLIP_END_MS,
   OPTIONS_PER_ROUND,
-  PREVIEW_MS,
 } from "./config";
 import { pick, randomInt, shuffle, type Rng } from "./random";
 
@@ -29,6 +29,8 @@ export interface QuestionInput {
   usedAnswerBandIds: ReadonlySet<number>;
   /** Tracks that must not be the answer (e.g. their preview could not be loaded). */
   excludedAnswerTrackIds?: ReadonlySet<number>;
+  /** Use only each band's N most popular songs (Easy), for answers and wrong options. */
+  songsPerBand?: number | null;
   rng: Rng;
 }
 
@@ -62,7 +64,10 @@ export function generateQuestion(input: QuestionInput): Question {
 
   const unused = new Map<number, CachedTrack[]>();
   for (const band of bands) {
-    const tracks = (tracksByBand.get(band.id) ?? []).filter(
+    // The pool is fixed first (e.g. a band's top 3), then songs used earlier are removed,
+    // so a used hit is not replaced by the band's fourth most popular song.
+    const pool = [...(tracksByBand.get(band.id) ?? [])].sort((a, b) => b.rank - a.rank);
+    const tracks = (input.songsPerBand ? pool.slice(0, input.songsPerBand) : pool).filter(
       (t) => !usedTitles.has(normalizeTitle(t.title)),
     );
     if (tracks.length > 0) unused.set(band.id, tracks);
@@ -123,9 +128,12 @@ export function generateQuestion(input: QuestionInput): Question {
   return { options, correctIndex: options.indexOf(correct) };
 }
 
-/** Random clip start inside the 30 s preview, never in its first or last 2 s. */
+/**
+ * Random clip start inside the 30 s preview: never in its first 2 s, and early
+ * enough that the 5 s reveal after the clip still fits (so never in the last 2 s).
+ */
 export function pickClipOffsetMs(clipMs: number, rng: Rng): number {
-  const latest = PREVIEW_MS - EDGE_MARGIN_MS - clipMs;
+  const latest = LATEST_CLIP_END_MS - clipMs;
   if (latest < EDGE_MARGIN_MS) throw new Error(`Clip of ${clipMs} ms does not fit the preview`);
   // Whole 10 ms steps keep the stored value readable.
   return randomInt(rng, EDGE_MARGIN_MS / 10, Math.floor(latest / 10)) * 10;

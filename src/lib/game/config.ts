@@ -7,13 +7,18 @@ export interface DifficultySettings {
   clipMs: number;
   /** Replays allowed after the automatic first play. */
   maxReplays: number;
+  /**
+   * Only each band's N most popular songs are used (answers and wrong options),
+   * or null for all of them.
+   */
+  songsPerBand: number | null;
 }
 
 /** Every round auto-plays the clip once; the player may then replay it `maxReplays` times. */
 export const DIFFICULTY_SETTINGS: Record<Difficulty, DifficultySettings> = {
-  easy: { label: "Easy", clipMs: 3_000, maxReplays: 3 },
-  medium: { label: "Medium", clipMs: 2_000, maxReplays: 2 },
-  hard: { label: "Hard", clipMs: 1_000, maxReplays: 1 },
+  easy: { label: "Easy", clipMs: 3_000, maxReplays: 3, songsPerBand: 3 },
+  medium: { label: "Medium", clipMs: 2_000, maxReplays: 2, songsPerBand: null },
+  hard: { label: "Hard", clipMs: 1_000, maxReplays: 1, songsPerBand: null },
 };
 
 export const TOTAL_ROUNDS = 10;
@@ -23,8 +28,14 @@ export const OPTIONS_PER_ROUND = 5;
 export const PREVIEW_MS = 30_000;
 export const EDGE_MARGIN_MS = 2_000;
 
-/** After answering, this much of the song plays from where the clip started. */
+/** After answering, the song carries on from where the clip ended for this long. */
 export const REVEAL_MS = 5_000;
+
+/**
+ * Latest point a clip may end, so the reveal still fits in the preview:
+ * 25 s, which also keeps clips away from the preview's last 2 s.
+ */
+export const LATEST_CLIP_END_MS = PREVIEW_MS - Math.max(EDGE_MARGIN_MS, REVEAL_MS);
 
 /** The correct song is one of the band's N most popular tracks, so it is guessable. */
 export const CORRECT_POOL_SIZE = 10;

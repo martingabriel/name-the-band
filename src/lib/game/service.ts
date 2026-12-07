@@ -158,6 +158,7 @@ async function buildRound(deps: GameDeps, game: Game, number: number): Promise<R
         usedTitles: usedTitlesOf(previous),
         usedAnswerBandIds: new Set(previous.map((r) => r.bandId)),
         excludedAnswerTrackIds: excluded,
+        songsPerBand: DIFFICULTY_SETTINGS[game.difficulty].songsPerBand,
         rng,
       });
     } catch (error) {

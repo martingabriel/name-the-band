@@ -5,6 +5,8 @@ interface PlaybackRecord {
   url: string;
   offsetMs: number;
   durationMs: number;
+  startTime: number;
+  endTime: number;
 }
 
 const audioLog = (page: Page) =>
@@ -71,7 +73,8 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
     const [first] = await audioLog(page);
     expect(first).toMatchObject({ kind: "clip", durationMs: 3000 });
     expect(first!.offsetMs).toBeGreaterThanOrEqual(2000);
-    expect(first!.offsetMs + first!.durationMs).toBeLessThanOrEqual(28000);
+    // The clip ends by 25 s, so the 5 s after it still fit in the 30 s preview.
+    expect(first!.offsetMs + first!.durationMs).toBeLessThanOrEqual(25000);
     // Easy: three replays of the same clip, then the button gives up.
     for (let replay = 1; replay <= 3; replay++) {
       await expect(play).toBeEnabled();
@@ -82,7 +85,13 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
     await expect(play).toBeDisabled();
     const clips = (await audioLog(page)).filter((r) => r.kind === "clip");
     expect(clips).toHaveLength(4);
-    for (const clip of clips) expect(clip).toEqual(first);
+    for (const clip of clips) {
+      expect(clip).toMatchObject({
+        url: first!.url,
+        offsetMs: first!.offsetMs,
+        durationMs: first!.durationMs,
+      });
+    }
   } else {
     await expect(page.getByText("Couldn't load the audio.")).toBeVisible();
   }
@@ -102,13 +111,24 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
     const cover = page.getByRole("img", { name: /^Album cover of/ });
     if (await cover.count()) await expect(cover).toHaveAttribute("src", /dzcdn\.net/);
     if (webAudio) {
-      // After answering, 5 s of the song play from where the clip started.
+      // After answering, the song carries on for 5 s from where the clip ended.
       await expect.poll(async () => (await audioLog(page)).length).toBeGreaterThan(before);
       const log = await audioLog(page);
       const reveal = log.at(-1)!;
       const clip = log.filter((r) => r.kind === "clip").at(-1)!;
-      expect(reveal).toMatchObject({ kind: "reveal", durationMs: 5000, url: clip.url });
-      expect(reveal.offsetMs).toBe(Math.min(clip.offsetMs, reveal.offsetMs));
+      expect(reveal).toMatchObject({
+        kind: "reveal",
+        url: clip.url,
+        offsetMs: clip.offsetMs + clip.durationMs,
+        durationMs: 5000,
+      });
+      if (n > 1) {
+        // Answered while the auto-played clip was still playing: no gap in between.
+        expect(reveal.startTime).toBeCloseTo(clip.endTime, 6);
+      } else {
+        // Round 1 waited for every replay to finish, so the reveal starts later.
+        expect(reveal.startTime).toBeGreaterThan(clip.endTime);
+      }
     }
     if (n === 1) await expectNoScroll(page);
 

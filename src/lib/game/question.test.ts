@@ -3,7 +3,7 @@ import { BANDS } from "../bands";
 import type { RoundOption } from "../db/schema";
 import { normalizeTitle } from "../tracks/song-key";
 import type { Band, CachedTrack } from "../tracks/types";
-import { DIFFICULTY_SETTINGS, EDGE_MARGIN_MS, PREVIEW_MS, TOTAL_ROUNDS } from "./config";
+import { DIFFICULTY_SETTINGS, EDGE_MARGIN_MS, PREVIEW_MS, REVEAL_MS, TOTAL_ROUNDS } from "./config";
 import {
   generateQuestion,
   NotEnoughTracksError,
@@ -41,7 +41,7 @@ function realisticLibrary(rng: Rng) {
 }
 
 /** Plays a whole game's worth of questions the way the server does. */
-function simulateGame(seed: number) {
+function simulateGame(seed: number, songsPerBand: number | null = null) {
   const rng = seededRng(seed);
   const tracksByBand = realisticLibrary(rng);
   const rounds: { options: RoundOption[]; question: Question }[] = [];
@@ -51,11 +51,12 @@ function simulateGame(seed: number) {
       tracksByBand,
       usedTitles: usedTitlesOf(rounds),
       usedAnswerBandIds: new Set(rounds.map((r) => r.options[r.question.correctIndex]!.bandId)),
+      songsPerBand,
       rng,
     });
     rounds.push({ options: question.options, question });
   }
-  return rounds;
+  return Object.assign(rounds, { tracksByBand });
 }
 
 describe("generateQuestion", () => {
@@ -77,6 +78,27 @@ describe("generateQuestion", () => {
           const key = normalizeTitle(o.title);
           expect(seenSongs.has(key), `song repeated in game: ${key}`).toBe(false);
           seenSongs.add(key);
+        }
+      }
+    },
+  );
+
+  it.each(Array.from({ length: 10 }, (_, i) => i + 1))(
+    "easy game with seed %i: every option is one of its band's 3 most popular songs",
+    (seed) => {
+      const rounds = simulateGame(seed, DIFFICULTY_SETTINGS.easy.songsPerBand);
+      const seen = new Set<string>();
+      for (const { question } of rounds) {
+        expect(question.options).toHaveLength(5);
+        expect(new Set(question.options.map((o) => o.bandId)).size).toBe(5);
+        for (const o of question.options) {
+          const top3 = [...rounds.tracksByBand.get(o.bandId)!]
+            .sort((a, b) => b.rank - a.rank)
+            .slice(0, 3)
+            .map((t) => t.id);
+          expect(top3).toContain(o.trackId);
+          expect(seen.has(o.title)).toBe(false);
+          seen.add(o.title);
         }
       }
     },
@@ -202,9 +224,11 @@ describe("pickClipOffsetMs", () => {
       }
       expect(min).toBeGreaterThanOrEqual(EDGE_MARGIN_MS);
       expect(max + clipMs).toBeLessThanOrEqual(PREVIEW_MS - EDGE_MARGIN_MS);
+      // The 5 s that play after the clip still fit in the preview.
+      expect(max + clipMs + REVEAL_MS).toBeLessThanOrEqual(PREVIEW_MS);
       // The whole allowed range is actually used.
       expect(min).toBeLessThan(EDGE_MARGIN_MS + 100);
-      expect(max + clipMs).toBeGreaterThan(PREVIEW_MS - EDGE_MARGIN_MS - 100);
+      expect(max + clipMs).toBeGreaterThan(PREVIEW_MS - REVEAL_MS - 100);
     },
   );
 });
