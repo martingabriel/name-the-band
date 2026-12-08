@@ -7,7 +7,7 @@ import { games, rounds } from "../db/schema";
 import { createTestDb, resetTestDb } from "../db/test-db";
 import { normalizeTitle } from "../tracks/song-key";
 import type { CachedTrack } from "../tracks/types";
-import { SONG_LIMITS, songPool } from "../bands";
+import { BANDS, GENRE_BANDS, SONG_LIMITS, songPool } from "../bands";
 import { DIFFICULTY_SETTINGS, EDGE_MARGIN_MS, PREVIEW_MS } from "./config";
 import { seededRng } from "./random";
 import {
@@ -41,9 +41,21 @@ function fakeSource(noPreview = new Set<number>()) {
         id: bandId * 100 + i,
         bandId,
         title: `Song ${bandId}-${i}`,
+        albumId: bandId,
         albumTitle: `Album ${bandId}`,
         coverUrl: `https://cdn-images.dzcdn.net/images/cover/${bandId}/500x500.jpg`,
         rank: 900_000 - ((bandId * 7919 + i * 1000) % 800_000),
+      })),
+    // Album tracks are "Era <album>-<n>", so a test can tell them from top tracks.
+    albumTracks: async (bandId: number, albumId: number) =>
+      Array.from({ length: 4 }, (_, i): CachedTrack => ({
+        id: albumId * 100 + i,
+        bandId,
+        title: `Era ${albumId}-${i}`,
+        albumId,
+        albumTitle: `Era album ${albumId}`,
+        coverUrl: null,
+        rank: 500_000 - ((albumId + i * 1000) % 400_000),
       })),
     trackPreview,
   };
@@ -90,7 +102,11 @@ describe("game service", () => {
     answerRound(db, { gameId, playerId, round, optionIndex });
 
   it("creates a game with the chosen difficulty and a first question", async () => {
-    const { game, question } = await createGame(deps, { playerId: PLAYER, difficulty: "hard" });
+    const { game, question } = await createGame(deps, {
+      playerId: PLAYER,
+      genre: "metalcore",
+      difficulty: "hard",
+    });
     expect(game).toMatchObject({
       difficulty: "hard",
       clipMs: 1000,
@@ -108,7 +124,11 @@ describe("game service", () => {
   });
 
   it("never sends the answer, track or preview URL with a question", async () => {
-    const { question } = await createGame(deps, { playerId: PLAYER, difficulty: "easy" });
+    const { question } = await createGame(deps, {
+      playerId: PLAYER,
+      genre: "metalcore",
+      difficulty: "easy",
+    });
     const json = JSON.stringify(question);
     const stored = await firstRound();
     expect(json).not.toContain(String(stored.trackId));
@@ -119,7 +139,11 @@ describe("game service", () => {
   });
 
   it("only reveals the next round after the current one is answered", async () => {
-    const { game } = await createGame(deps, { playerId: PLAYER, difficulty: "easy" });
+    const { game } = await createGame(deps, {
+      playerId: PLAYER,
+      genre: "metalcore",
+      difficulty: "easy",
+    });
     expect(
       await errorCode(getQuestion(deps, { gameId: game.id, playerId: PLAYER, number: 2 })),
     ).toBe("round_not_available");
@@ -132,7 +156,11 @@ describe("game service", () => {
   });
 
   it("plays a full game: score, streaks, no repeated song, results", async () => {
-    const { game } = await createGame(deps, { playerId: PLAYER, difficulty: "medium" });
+    const { game } = await createGame(deps, {
+      playerId: PLAYER,
+      genre: "metalcore",
+      difficulty: "medium",
+    });
     // Correct, correct, wrong, then correct ×7 → score 9, best streak 7.
     const plan = [true, true, false, true, true, true, true, true, true, true];
     for (let n = 1; n <= 10; n++) {
@@ -160,7 +188,11 @@ describe("game service", () => {
   });
 
   it("ignores a second answer to the same round", async () => {
-    const { game } = await createGame(deps, { playerId: PLAYER, difficulty: "easy" });
+    const { game } = await createGame(deps, {
+      playerId: PLAYER,
+      genre: "metalcore",
+      difficulty: "easy",
+    });
     const correctIndex = await answerFor(game.id, 1);
     const first = await answer(game.id, 1, correctIndex);
     const second = await answer(game.id, 1, (correctIndex + 1) % 5);
@@ -169,7 +201,11 @@ describe("game service", () => {
   });
 
   it("counts an answer once when two arrive at the same time", async () => {
-    const { game } = await createGame(deps, { playerId: PLAYER, difficulty: "easy" });
+    const { game } = await createGame(deps, {
+      playerId: PLAYER,
+      genre: "metalcore",
+      difficulty: "easy",
+    });
     const correctIndex = await answerFor(game.id, 1);
     // A double tap, or two server instances: one right answer and one wrong.
     const [a, b] = await Promise.all([
@@ -183,7 +219,11 @@ describe("game service", () => {
   });
 
   it("hides games from other players", async () => {
-    const { game, question } = await createGame(deps, { playerId: PLAYER, difficulty: "easy" });
+    const { game, question } = await createGame(deps, {
+      playerId: PLAYER,
+      genre: "metalcore",
+      difficulty: "easy",
+    });
     expect(await errorCode(() => getGame(db, game.id, OTHER))).toBe("not_found");
     expect(await errorCode(() => answer(game.id, 1, 0, OTHER))).toBe("not_found");
     const token = question.audioUrl.split("/").pop()!;
@@ -206,7 +246,7 @@ describe("game service", () => {
     };
     const { question } = await createGame(
       { ...deps, source: flaky },
-      { playerId: PLAYER, difficulty: "easy" },
+      { playerId: PLAYER, genre: "metalcore", difficulty: "easy" },
     );
     const stored = await firstRound();
     expect(failed).toHaveLength(2);
@@ -223,7 +263,10 @@ describe("game service", () => {
     };
     expect(
       await errorCode(
-        createGame({ ...deps, source: down }, { playerId: PLAYER, difficulty: "easy" }),
+        createGame(
+          { ...deps, source: down },
+          { playerId: PLAYER, genre: "metalcore", difficulty: "easy" },
+        ),
       ),
     ).toBe("source_unavailable");
     // The half-created game is removed again.
@@ -231,7 +274,11 @@ describe("game service", () => {
   });
 
   it("refreshes a preview URL that is about to expire", async () => {
-    const { question } = await createGame(deps, { playerId: PLAYER, difficulty: "easy" });
+    const { question } = await createGame(deps, {
+      playerId: PLAYER,
+      genre: "metalcore",
+      difficulty: "easy",
+    });
     const token = question.audioUrl.split("/").pop()!;
     const fresh = await resolveAudio(deps, { token, playerId: PLAYER });
     expect(source.trackPreview).toHaveBeenCalledTimes(1);
@@ -243,32 +290,45 @@ describe("game service", () => {
 
   it("lists a player's best finished games per difficulty", async () => {
     for (const target of [3, 8, 5]) {
-      const { game } = await createGame(deps, { playerId: PLAYER, difficulty: "hard" });
+      const { game } = await createGame(deps, {
+        playerId: PLAYER,
+        genre: "metalcore",
+        difficulty: "hard",
+      });
       for (let n = 1; n <= 10; n++) {
         if (n > 1) await getQuestion(deps, { gameId: game.id, playerId: PLAYER, number: n });
         const ci = await answerFor(game.id, n);
         await answer(game.id, n, n <= target ? ci : (ci + 1) % 5);
       }
     }
-    await createGame(deps, { playerId: PLAYER, difficulty: "hard" }); // unfinished: not listed
-    const scores = await bestScores(db, PLAYER, "hard");
+    await createGame(deps, { playerId: PLAYER, genre: "metalcore", difficulty: "hard" }); // unfinished: not listed
+    const scores = await bestScores(db, PLAYER, "metalcore", "hard");
     expect(scores.entries.map((e) => e.score)).toEqual([8, 5, 3]);
     expect(scores.gamesPlayed).toBe(3);
     expect(scores.averageScore).toBeCloseTo(16 / 3);
-    expect((await bestScores(db, PLAYER, "easy")).entries).toEqual([]);
-    expect((await bestScores(db, OTHER, "hard")).entries).toEqual([]);
+    expect((await bestScores(db, PLAYER, "metalcore", "easy")).entries).toEqual([]);
+    expect((await bestScores(db, OTHER, "metalcore", "hard")).entries).toEqual([]);
   }, 30_000);
 
   it("uses only a limited band's N most popular songs", async () => {
     const topN = new Map<number, Set<number>>();
     for (const [bandId, { songs }] of SONG_LIMITS) {
-      const tracks = await source.source.artistTopTracks(bandId);
-      topN.set(bandId, new Set(songPool(bandId, tracks).map((t) => t.id)));
+      // What the cache holds for the band: top tracks plus the albums any genre uses.
+      const albums = BANDS.find((b) => b.id === bandId)?.albums ?? [];
+      const tracks = [
+        ...(await source.source.artistTopTracks(bandId)),
+        ...(await Promise.all(albums.map((a) => source.source.albumTracks(bandId, a)))).flat(),
+      ];
+      topN.set(bandId, new Set(songPool({ id: bandId, name: "" }, tracks).map((t) => t.id)));
       expect(topN.get(bandId)!.size).toBe(Math.min(songs, tracks.length));
     }
     let checked = 0;
     for (let g = 0; g < 20; g++) {
-      const { game } = await createGame(deps, { playerId: PLAYER, difficulty: "hard" });
+      const { game } = await createGame(deps, {
+        playerId: PLAYER,
+        genre: "metalcore",
+        difficulty: "hard",
+      });
       for (let n = 1; n <= 10; n++) {
         if (n > 1) await getQuestion(deps, { gameId: game.id, playerId: PLAYER, number: n });
         await answer(game.id, n, 0);
@@ -284,6 +344,45 @@ describe("game service", () => {
     }
     expect(checked).toBeGreaterThan(100);
   }, 120_000);
+
+  it("uses only the bands of the game's genre, and a band's chosen albums", async () => {
+    const playAll = async (genre: "pop-punk" | "nu-metal") => {
+      const { game } = await createGame(deps, { playerId: PLAYER, genre, difficulty: "medium" });
+      expect(game.genre).toBe(genre);
+      for (let n = 1; n <= 10; n++) {
+        if (n > 1) await getQuestion(deps, { gameId: game.id, playerId: PLAYER, number: n });
+        await answer(game.id, n, 0);
+      }
+      return (await allRounds()).filter((r) => r.gameId === game.id);
+    };
+    const popPunk = new Set(GENRE_BANDS["pop-punk"].map((b) => b.id));
+    for (const round of await playAll("pop-punk")) {
+      for (const option of round.options) {
+        expect(popPunk.has(option.bandId), option.bandName).toBe(true);
+        // mgk plays only songs from its listed album.
+        if (option.bandName === "mgk") expect(option.title).toMatch(/^Era /);
+      }
+    }
+    const nuMetal = new Set(GENRE_BANDS["nu-metal"].map((b) => b.id));
+    for (const round of await playAll("nu-metal")) {
+      for (const option of round.options) {
+        expect(nuMetal.has(option.bandId), option.bandName).toBe(true);
+        // Every nu-metal band is limited to its albums of the genre's peak years.
+        expect(option.title, option.bandName).toMatch(/^Era /);
+      }
+    }
+  }, 60_000);
+
+  it("keeps best scores per genre", async () => {
+    const { game } = await createGame(deps, { playerId: PLAYER, genre: "emo", difficulty: "easy" });
+    for (let n = 1; n <= 10; n++) {
+      if (n > 1) await getQuestion(deps, { gameId: game.id, playerId: PLAYER, number: n });
+      await answer(game.id, n, await answerFor(game.id, n));
+    }
+    expect((await bestScores(db, PLAYER, "emo", "easy")).entries.map((e) => e.score)).toEqual([10]);
+    expect((await bestScores(db, PLAYER, "metalcore", "easy")).entries).toEqual([]);
+    expect((await getGame(db, game.id, PLAYER)).genre).toBe("emo");
+  }, 30_000);
 
   it("uses the clip length of each difficulty", () => {
     expect(DIFFICULTY_SETTINGS.easy).toMatchObject({ clipMs: 3000, maxReplays: 3 });

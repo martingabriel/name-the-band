@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isInstrumental } from "../tracks/instrumental";
-import { songKey } from "../tracks/song-key";
+import { displayTitle, isMarkedCover, songKey } from "../tracks/song-key";
 import type { CachedTrack, FreshPreview } from "../tracks/types";
 import { DeezerError, DeezerHttp } from "./http";
 
@@ -8,6 +8,8 @@ import { DeezerError, DeezerHttp } from "./http";
 export interface TrackSource {
   /** A band's popular tracks where the band is the main artist, most popular first. */
   artistTopTracks(bandId: number): Promise<CachedTrack[]>;
+  /** The tracks of one album where the band is the main artist, most popular first. */
+  albumTracks(bandId: number, albumId: number): Promise<CachedTrack[]>;
   /** A freshly signed preview URL for one track. */
   trackPreview(trackId: number): Promise<FreshPreview>;
 }
@@ -20,12 +22,21 @@ const trackSchema = z.object({
   preview: z.string().optional(),
   artist: z.object({ id: z.number().int(), name: z.string() }),
   album: z.object({
+    id: z.number().int().nonnegative().optional(),
     title: z.string().optional(),
     cover_big: z.string().nullish(),
   }),
 });
 
 const listSchema = z.object({ data: z.array(z.unknown()) });
+
+const albumSchema = z.object({
+  id: z.number().int().positive(),
+  title: z.string(),
+  cover_big: z.string().nullish(),
+  nb_tracks: z.number().int().nonnegative(),
+  tracks: listSchema,
+});
 
 /** Signed preview URLs carry `exp=<unix seconds>` in their `hdnea` token. */
 const EXPIRY = /[?&~]hdnea=exp=(\d+)|[~?&]exp=(\d+)/;
@@ -47,8 +58,9 @@ const REMIX = /\bremix\b/i;
 
 /**
  * Keeps tracks where the band is the main artist, that can be played and have a
- * preview, and drops remixes, instrumentals and other releases of the same song
- * (keeping the most popular).
+ * preview, and drops remixes, marked covers, instrumentals and other releases of the same song
+ * (keeping the most popular). Different releases of a song are told apart again
+ * later (songPool() in bands.ts), after a band's albums have been chosen.
  */
 export function toCachedTracks(bandId: number, items: unknown[]): CachedTrack[] {
   const bySong = new Map<string, CachedTrack>();
@@ -57,13 +69,14 @@ export function toCachedTracks(bandId: number, items: unknown[]): CachedTrack[] 
     if (!parsed.success) continue;
     const t = parsed.data;
     if (t.artist.id !== bandId || t.readable === false || !isPlayable(t.preview)) continue;
-    if (REMIX.test(t.title)) continue;
+    if (REMIX.test(t.title) || isMarkedCover(t.title)) continue;
     // Before de-duplicating, so an instrumental version can't push out the sung one.
     if (isInstrumental({ bandId, title: t.title, albumTitle: t.album.title ?? "" })) continue;
     const track: CachedTrack = {
       id: t.id,
       bandId,
-      title: t.title,
+      title: displayTitle(t.title),
+      albumId: t.album.id ?? 0,
       albumTitle: t.album.title ?? "",
       coverUrl: t.album.cover_big ?? null,
       rank: t.rank ?? 0,
@@ -81,6 +94,24 @@ export class DeezerTrackSource implements TrackSource {
   async artistTopTracks(bandId: number): Promise<CachedTrack[]> {
     const body = listSchema.parse(await this.http.get(`/artist/${bandId}/top?limit=50`));
     return toCachedTracks(bandId, body.data);
+  }
+
+  async albumTracks(bandId: number, albumId: number): Promise<CachedTrack[]> {
+    const album = albumSchema.parse(await this.http.get(`/album/${albumId}`));
+    // /album/{id} lists the first 25 tracks only; the rest come from its track list.
+    const items =
+      album.tracks.data.length < album.nb_tracks
+        ? listSchema.parse(await this.http.get(`/album/${albumId}/tracks?limit=${album.nb_tracks}`))
+            .data
+        : album.tracks.data;
+    // Track list items have no album; every track gets the album it was listed in.
+    const albumInfo = { id: album.id, title: album.title, cover_big: album.cover_big ?? null };
+    return toCachedTracks(
+      bandId,
+      items.map((item) =>
+        item && typeof item === "object" ? { ...item, album: albumInfo } : item,
+      ),
+    );
   }
 
   async trackPreview(trackId: number): Promise<FreshPreview> {

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Difficulty } from "../game/config";
+import type { Difficulty, Genre } from "../game/config";
 import type {
   AnswerView,
   ApiError,
@@ -43,13 +43,15 @@ const post = <T>(path: string, body: unknown) =>
   request<T>(path, { method: "POST", body: JSON.stringify(body) });
 
 export const api = {
-  createGame: (difficulty: Difficulty) => post<CreatedGameView>("/api/games", { difficulty }),
+  createGame: (genre: Genre, difficulty: Difficulty) =>
+    post<CreatedGameView>("/api/games", { genre, difficulty }),
   game: (gameId: string) => request<GameView>(`/api/games/${gameId}`),
   question: (gameId: string, round: number) =>
     request<QuestionView>(`/api/games/${gameId}/rounds/${round}`),
   answer: (gameId: string, round: number, optionIndex: number) =>
     post<AnswerView>(`/api/games/${gameId}/answer`, { round, optionIndex }),
-  scores: (difficulty: Difficulty) => request<ScoresView>(`/api/scores?difficulty=${difficulty}`),
+  scores: (genre: Genre, difficulty: Difficulty) =>
+    request<ScoresView>(`/api/scores?genre=${genre}&difficulty=${difficulty}`),
 };
 
 /**

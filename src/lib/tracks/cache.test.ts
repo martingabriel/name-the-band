@@ -3,28 +3,38 @@ import type { TrackSource } from "../deezer/client";
 import type { AppDatabase, Connection } from "../db/open";
 import { bandTracks } from "../db/schema";
 import { createTestDb, resetTestDb } from "../db/test-db";
-import { getBandTracks, loadAllBandTracks, TOP_TRACKS_TTL_MS } from "./cache";
-import type { CachedTrack } from "./types";
+import { getBandTracks, loadAllBandTracks, sourceKey, TOP_TRACKS_TTL_MS } from "./cache";
+import type { Band, CachedTrack } from "./types";
 
-const t = (bandId: number, id: number): CachedTrack => ({
+const t = (bandId: number, id: number, albumId = 1): CachedTrack => ({
   id,
   bandId,
   title: `Song ${id}`,
+  albumId,
   albumTitle: "Album",
   coverUrl: null,
   rank: id,
 });
+
+const band = (id: number, albums?: number[]): Band =>
+  albums ? { id, name: `Band ${id}`, albums } : { id, name: `Band ${id}` };
 
 function fakeSource(fail = new Set<number>()) {
   const artistTopTracks = vi.fn(async (bandId: number) => {
     if (fail.has(bandId)) throw new Error("boom");
     return [t(bandId, bandId * 10)];
   });
+  // Album N has one track, ID N * 1000 (the band's top track appears there too).
+  const albumTracks = vi.fn(async (bandId: number, albumId: number) => [
+    t(bandId, albumId * 1000, albumId),
+    t(bandId, bandId * 10),
+  ]);
   const source: TrackSource = {
     artistTopTracks,
+    albumTracks,
     trackPreview: async () => ({ url: "https://x", expiresAt: new Date() }),
   };
-  return { source, artistTopTracks };
+  return { source, artistTopTracks, albumTracks };
 }
 
 describe("band track cache", () => {
@@ -39,10 +49,10 @@ describe("band track cache", () => {
 
   it("fetches once and serves from the database for 24 h", async () => {
     const { source, artistTopTracks } = fakeSource();
-    await getBandTracks(db, source, 1, 0);
-    await getBandTracks(db, source, 1, TOP_TRACKS_TTL_MS - 1);
+    await getBandTracks(db, source, band(1), 0);
+    await getBandTracks(db, source, band(1), TOP_TRACKS_TTL_MS - 1);
     expect(artistTopTracks).toHaveBeenCalledTimes(1);
-    await getBandTracks(db, source, 1, TOP_TRACKS_TTL_MS + 1);
+    await getBandTracks(db, source, band(1), TOP_TRACKS_TTL_MS + 1);
     expect(artistTopTracks).toHaveBeenCalledTimes(2);
   });
 
@@ -52,22 +62,23 @@ describe("band track cache", () => {
       bandId: 1,
       tracks: [t(1, 10), { ...t(1, 11), title: "Song 11 (Instrumental)" }],
       fetchedAt: new Date(0),
+      source: "top",
     });
-    await expect(getBandTracks(db, source, 1, 1000)).resolves.toEqual([t(1, 10)]);
+    await expect(getBandTracks(db, source, band(1), 1000)).resolves.toEqual([t(1, 10)]);
     expect(artistTopTracks).not.toHaveBeenCalled();
   });
 
   it("falls back to stale data when Deezer fails", async () => {
-    await getBandTracks(db, fakeSource().source, 1, 0);
+    await getBandTracks(db, fakeSource().source, band(1), 0);
     const failing = fakeSource(new Set([1]));
-    await expect(getBandTracks(db, failing.source, 1, TOP_TRACKS_TTL_MS * 2)).resolves.toEqual([
-      t(1, 10),
-    ]);
+    await expect(
+      getBandTracks(db, failing.source, band(1), TOP_TRACKS_TTL_MS * 2),
+    ).resolves.toEqual([t(1, 10)]);
   });
 
   it("loads all bands, shares concurrent requests and reports failures", async () => {
     const { source, artistTopTracks } = fakeSource(new Set([3]));
-    const bands = [1, 2, 3].map((id) => ({ id, name: `Band ${id}` }));
+    const bands = [1, 2, 3].map((id) => band(id));
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const [a, b] = await Promise.all([
       loadAllBandTracks(db, source, bands, 0),
@@ -82,7 +93,7 @@ describe("band track cache", () => {
 
   it("refreshes bands older than maxAgeMs, so a scheduled job can keep the cache young", async () => {
     const { source, artistTopTracks } = fakeSource();
-    const bands = [{ id: 1, name: "Band 1" }];
+    const bands = [band(1)];
     await loadAllBandTracks(db, source, bands, 0);
     const hours = (h: number) => h * 60 * 60 * 1000;
     // 13 h later: still fresh for the normal 24 h rule, stale for a 12 h rule.
@@ -99,7 +110,44 @@ describe("band track cache", () => {
       bandId: big,
       tracks: [t(big, big)],
       fetchedAt: new Date(0),
+      source: "top",
     });
-    await expect(getBandTracks(db, source, big, 1000)).resolves.toEqual([t(big, big)]);
+    await expect(getBandTracks(db, source, band(big), 1000)).resolves.toEqual([t(big, big)]);
+  });
+
+  it("fetches a band's albums with its top tracks, each track once", async () => {
+    const { source, artistTopTracks, albumTracks } = fakeSource();
+    const tracks = await getBandTracks(db, source, band(1, [7, 8]), 0);
+    expect(artistTopTracks).toHaveBeenCalledTimes(1);
+    expect(albumTracks.mock.calls).toEqual([
+      [1, 7],
+      [1, 8],
+    ]);
+    expect(tracks).toEqual([t(1, 8000, 8), t(1, 7000, 7), t(1, 10)]);
+  });
+
+  it("fetches again when a band's album list changes", async () => {
+    const { source, artistTopTracks } = fakeSource();
+    await getBandTracks(db, source, band(1, [7]), 0);
+    await getBandTracks(db, source, band(1, [7]), 1000);
+    expect(artistTopTracks).toHaveBeenCalledTimes(1);
+    expect(sourceKey(band(1, [8, 7, 7]))).toBe("top+7,8");
+    await expect(getBandTracks(db, source, band(1, [7, 8]), 2000)).resolves.toContainEqual(
+      t(1, 8000, 8),
+    );
+    expect(artistTopTracks).toHaveBeenCalledTimes(2);
+  });
+
+  it("fetches again rows cached before tracks had an album ID", async () => {
+    const { source, artistTopTracks } = fakeSource();
+    const { albumId: _, ...old } = t(1, 10);
+    await db.insert(bandTracks).values({
+      bandId: 1,
+      tracks: [old as CachedTrack],
+      fetchedAt: new Date(0),
+      source: "top",
+    });
+    await expect(getBandTracks(db, source, band(1), 1000)).resolves.toEqual([t(1, 10)]);
+    expect(artistTopTracks).toHaveBeenCalledTimes(1);
   });
 });

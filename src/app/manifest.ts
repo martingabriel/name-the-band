@@ -4,7 +4,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Name That Band",
     short_name: "Name That Band",
-    description: "Hear a 1–3 second snippet of a metalcore song and name the band and the song.",
+    description:
+      "Hear a 1–3 second snippet of a metalcore, pop-punk, emo or nu-metal song and name the band and the song.",
     lang: "en",
     start_url: "/",
     scope: "/",

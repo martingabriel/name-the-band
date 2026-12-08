@@ -54,10 +54,29 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
   await expectNoScroll(page);
   await expectTapTargets(page);
 
+  // Metalcore until another genre is picked; the pick is remembered.
+  await expect(page.getByRole("radio", { name: "Metalcore" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await page.getByRole("radio", { name: "Pop-punk" }).tap();
+  await expect(page.getByRole("radio", { name: "Pop-punk" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(page.getByText("Pop-punk edition")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "Pop-punk" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+
   // The question that comes back must not reveal its answer.
   const created = page.waitForResponse((r) => r.url().endsWith("/api/games") && r.ok());
-  await page.getByRole("button", { name: /^Play Easy/ }).tap();
-  const createdJson = JSON.stringify((await (await created).json()).question);
+  await page.getByRole("button", { name: /^Play Pop-punk on Easy/ }).tap();
+  const createdResponse = await (await created).json();
+  expect(createdResponse.game.genre).toBe("pop-punk");
+  const createdJson = JSON.stringify(createdResponse.question);
   expect(createdJson).not.toMatch(/correct|trackId|preview|dzcdn|cover|rank/i);
   expect(createdJson).toMatch(/"audioUrl":"\/api\/audio\/[0-9a-f-]{36}"/);
 
@@ -156,17 +175,24 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
 
   const finalScore = await page.getByTestId("final-score").innerText();
   await page.getByRole("link", { name: "Best scores" }).tap();
-  await page.waitForURL(/\/scores\?difficulty=easy$/);
+  await page.waitForURL(/\/scores\?genre=pop-punk&difficulty=easy$/);
+  await expect(page.getByRole("tab", { name: "Pop-punk" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(page.getByRole("tab", { name: "Easy" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator('[data-testid="scores"] > li').first()).toContainText(finalScore);
   await expectNoScroll(page);
+  // Scores are kept per genre.
+  await page.getByRole("tab", { name: "Metalcore" }).tap();
+  await expect(page.getByText("No finished games yet.")).toBeVisible();
 
   expect(errors).toEqual([]);
 });
 
 test("a double tap on an answer only counts once", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /^Play Hard/ }).tap();
+  await page.getByRole("button", { name: /^Play Metalcore on Hard/ }).tap();
   await page.waitForURL(/\/play\//);
   const option = page.getByTestId("option").first();
   await expect(option).toBeEnabled();
@@ -187,7 +213,7 @@ test("resumes a game after a reload, with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   await page.goto("/");
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(251, 246, 244)");
-  await page.getByRole("button", { name: /^Play Medium/ }).tap();
+  await page.getByRole("button", { name: /^Play Metalcore on Medium/ }).tap();
   await page.waitForURL(/\/play\//);
   await expect(page.getByTestId("option").first()).toBeEnabled();
   await page.getByTestId("option").first().tap();

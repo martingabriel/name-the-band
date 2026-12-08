@@ -3,19 +3,42 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client/api";
-import { DIFFICULTIES, DIFFICULTY_SETTINGS, type Difficulty } from "@/lib/game/config";
+import { useGenre } from "@/lib/client/genre";
+import {
+  DIFFICULTIES,
+  DIFFICULTY_SETTINGS,
+  GENRE_LABELS,
+  GENRES,
+  type Difficulty,
+  type Genre,
+} from "@/lib/game/config";
 import type { ScoresView } from "@/lib/game/views";
 
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short" });
 
-export function ScoresScreen({ initialDifficulty }: { initialDifficulty: Difficulty }) {
+const tabClass = (selected: boolean) =>
+  `focus-visible:ring-ring h-11 rounded-xl px-1 text-sm font-bold transition-colors focus-visible:ring-4 focus-visible:outline-none sm:text-base ${
+    selected ? "bg-accent-gradient text-accent-contrast" : "text-muted hover:text-foreground"
+  }`;
+
+export function ScoresScreen({
+  initialGenre,
+  initialDifficulty,
+}: {
+  /** From the URL; null shows the genre the player picked last. */
+  initialGenre: Genre | null;
+  initialDifficulty: Difficulty;
+}) {
+  const storedGenre = useGenre();
+  const [pickedGenre, setPickedGenre] = useState<Genre | null>(initialGenre);
+  const genre = pickedGenre ?? storedGenre;
   const [difficulty, setDifficulty] = useState<Difficulty>(initialDifficulty);
   const [scores, setScores] = useState<ScoresView | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    void api.scores(difficulty).then((response) => {
+    void api.scores(genre, difficulty).then((response) => {
       if (cancelled) return;
       if (response.ok) {
         setScores(response.data);
@@ -25,9 +48,9 @@ export function ScoresScreen({ initialDifficulty }: { initialDifficulty: Difficu
     return () => {
       cancelled = true;
     };
-  }, [difficulty]);
+  }, [genre, difficulty]);
 
-  const current = scores?.difficulty === difficulty ? scores : null;
+  const current = scores?.genre === genre && scores.difficulty === difficulty ? scores : null;
 
   return (
     <main className="screen mx-auto flex max-w-md flex-col gap-3 lg:max-w-3xl lg:gap-5 lg:py-10">
@@ -53,6 +76,25 @@ export function ScoresScreen({ initialDifficulty }: { initialDifficulty: Difficu
 
       <div
         role="tablist"
+        aria-label="Genre"
+        className="glass grid shrink-0 grid-cols-4 gap-1 rounded-2xl p-1"
+      >
+        {GENRES.map((g) => (
+          <button
+            key={g}
+            type="button"
+            role="tab"
+            aria-selected={g === genre}
+            onClick={() => setPickedGenre(g)}
+            className={tabClass(g === genre)}
+          >
+            {GENRE_LABELS[g]}
+          </button>
+        ))}
+      </div>
+
+      <div
+        role="tablist"
         aria-label="Difficulty"
         className="glass grid shrink-0 grid-cols-3 gap-1 rounded-2xl p-1"
       >
@@ -63,9 +105,7 @@ export function ScoresScreen({ initialDifficulty }: { initialDifficulty: Difficu
             role="tab"
             aria-selected={d === difficulty}
             onClick={() => setDifficulty(d)}
-            className={`focus-visible:ring-ring h-11 rounded-xl font-bold transition-colors focus-visible:ring-4 focus-visible:outline-none ${
-              d === difficulty ? "bg-accent-gradient text-accent-contrast" : "text-muted"
-            }`}
+            className={tabClass(d === difficulty)}
           >
             {DIFFICULTY_SETTINGS[d].label}
           </button>
@@ -106,8 +146,8 @@ export function ScoresScreen({ initialDifficulty }: { initialDifficulty: Difficu
         {current && current.entries.length === 0 && (
           <li className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
             <p className="text-muted">
-              Finish a {DIFFICULTY_SETTINGS[difficulty].label.toLowerCase()} game to get on the
-              board.
+              Finish a {GENRE_LABELS[genre].toLowerCase()} game on{" "}
+              {DIFFICULTY_SETTINGS[difficulty].label.toLowerCase()} to get on the board.
             </p>
             <Link
               href="/"

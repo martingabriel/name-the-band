@@ -16,7 +16,7 @@ export async function prepareDatabase(): Promise<void> {
 
 /**
  * Loads every band's top tracks that are missing or older than `maxAgeMs`
- * (default 24 h), so the first game starts without waiting for ~90 throttled
+ * (default 24 h), so the first game starts without waiting for hundreds of throttled
  * Deezer requests.
  */
 export async function warmCache(maxAgeMs?: number): Promise<{

@@ -2,8 +2,12 @@ import { timingSafeEqual } from "node:crypto";
 import { errorResponse, json, NO_STORE } from "@/lib/api/handler";
 import { warmCache } from "@/lib/startup";
 
-/** Loading every band from Deezer takes about 10 s; leave generous room. */
-export const maxDuration = 60;
+/**
+ * Loading every band of every genre (about 200 bands plus 100 nu-metal albums)
+ * takes about 45 s with the Deezer throttle; leave generous room (Vercel allows
+ * up to 300 s with Fluid compute, the default).
+ */
+export const maxDuration = 300;
 
 /** Bands older than this are fetched again, so the 24 h cache never goes stale unnoticed. */
 const REFRESH_AFTER_MS = 12 * 60 * 60 * 1000;

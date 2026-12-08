@@ -1,3 +1,16 @@
+export const GENRES = ["metalcore", "pop-punk", "emo", "nu-metal"] as const;
+export type Genre = (typeof GENRES)[number];
+
+export const GENRE_LABELS: Record<Genre, string> = {
+  metalcore: "Metalcore",
+  "pop-punk": "Pop-punk",
+  emo: "Emo",
+  "nu-metal": "Nu-metal",
+};
+
+/** Games started without a genre (older clients) are metalcore, the original game. */
+export const DEFAULT_GENRE: Genre = "metalcore";
+
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 

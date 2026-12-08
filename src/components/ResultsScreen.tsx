@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { api, createdGames } from "@/lib/client/api";
 import { audio } from "@/lib/client/audio";
 import { haptic } from "@/lib/client/haptics";
-import { DIFFICULTY_SETTINGS } from "@/lib/game/config";
+import { DIFFICULTY_SETTINGS, GENRE_LABELS } from "@/lib/game/config";
 import type { GameView } from "@/lib/game/views";
 
 function verdict(score: number, total: number): string {
@@ -42,7 +42,7 @@ export function ResultsScreen({ gameId }: { gameId: string }) {
     audio().unlock();
     haptic("tap");
     setStarting(true);
-    const created = await api.createGame(game.difficulty);
+    const created = await api.createGame(game.genre, game.difficulty);
     if (!created.ok) {
       setStarting(false);
       setError(created.error.message);
@@ -76,7 +76,7 @@ export function ResultsScreen({ gameId }: { gameId: string }) {
     <main className="screen mx-auto flex max-w-md flex-col gap-3 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-x-12 lg:gap-y-6 lg:px-12 lg:py-10">
       <header className="shrink-0 text-center lg:col-start-1 lg:row-start-1 lg:self-end lg:text-left">
         <p className="text-gradient text-xs font-black tracking-[0.25em] uppercase lg:text-sm">
-          Game over · {DIFFICULTY_SETTINGS[game.difficulty].label}
+          Game over · {GENRE_LABELS[game.genre]} · {DIFFICULTY_SETTINGS[game.difficulty].label}
         </p>
         <h1
           className="text-5xl leading-tight font-black lg:my-2 lg:text-8xl"
@@ -183,7 +183,7 @@ export function ResultsScreen({ gameId }: { gameId: string }) {
         </button>
         <div className="grid grid-cols-2 gap-2">
           <Link
-            href={`/scores?difficulty=${game.difficulty}`}
+            href={`/scores?genre=${game.genre}&difficulty=${game.difficulty}`}
             className="glass flex h-11 items-center justify-center rounded-2xl font-bold lg:h-12"
           >
             Best scores

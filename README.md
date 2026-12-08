@@ -1,7 +1,7 @@
-# Name That Band — metalcore edition
+# Name That Band
 
-A mobile-first guessing game. You hear a 1–3 second snippet of a metalcore song and pick the band
-and the song from five options. Ten rounds per game.
+A mobile-first guessing game. Pick a genre (**metalcore, pop-punk, emo or nu-metal**), hear a 1–3
+second snippet of a song and pick the band and the song from five options. Ten rounds per game.
 
 - **Easy:** 3 s clip, auto-play + 3 replays, only each band's 3 most popular songs ·
   **Medium:** 2 s, + 2 replays · **Hard:** 1 s, + 1 replay
@@ -9,18 +9,30 @@ and the song from five options. Ten rounds per game.
   20 s so there is room for what follows.
 - After each answer: right or wrong, the album cover, the song, and the song **carries on for 10 s
   from where the clip ended** (seamlessly, if the clip is still playing).
-- End screen with score, best streak and a review of all 10 rounds; best scores per player.
+- End screen with score, best streak and a review of all 10 rounds; best scores per player, genre
+  and difficulty.
 - Phone layout plus a two-column desktop layout with keyboard shortcuts.
 
-The bands are the metalcore list in [`src/data/metalcore-bands.json`](src/data/metalcore-bands.json)
-(92 bands exported from Artist Duel's curated list, kept as exported) minus **Halestorm, Jutes,
-Black Tide and Caliban**, plus **RED** (added from Deezer, artist 7035). Both lists, and the
-per-band song limits below, are in [`src/lib/bands.ts`](src/lib/bands.ts): 89 bands, 88 of them
-with songs. Nothing is looked up at runtime.
+A game uses only its genre's bands, for answers and wrong options. The lists are fixed; nothing is
+looked up at runtime ([`src/lib/bands.ts`](src/lib/bands.ts) loads and checks them):
 
-**Song limits:** 32 bands (e.g. Machine Head 5, Ice Nine Kills 25) use only their N most popular
-songs, on every difficulty. `SONG_LIMITS` in `bands.ts` holds the numbers; `npm run songs` writes
-[a Markdown list](#scripts) of every band and song the game can use.
+| Genre     | Bands | Source                                                                                                                                                                                                |
+| --------- | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Metalcore |    89 | [`metalcore-bands.json`](src/data/metalcore-bands.json): 92 bands exported from Artist Duel, kept as exported, minus Halestorm, Jutes, Black Tide and Caliban, plus RED (Deezer 7035). 88 have songs. |
+| Pop-punk  |    51 | [`pop-punk-bands.json`](src/data/pop-punk-bands.json): composed from pop-punk rankings, ordered by Deezer fans, adjusted on request.                                                                  |
+| Emo       |    50 | [`emo-bands.json`](src/data/emo-bands.json): emo and scene bands, including crossovers with the other lists.                                                                                          |
+| Nu-metal  |    32 | [`nu-metal-bands.json`](src/data/nu-metal-bands.json): the genre's biggest bands, each limited to its albums of the peak years (late 90s to mid 2000s).                                               |
+
+A band may be in several genres (Paramore is pop-punk and emo; Papa Roach metalcore and nu-metal).
+
+**Albums:** a band in a genre list may name albums (title → Deezer album IDs of its editions);
+there its songs come only from those albums. Every nu-metal band uses this (Linkin Park: _Hybrid
+Theory_ and _Meteora_), and so does mgk in pop-punk (_Tickets To My Downfall_).
+
+**Song limits:** 51 bands (e.g. Machine Head 5, Ice Nine Kills 25, Ramones 5, hellogoodbye 1) use
+only their N most popular songs, on every difficulty and in every genre they are in. `SONG_LIMITS`
+in `bands.ts` holds the numbers; `npm run songs` writes [a Markdown list](#scripts) of every band
+and song the game can use, per genre.
 
 ## Stack
 
@@ -50,7 +62,7 @@ No API keys or environment variables are needed. Optional:
 | `DATABASE_URL`      | –             | Postgres connection string; unset → PGlite              |
 | `PGLITE_PATH`       | `data/pglite` | Where PGlite keeps its data (when no `DATABASE_URL`)    |
 | `DATABASE_POOL_MAX` | `5`           | Connections per server instance (Postgres only)         |
-| `WARM_CACHE`        | `1`           | `0` skips loading all bands' top tracks at server start |
+| `WARM_CACHE`        | `1`           | `0` skips loading all bands' tracks at server start     |
 | `CRON_SECRET`       | –             | Lets Vercel Cron call `/api/cron/warm` (see Deployment) |
 | `E2E_BASE_URL`      | –             | Run the Playwright tests against an already running app |
 
@@ -65,9 +77,9 @@ No API keys or environment variables are needed. Optional:
 | `npm test`                           | Vitest: question generation, game service, Deezer client, cache       |
 | `npm run test:e2e`                   | Builds, then Playwright on iPhone 13 (WebKit) and Pixel 7 (Chromium)  |
 | `npm run db:generate` / `db:migrate` | Create a migration from `schema.ts` / apply migrations                |
-| `npm run warm`                       | Fetch every band's top tracks into the cache and print a summary      |
+| `npm run warm`                       | Fetch every band's tracks into the cache and print a summary          |
 | `npm run instrumentals`              | Re-check all cached songs on LRCLIB and rewrite the instrumental list |
-| `npm run songs`                      | Write song-list.md: every band and song the game can use              |
+| `npm run songs`                      | Write song-list.md: every band and song the game can use, per genre   |
 | `npm run icons`                      | Regenerate the app icons and favicon                                  |
 
 ## How it works
@@ -79,14 +91,14 @@ The browser never learns the answer before it answers. A question contains only 
 token is a random UUID. The correct option, track ID, album and cover are stored in the database and
 returned only by the answer endpoint. Round _n + 1_ is generated only after round _n_ is answered.
 
-| Endpoint                         | Purpose                                                         |
-| -------------------------------- | --------------------------------------------------------------- |
-| `POST /api/games`                | `{ difficulty }` → game + first question                        |
-| `GET /api/games/{id}`            | Game state and answered rounds (resume, end screen)             |
-| `GET /api/games/{id}/rounds/{n}` | Question for round _n_ (current, or next once current answered) |
-| `POST /api/games/{id}/answer`    | `{ round, optionIndex }` → verdict, correct option, song, cover |
-| `GET /api/audio/{token}`         | Streams the round's preview MP3 (see below)                     |
-| `GET /api/scores?difficulty=`    | The player's best finished games                                |
+| Endpoint                             | Purpose                                                         |
+| ------------------------------------ | --------------------------------------------------------------- |
+| `POST /api/games`                    | `{ genre, difficulty }` → game + first question                 |
+| `GET /api/games/{id}`                | Game state and answered rounds (resume, end screen)             |
+| `GET /api/games/{id}/rounds/{n}`     | Question for round _n_ (current, or next once current answered) |
+| `POST /api/games/{id}/answer`        | `{ round, optionIndex }` → verdict, correct option, song, cover |
+| `GET /api/audio/{token}`             | Streams the round's preview MP3 (see below)                     |
+| `GET /api/scores?genre=&difficulty=` | The player's best finished games                                |
 
 Every request carries `x-player-id`, an anonymous UUID kept in `localStorage`. Games of other
 players answer 404.
@@ -95,8 +107,9 @@ players answer 404.
 
 [`src/lib/game/question.ts`](src/lib/game/question.ts):
 
-0. Every band's songs are first cut to its song limit, if it has one (see above). On Easy they are
-   then cut again to the 3 most popular (Deezer `rank`), for answers and wrong options alike.
+0. Only the game's genre's bands take part. Every band's songs are first cut to its albums and
+   its song limit, if it has them (see above). On Easy they are then cut again to the 3 most
+   popular (Deezer `rank`), for answers and wrong options alike.
 1. Pick a band not yet used as an answer in this game, then one of its 10 most popular unused songs.
 2. For every other band, take its unused song closest in popularity (Deezer `rank`, log scale).
 3. Pick 4 of the 8 closest bands at random. So: 5 options, 1 correct, 5 different bands, and
@@ -111,10 +124,13 @@ players answer 404.
   [`src/lib/deezer/http.ts`](src/lib/deezer/http.ts) (adapted from Artist Duel) throttles to
   40 requests / 5 s (Deezer allows ~50), retries network errors, 429/5xx and temporary Deezer errors
   with exponential backoff, and treats `HTTP 200 {error:{code}}` as an error.
-- `/artist/{id}/top?limit=50` gives each band's popular tracks. Kept: tracks whose main artist is
-  the listed band, that are readable and have a preview. Dropped: remixes, instrumentals (below),
-  extra releases of the same song. Cached per band in the database for 24 h (stale data is used if
-  Deezer is down).
+- `/artist/{id}/top?limit=50` gives each band's popular tracks; a band with albums also gets
+  `/album/{id}` for each (plus `/album/{id}/tracks` past 25 tracks). Kept: tracks whose main
+  artist is the listed band, that are readable and have a preview. Dropped: remixes, tracks marked
+  as covers ("… (Rise Against Cover)"), instrumentals (below). Release notes such as "(2008
+  Remaster)" or "(Album Version)" are taken off titles. Cached per band in the database for 24 h
+  (stale data is used if Deezer is down); a band whose album list changed is fetched again. One
+  release per song is chosen per genre, after the albums are applied.
 - **Instrumentals** are left out ([`src/lib/tracks/instrumental.ts`](src/lib/tracks/instrumental.ts)).
   Deezer has no instrumental flag, so two signals are used: "Instrumental(s)" in the track or album
   title (checked on every track), and [`src/data/instrumental-songs.json`](src/data/instrumental-songs.json),
@@ -158,7 +174,7 @@ Vibration API (Android) or the iOS 18 switch-tick trick, and a PWA manifest with
 
 The look: a layered gradient background (ember/violet on dark, peach/lavender on light), frosted
 glass panels and gradient primary buttons. From 1024 px wide the screens switch to two columns
-(start: intro + difficulty panel; game: player/reveal panel beside the answers; results: summary
+(start: intro + genre and difficulty panel; game: player/reveal panel beside the answers; results: summary
 beside the round review) and the keyboard works: **1–5** answer, **Space** plays/replays,
 **Enter** goes to the next round.
 
@@ -173,9 +189,11 @@ band_tracks                     games                             rounds
 ─────────────                   ─────                             ──────
 band_id      PK (Deezer ID)     id            PK (UUID)           game_id        FK → games, PK
 tracks       jsonb CachedTrack[] player_id    anonymous UUID      number         1–10, PK
-fetched_at   timestamptz (24 h) difficulty    easy|medium|hard    audio_token    UUID, unique
-                                clip_ms       3000|2000|1000      track_id       answer's Deezer track
-                                max_replays   3|2|1               band_id        answer's band
+fetched_at   timestamptz (24 h) genre         metalcore|pop-punk… audio_token    UUID, unique
+source       "top" or            difficulty   easy|medium|hard    track_id       answer's Deezer track
+             "top+<album IDs>"
+                                clip_ms       3000|2000|1000      band_id        answer's band
+                                max_replays   3|2|1
                                 total_rounds  10                  options        jsonb RoundOption[5]
                                 status        active|finished     correct_index  0–4
                                 score, streak, best_streak        clip_offset_ms 2000…(20000 − clip)
@@ -184,8 +202,8 @@ fetched_at   timestamptz (24 h) difficulty    easy|medium|hard    audio_token   
                                                                   answer_index, is_correct, answered_at
 ```
 
-`CachedTrack` = `{ id, bandId, title, albumTitle, coverUrl (album.cover_big), rank }`.
-`RoundOption` = the same plus `bandName`.
+`CachedTrack` = `{ id, bandId, title, albumId, albumTitle, coverUrl (album.cover_big), rank }`.
+`RoundOption` = the same without `albumId`, plus `bandName`.
 
 ## Testing
 
@@ -237,9 +255,10 @@ so it needs a real Postgres:
 2. In the project, **Storage → Create Database → Neon** (Postgres), region Frankfurt. This sets
    `DATABASE_URL` and `POSTGRES_URL` for the project. Without one the build stops with a clear error.
 3. Add an environment variable `CRON_SECRET` (any long random string). Vercel Cron then calls
-   `/api/cron/warm` once a day with it; that loads every band's top tracks from Deezer, so no
-   player has to wait for it. Without `CRON_SECRET` the endpoint refuses every call, and the
-   first game of each day does the loading itself (about 10 s).
+   `/api/cron/warm` once a day with it; that loads every band of every genre from Deezer (about
+   45 s; the route may run up to 300 s, which needs Fluid compute, Vercel's default), so no player
+   has to wait for it. Without `CRON_SECRET` the endpoint refuses every call, and the first game
+   of each genre each day does the loading itself (10–20 s).
 4. Deploy. Every push to `main` deploys again; migrations run at the start of each build.
 
 On Vercel the server does not migrate or warm the cache at start (functions freeze after

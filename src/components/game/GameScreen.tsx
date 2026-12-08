@@ -6,13 +6,20 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
 import { api, createdGames } from "@/lib/client/api";
 import { audio, type LoadedAudio, type Playback } from "@/lib/client/audio";
 import { haptic } from "@/lib/client/haptics";
-import { DIFFICULTY_SETTINGS, REVEAL_MS, type Difficulty } from "@/lib/game/config";
+import {
+  DIFFICULTY_SETTINGS,
+  GENRE_LABELS,
+  REVEAL_MS,
+  type Difficulty,
+  type Genre,
+} from "@/lib/game/config";
 import type { GameStatsView, QuestionView, RoundResultView } from "@/lib/game/views";
 import { OptionButton, type OptionState } from "./OptionButton";
 import { PlayButton } from "./PlayButton";
 import { RevealCard, type RevealProgress } from "./RevealCard";
 
 interface GameMeta {
+  genre: Genre;
   difficulty: Difficulty;
   maxReplays: number;
   totalRounds: number;
@@ -371,7 +378,7 @@ export function GameScreen({ gameId }: { gameId: string }) {
             maxPlays={maxPlays}
             clipMs={question.clipMs}
             needsTap={needsTap}
-            label={DIFFICULTY_SETTINGS[meta.difficulty].label}
+            label={`${GENRE_LABELS[meta.genre]} · ${DIFFICULTY_SETTINGS[meta.difficulty].label}`}
             onPlay={onPlay}
             onRetry={() => {
               autoPlayedRef.current = null;

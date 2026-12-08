@@ -10,7 +10,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
-import { DIFFICULTIES } from "../game/config";
+import { DEFAULT_GENRE, DIFFICULTIES, GENRES } from "../game/config";
 import type { CachedTrack } from "../tracks/types";
 
 const timestampTz = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
@@ -19,15 +19,18 @@ const createdAt = () => timestampTz("created_at").notNull().defaultNow();
 const deezerId = (name: string) => bigint(name, { mode: "number" });
 
 /**
- * Each band's top tracks from Deezer (/artist/{id}/top), filtered to tracks
- * where the band is the main artist. Refreshed when older than 24 h. Holds no
- * audio and no preview URLs (those are signed and expire).
+ * Each band's top tracks from Deezer (/artist/{id}/top) plus the tracks of its
+ * chosen albums, filtered to tracks where the band is the main artist.
+ * Refreshed when older than 24 h. Holds no audio and no preview URLs (those
+ * are signed and expire).
  */
 export const bandTracks = pgTable("band_tracks", {
   /** Deezer artist ID from the seed list. */
   bandId: deezerId("band_id").primaryKey(),
   tracks: jsonb("tracks").$type<CachedTrack[]>().notNull(),
   fetchedAt: timestampTz("fetched_at").notNull(),
+  /** What was fetched: "top", or "top+<album IDs>" (see sourceKey() in tracks/cache.ts). */
+  source: text("source").notNull().default(""),
 });
 
 export const games = pgTable(
@@ -36,6 +39,7 @@ export const games = pgTable(
     id: text("id").primaryKey(),
     /** Anonymous player UUID kept in the browser's localStorage. */
     playerId: text("player_id").notNull(),
+    genre: text("genre", { enum: GENRES }).notNull().default(DEFAULT_GENRE),
     difficulty: text("difficulty", { enum: DIFFICULTIES }).notNull(),
     /** Snapshot of the difficulty settings when the game was created. */
     clipMs: integer("clip_ms").notNull(),
@@ -48,7 +52,9 @@ export const games = pgTable(
     createdAt: createdAt(),
     finishedAt: timestampTz("finished_at"),
   },
-  (t) => [index("games_player_scores_idx").on(t.playerId, t.status, t.difficulty, t.score)],
+  (t) => [
+    index("games_player_scores_idx").on(t.playerId, t.status, t.genre, t.difficulty, t.score),
+  ],
 );
 
 /** One option of a round, as stored on the server. */

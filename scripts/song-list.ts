@@ -4,13 +4,20 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { BANDS, REMOVED_BANDS, SONG_LIMITS, songPool } from "../src/lib/bands";
+import { BANDS, GENRE_BANDS, REMOVED_BANDS, SONG_LIMITS, songPool } from "../src/lib/bands";
 import { DeezerTrackSource } from "../src/lib/deezer/client";
 import { connect } from "../src/lib/db/open";
 import { bandTracks } from "../src/lib/db/schema";
-import { CORRECT_POOL_SIZE, DIFFICULTY_SETTINGS, TOTAL_ROUNDS } from "../src/lib/game/config";
+import {
+  CORRECT_POOL_SIZE,
+  DIFFICULTY_SETTINGS,
+  GENRE_LABELS,
+  GENRES,
+  TOTAL_ROUNDS,
+} from "../src/lib/game/config";
 import { loadAllBandTracks } from "../src/lib/tracks/cache";
 import { isInstrumental } from "../src/lib/tracks/instrumental";
+import { normalizeTitle } from "../src/lib/tracks/song-key";
 import { cachedTracksSchema } from "../src/lib/tracks/types";
 
 const OUT = path.resolve(process.argv[2] ?? "song-list.md");
@@ -34,47 +41,13 @@ async function main() {
     await connection.close();
   }
 
-  const bands = BANDS.map((band) => ({
-    band,
-    tracks: songPool(band.id, tracksByBand.get(band.id) ?? []),
-    available: (tracksByBand.get(band.id) ?? []).length,
-    instrumental: (raw.get(band.id) ?? []).filter((t) => isInstrumental(t)),
-  }));
-  /** "5 of 48" for a band with a song limit, otherwise just the count. */
-  const songCount = (b: (typeof bands)[number]) =>
-    SONG_LIMITS.has(b.band.id) ? `${b.tracks.length} of ${b.available}` : String(b.tracks.length);
-  const playable = bands.filter((b) => b.tracks.length > 0);
-  const total = playable.reduce((n, b) => n + b.tracks.length, 0);
-  const perGame = TOTAL_ROUNDS / playable.length;
-  const neverIn = (games: number) => Math.round((1 - perGame) ** games * 100);
-
   const lines: string[] = [
     "# Songs in Name That Band",
     "",
     `Generated ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC from the game's track`,
-    `cache (${connection.kind}): Deezer top tracks of each band, with the game's filters applied`,
-    "(band is the main artist, has a preview, no remixes, no instrumentals, one release per song).",
-    "",
-    `- **${playable.length} bands** with songs, **${total} songs** in total.`,
-    `- Removed on request: ${[...REMOVED_BANDS.values()].join(", ")}.`,
-    ...bands
-      .filter((b) => b.tracks.length === 0)
-      .map(
-        (b) =>
-          `- **${b.band.name}** has no songs: Deezer credits its tracks to a different artist ID.`,
-      ),
-    "",
-    "## How often you hear a band",
-    "",
-    `Every game picks its ${TOTAL_ROUNDS} answer bands at random from the ${playable.length} bands`,
-    "(each band at most once per game, all bands equally likely; a band's number of songs doesn't",
-    `matter). So a given band is an answer in about **${Math.round(perGame * 100)} %** of games.`,
-    `The chance that a band has never been an answer after 5 games is about ${neverIn(5)} %,`,
-    `after 10 games ${neverIn(10)} %, after 20 games ${neverIn(20)} %.`,
-    "",
-    "Wrong options are different: they come from bands whose closest song is about as popular as",
-    "the answer, so bands with less popular songs show up as options mostly next to other less",
-    "popular answers.",
+    `cache (${connection.kind}): Deezer top tracks of each band (or the albums a genre allows),`,
+    "with the game's filters applied (band is the main artist, has a preview, no remixes, no",
+    "instrumentals, one release per song).",
     "",
     "## Legend",
     "",
@@ -83,45 +56,89 @@ async function main() {
     "- no mark: appears only as a **wrong option** on Medium and Hard",
     "- Popularity is Deezer's `rank`; higher is more popular.",
     `- "5 of 48": the band is limited to its 5 most popular songs (${SONG_LIMITS.size} bands have a limit).`,
+    "- Albums: the band's songs come only from these albums in this genre.",
     "",
-    "## Overview",
-    "",
-    "| Band | Songs | Easy songs (top 3) |",
-    "| ---- | ----: | ------------------ |",
-    ...[...bands]
-      .sort((a, b) => a.band.name.localeCompare(b.band.name))
-      .map(
-        (b) =>
-          `| ${b.band.name} | ${songCount(b)} | ${
-            b.tracks
-              .slice(0, EASY)
-              .map((t) => t.title.replace(/\|/g, "\\|"))
-              .join(" · ") || "–"
-          } |`,
-      ),
-    "",
-    "## Songs by band",
+    "Every game picks its answer bands at random from its genre's bands (each band at most once",
+    "per game, all bands equally likely). Wrong options come from bands whose closest song is about",
+    "as popular as the answer.",
     "",
   ];
+  const summary: string[] = [];
 
-  for (const entry of [...bands].sort((a, b) => a.band.name.localeCompare(b.band.name))) {
-    const { band, tracks, instrumental } = entry;
-    lines.push(`### ${band.name} (${songCount(entry)})`, "");
-    if (tracks.length === 0) lines.push("No songs.", "");
-    tracks.forEach((t, i) => {
-      const mark = i < EASY ? "★" : i < CORRECT_POOL_SIZE ? "•" : "  ";
-      lines.push(
-        `${i + 1}. ${mark} ${t.title} — _${t.albumTitle}_ (${t.rank.toLocaleString("en")})`,
-      );
+  for (const genre of GENRES) {
+    const bands = GENRE_BANDS[genre].map((band) => {
+      const all = tracksByBand.get(band.id) ?? [];
+      const inAlbums = band.albums ? all.filter((t) => band.albums!.includes(t.albumId)) : all;
+      return {
+        band,
+        tracks: songPool(band, all),
+        // Songs before the limit: one release per song.
+        available: new Set(inAlbums.map((t) => normalizeTitle(t.title))).size,
+        instrumental: (raw.get(band.id) ?? []).filter(
+          (t) => isInstrumental(t) && (!band.albums || band.albums.includes(t.albumId)),
+        ),
+      };
     });
-    if (instrumental.length > 0) {
-      lines.push("", `Left out as instrumental: ${instrumental.map((t) => t.title).join(", ")}.`);
+    /** "5 of 48" for a band with a song limit, otherwise just the count. */
+    const songCount = (b: (typeof bands)[number]) =>
+      SONG_LIMITS.has(b.band.id) ? `${b.tracks.length} of ${b.available}` : String(b.tracks.length);
+    const albumsOf = (b: (typeof bands)[number]) =>
+      b.band.albums ? [...new Set(b.tracks.map((t) => t.albumTitle))].sort().join(", ") || "–" : "";
+    const playable = bands.filter((b) => b.tracks.length > 0);
+    const total = playable.reduce((n, b) => n + b.tracks.length, 0);
+    const label = GENRE_LABELS[genre];
+    summary.push(`${label}: ${playable.length} bands, ${total} songs`);
+
+    lines.push(
+      `# ${label}`,
+      "",
+      `- **${playable.length} bands** with songs, **${total} songs** in total.`,
+      `- A band is an answer in about **${Math.round((TOTAL_ROUNDS / playable.length) * 100)} %** of ${label.toLowerCase()} games.`,
+      ...(genre === "metalcore"
+        ? [`- Removed on request: ${[...REMOVED_BANDS.values()].join(", ")}.`]
+        : []),
+      ...bands
+        .filter((b) => b.tracks.length === 0)
+        .map(
+          (b) => `- **${b.band.name}** has no songs (Deezer credits them to another artist ID).`,
+        ),
+      "",
+      "| Band | Songs | Easy songs (top 3) |",
+      "| ---- | ----: | ------------------ |",
+      ...[...bands]
+        .sort((a, b) => a.band.name.localeCompare(b.band.name))
+        .map(
+          (b) =>
+            `| ${b.band.name} | ${songCount(b)} | ${
+              b.tracks
+                .slice(0, EASY)
+                .map((t) => t.title.replace(/\|/g, "\\|"))
+                .join(" · ") || "–"
+            } |`,
+        ),
+      "",
+    );
+
+    for (const entry of [...bands].sort((a, b) => a.band.name.localeCompare(b.band.name))) {
+      const { band, tracks, instrumental } = entry;
+      lines.push(`### ${band.name} (${songCount(entry)})`, "");
+      if (band.albums) lines.push(`Albums: ${albumsOf(entry)}`, "");
+      if (tracks.length === 0) lines.push("No songs.", "");
+      tracks.forEach((t, i) => {
+        const mark = i < EASY ? "★" : i < CORRECT_POOL_SIZE ? "•" : "  ";
+        lines.push(
+          `${i + 1}. ${mark} ${t.title} — _${t.albumTitle}_ (${t.rank.toLocaleString("en")})`,
+        );
+      });
+      if (instrumental.length > 0) {
+        lines.push("", `Left out as instrumental: ${instrumental.map((t) => t.title).join(", ")}.`);
+      }
+      lines.push("");
     }
-    lines.push("");
   }
 
   fs.writeFileSync(OUT, lines.join("\n"));
-  console.log(`${playable.length} bands, ${total} songs → ${OUT}`);
+  console.log(`${summary.join("; ")} → ${OUT}`);
 }
 
 void main();

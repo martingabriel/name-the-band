@@ -1,42 +1,108 @@
 import { describe, expect, it } from "vitest";
 import seed from "../data/metalcore-bands.json";
-import { ADDED_BANDS, BANDS, REMOVED_BANDS, SONG_LIMITS, songPool } from "./bands";
-import type { CachedTrack } from "./tracks/types";
+import {
+  ADDED_BANDS,
+  BANDS,
+  cacheBands,
+  GENRE_BANDS,
+  REMOVED_BANDS,
+  SONG_LIMITS,
+  songPool,
+} from "./bands";
+import { GENRES } from "./game/config";
+import type { Band, CachedTrack } from "./tracks/types";
 
-const track = (id: number, rank: number): CachedTrack => ({
+const track = (id: number, rank: number, albumId = 1, title = `Song ${id}`): CachedTrack => ({
   id,
   bandId: 536,
-  title: `Song ${id}`,
+  title,
+  albumId,
   albumTitle: "",
   coverUrl: null,
   rank,
 });
 
-describe("band list", () => {
-  it("is the metalcore seed list, without the removed bands, plus the added ones", () => {
+const names = (bands: readonly Band[]) => bands.map((b) => b.name);
+const machineHead: Band = { id: 536, name: "Machine Head" };
+
+describe("band lists", () => {
+  it("metalcore is the seed list, without the removed bands, plus the added ones", () => {
+    const metalcore = GENRE_BANDS.metalcore;
     expect(seed.bands).toHaveLength(92);
-    expect(BANDS).toHaveLength(92 - REMOVED_BANDS.size + ADDED_BANDS.length);
-    expect(new Set(BANDS.map((b) => b.id)).size).toBe(BANDS.length);
-    const names = BANDS.map((b) => b.name);
+    expect(metalcore).toHaveLength(92 - REMOVED_BANDS.size + ADDED_BANDS.length);
     for (const removed of ["Halestorm", "Jutes", "Black Tide", "Caliban"]) {
-      expect(names).not.toContain(removed);
+      expect(names(metalcore)).not.toContain(removed);
     }
-    expect(names).toContain("Architects");
-    expect(BANDS).toContainEqual({ id: 7035, name: "RED" });
+    expect(names(metalcore)).toContain("Architects");
+    expect(metalcore).toContainEqual({ id: 7035, name: "RED" });
+  });
+
+  it("pop-punk has the confirmed bands", () => {
+    const popPunk = names(GENRE_BANDS["pop-punk"]);
+    expect(popPunk).toHaveLength(51);
+    for (const band of ["blink-182", "Sum 41", "Fall Out Boy", "Paramore", "Green Day"]) {
+      expect(popPunk).toContain(band);
+    }
+    // Added on request.
+    for (const band of ["Billy Talent", "Rise Against", "mgk", "hellogoodbye"]) {
+      expect(popPunk).toContain(band);
+    }
+    // Removed on request: not pop-punk.
+    for (const band of ["My Chemical Romance", "Panic! At the Disco", "Taking Back Sunday"]) {
+      expect(popPunk).not.toContain(band);
+    }
+    // mgk: only its pop-punk album, Tickets To My Downfall (three editions).
+    expect(GENRE_BANDS["pop-punk"].find((b) => b.name === "mgk")?.albums).toEqual([
+      174373222, 176538582, 840084492,
+    ]);
+  });
+
+  it("emo and nu-metal have their bands, nu-metal limited to albums of its peak years", () => {
+    expect(GENRE_BANDS.emo).toHaveLength(50);
+    expect(names(GENRE_BANDS.emo)).toEqual(
+      expect.arrayContaining(["My Chemical Romance", "Taking Back Sunday", "Sleeping With Sirens"]),
+    );
+    expect(GENRE_BANDS["nu-metal"]).toHaveLength(32);
+    expect(names(GENRE_BANDS["nu-metal"])).toEqual(
+      expect.arrayContaining(["Linkin Park", "Korn", "Limp Bizkit", "Slipknot", "Papa Roach"]),
+    );
+    for (const band of GENRE_BANDS["nu-metal"]) {
+      expect(band.albums?.length, band.name).toBeGreaterThan(0);
+    }
+  });
+
+  it("has no duplicates in a genre, and a band shared by genres is the same band", () => {
+    for (const genre of GENRES) {
+      const ids = GENRE_BANDS[genre].map((b) => b.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+    expect(new Set(BANDS.map((b) => b.id)).size).toBe(BANDS.length);
+    // Paramore is pop-punk and emo; Papa Roach metalcore and nu-metal.
+    expect(GENRE_BANDS["pop-punk"]).toContainEqual({ id: 10977, name: "Paramore" });
+    expect(GENRE_BANDS.emo).toContainEqual({ id: 10977, name: "Paramore" });
+    expect(BANDS.filter((b) => b.id === 10977)).toHaveLength(1);
+  });
+
+  it("caches a band with the albums of all its genres", () => {
+    const papaRoach = (bands: readonly Band[]) => bands.find((b) => b.name === "Papa Roach");
+    expect(papaRoach(GENRE_BANDS.metalcore)?.albums).toBeUndefined();
+    const nuMetalAlbums = papaRoach(GENRE_BANDS["nu-metal"])?.albums;
+    expect(nuMetalAlbums?.length).toBeGreaterThan(0);
+    expect(papaRoach(BANDS)?.albums).toEqual(nuMetalAlbums);
+    expect(papaRoach(cacheBands("metalcore"))?.albums).toEqual(nuMetalAlbums);
   });
 
   it("has song limits only for bands in the game", () => {
-    expect(SONG_LIMITS.size).toBe(32);
+    expect(SONG_LIMITS.size).toBe(51);
     for (const [id, { name, songs }] of SONG_LIMITS) {
       expect(BANDS.find((b) => b.id === id)?.name).toBe(name);
       expect(songs).toBeGreaterThan(0);
     }
-    expect(SONG_LIMITS.get(536)).toEqual({ name: "Machine Head", songs: 5 });
-    expect(SONG_LIMITS.get(390124)).toEqual({ name: "Ice Nine Kills", songs: 25 });
-    // Changed to these values on request.
-    expect(
-      Object.fromEntries([...SONG_LIMITS.values()].map((l) => [l.name, l.songs])),
-    ).toMatchObject({
+    const limits = Object.fromEntries([...SONG_LIMITS.values()].map((l) => [l.name, l.songs]));
+    // Set on request.
+    expect(limits).toMatchObject({
+      "Machine Head": 5,
+      "Ice Nine Kills": 25,
       "Bad Wolves": 2,
       "Fire From the Gods": 2,
       "Sonic Syndicate": 2,
@@ -48,6 +114,25 @@ describe("band list", () => {
       "Breaking Benjamin": 7,
       "Holding Absence": 2,
       Wildways: 3,
+      Ramones: 5,
+      McFly: 3,
+      "Jimmy Eat World": 10,
+      "Bowling for Soup": 3,
+      "Mayday Parade": 10,
+      "Against The Current": 15,
+      "Set It Off": 10,
+      "We The Kings": 3,
+      "The Maine": 10,
+      Zebrahead: 3,
+      "Brand New": 5,
+      "Alkaline Trio": 15,
+      Descendents: 1,
+      MxPx: 1,
+      "Relient K": 1,
+      Busted: 1,
+      "The Academy Is...": 1,
+      "The Ataris": 1,
+      hellogoodbye: 1,
     });
   });
 });
@@ -56,12 +141,25 @@ describe("songPool", () => {
   it("keeps a limited band's N most popular songs, most popular first", () => {
     const tracks = [10, 70, 30, 90, 50, 20, 80].map((rank, i) => track(i + 1, rank));
     // Machine Head is limited to 5 songs.
-    expect(songPool(536, tracks).map((t) => t.rank)).toEqual([90, 80, 70, 50, 30]);
+    expect(songPool(machineHead, tracks).map((t) => t.rank)).toEqual([90, 80, 70, 50, 30]);
   });
 
   it("keeps every song of a band without a limit", () => {
     const tracks = [10, 70, 30].map((rank, i) => track(i + 1, rank));
     // Architects has no limit.
-    expect(songPool(159126, tracks).map((t) => t.rank)).toEqual([70, 30, 10]);
+    const architects = { id: 159126, name: "Architects" };
+    expect(songPool(architects, tracks).map((t) => t.rank)).toEqual([70, 30, 10]);
+  });
+
+  it("keeps only a band's albums, one release per song, before applying the limit", () => {
+    const band = { id: 1, name: "Era band", albums: [7, 8] };
+    const tracks = [
+      track(1, 900, 99, "Hit"), // a compilation: not one of the albums
+      track(2, 500, 7, "Hit"),
+      track(3, 600, 8, "Hit (Remastered)"), // the same song on another edition
+      track(4, 400, 7, "Deep cut"),
+      track(5, 800, 99, "Later single"),
+    ];
+    expect(songPool(band, tracks).map((t) => t.id)).toEqual([3, 4]);
   });
 });

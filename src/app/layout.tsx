@@ -4,7 +4,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Name That Band", template: "%s · Name That Band" },
-  description: "Hear a 1–3 second snippet of a metalcore song and name the band and the song.",
+  description:
+    "Hear a 1–3 second snippet of a metalcore, pop-punk, emo or nu-metal song and name the band and the song.",
   applicationName: "Name That Band",
   appleWebApp: { capable: true, title: "Name That Band", statusBarStyle: "black-translucent" },
 };

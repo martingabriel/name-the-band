@@ -1,11 +1,23 @@
 import { z } from "zod";
+import emoList from "../data/emo-bands.json";
 import seed from "../data/metalcore-bands.json";
+import nuMetalList from "../data/nu-metal-bands.json";
+import popPunkList from "../data/pop-punk-bands.json";
+import { GENRES, OPTIONS_PER_ROUND, TOTAL_ROUNDS, type Genre } from "./game/config";
+import { songKey } from "./tracks/song-key";
 import type { Band, CachedTrack } from "./tracks/types";
 
 /**
- * The bands the game uses: the 92 metalcore bands exported from Artist Duel
- * (src/data/metalcore-bands.json, kept as exported) minus the ones removed
- * below, plus the ones added below. No other bands are ever used.
+ * The bands of each genre. A game uses only its genre's bands, for answers and
+ * for wrong options. One band may be in several genres (Paramore is pop-punk
+ * and emo).
+ *
+ * - Metalcore: the 92 bands exported from Artist Duel
+ *   (src/data/metalcore-bands.json, kept as exported) minus the ones removed
+ *   below, plus the ones added below.
+ * - Pop-punk, emo and nu-metal: src/data/<genre>-bands.json. A band there may
+ *   list albums; in that genre its songs then come only from those albums
+ *   (nu-metal uses this to keep to the genre's peak years).
  */
 const seedSchema = z.object({
   genre: z.literal("Metalcore"),
@@ -15,7 +27,21 @@ const seedSchema = z.object({
     .min(5),
 });
 
-/** Bands taken out of the game on request (Deezer artist ID → name, for reference). */
+const genreListSchema = z.object({
+  genre: z.string(),
+  bands: z
+    .array(
+      z.strictObject({
+        name: z.string().min(1),
+        deezerId: z.number().int().positive(),
+        /** Album title → Deezer album IDs of its editions. */
+        albums: z.record(z.string(), z.array(z.number().int().positive()).min(1)).optional(),
+      }),
+    )
+    .min(TOTAL_ROUNDS),
+});
+
+/** Bands taken out of the metalcore game on request (Deezer artist ID → name, for reference). */
 export const REMOVED_BANDS: ReadonlyMap<number, string> = new Map([
   [108493, "Halestorm"],
   [4739350, "Jutes"],
@@ -23,16 +49,18 @@ export const REMOVED_BANDS: ReadonlyMap<number, string> = new Map([
   [7009, "Caliban"],
 ]);
 
-/** Bands added on request that are not in the Artist Duel export (Deezer artist ID, name). */
+/** Bands added to the metalcore game on request that are not in the Artist Duel export. */
 export const ADDED_BANDS: readonly Band[] = [{ id: 7035, name: "RED" }];
 
 /**
  * Bands limited to their N most popular songs (Deezer rank), on every
- * difficulty. Bands not listed use all their songs. Deezer artist ID → limit.
+ * difficulty and in every genre they are in. Bands not listed use all their
+ * songs. Deezer artist ID → limit.
  */
 export const SONG_LIMITS: ReadonlyMap<number, { name: string; songs: number }> = new Map(
   (
     [
+      // Metalcore
       [3823, "As I Lay Dying", 10],
       [4501, "Atreyu", 15],
       [406, "Avenged Sevenfold", 20],
@@ -65,11 +93,32 @@ export const SONG_LIMITS: ReadonlyMap<number, { name: string; songs: number }> =
       [5987728, "The Raven Age", 5],
       [2978, "Three Days Grace", 15],
       [6043452, "Wildways", 3],
+      // Pop-punk (some of these bands are in emo too)
+      [1725, "Ramones", 5],
+      [5634, "McFly", 3],
+      [346, "Jimmy Eat World", 10],
+      [8693, "Bowling for Soup", 3],
+      [13170, "Mayday Parade", 10],
+      [5506820, "Against The Current", 15],
+      [472399, "Set It Off", 10],
+      [215430, "We The Kings", 3],
+      [66730, "The Maine", 10],
+      [1777, "Zebrahead", 3],
+      [946, "Brand New", 5],
+      [944, "Alkaline Trio", 15],
+      [7384, "Descendents", 1],
+      [954, "MxPx", 1],
+      [1277, "Relient K", 1],
+      [2181, "Busted", 1],
+      [2926, "The Academy Is...", 1],
+      [4224, "The Ataris", 1],
+      // Only "Here (In Your Arms)".
+      [950, "hellogoodbye", 1],
     ] as const
   ).map(([id, name, songs]) => [id, { name, songs }]),
 );
 
-function loadBands(): readonly Band[] {
+function metalcoreBands(): Band[] {
   const parsed = seedSchema.parse(seed);
   const all = parsed.bands.map((b) => ({ id: b.deezerId, name: b.name }));
   if (all.length !== parsed.count) throw new Error("Band seed list: count does not match");
@@ -86,33 +135,107 @@ function loadBands(): readonly Band[] {
       throw new Error(`Added band ${added.name} (${added.id}) is already in the seed list`);
     }
   }
-  const bands = [...all.filter((b) => !REMOVED_BANDS.has(b.id)), ...ADDED_BANDS];
+  return [...all.filter((b) => !REMOVED_BANDS.has(b.id)), ...ADDED_BANDS];
+}
+
+function genreBands(list: unknown): Band[] {
+  const parsed = genreListSchema.parse(list);
+  return parsed.bands.map((b) => {
+    const albums = b.albums ? [...new Set(Object.values(b.albums).flat())] : undefined;
+    return albums ? { id: b.deezerId, name: b.name, albums } : { id: b.deezerId, name: b.name };
+  });
+}
+
+function loadGenres(): Record<Genre, readonly Band[]> {
+  const genres: Record<Genre, Band[]> = {
+    metalcore: metalcoreBands(),
+    "pop-punk": genreBands(popPunkList),
+    emo: genreBands(emoList),
+    "nu-metal": genreBands(nuMetalList),
+  };
+  const names = new Map<number, string>();
+  for (const genre of GENRES) {
+    const bands = genres[genre];
+    if (new Set(bands.map((b) => b.id)).size !== bands.length) {
+      throw new Error(`${genre}: duplicate Deezer IDs`);
+    }
+    if (bands.length < Math.max(TOTAL_ROUNDS, OPTIONS_PER_ROUND)) {
+      throw new Error(`${genre}: too few bands for a game`);
+    }
+    for (const band of bands) {
+      const known = names.get(band.id);
+      if (known !== undefined && known !== band.name) {
+        throw new Error(`Band ${band.id} is "${known}" in one genre and "${band.name}" in another`);
+      }
+      names.set(band.id, band.name);
+    }
+  }
   for (const [id, { name }] of SONG_LIMITS) {
-    if (!bands.some((b) => b.id === id && b.name === name)) {
+    if (names.get(id) !== name) {
       throw new Error(`Song limit for ${name} (${id}): no such band in the game`);
     }
   }
-  return Object.freeze(bands);
+  return Object.freeze(
+    Object.fromEntries(GENRES.map((g) => [g, Object.freeze(genres[g])])) as Record<
+      Genre,
+      readonly Band[]
+    >,
+  );
 }
 
-export const BANDS: readonly Band[] = loadBands();
+/** Each genre's bands, with the albums the genre allows for a band (if it limits them). */
+export const GENRE_BANDS: Readonly<Record<Genre, readonly Band[]>> = loadGenres();
 
-const byId = new Map(BANDS.map((b) => [b.id, b]));
+/**
+ * Every band of every genre, once: what the track cache fetches. A band's
+ * `albums` here are all the albums any of its genres uses.
+ */
+export const BANDS: readonly Band[] = (() => {
+  const byId = new Map<number, Band>();
+  for (const band of GENRES.flatMap((g) => GENRE_BANDS[g])) {
+    const known = byId.get(band.id);
+    const albums = [...new Set([...(known?.albums ?? []), ...(band.albums ?? [])])];
+    byId.set(
+      band.id,
+      albums.length ? { id: band.id, name: band.name, albums } : { id: band.id, name: band.name },
+    );
+  }
+  return Object.freeze([...byId.values()]);
+})();
 
-export function bandById(id: number): Band | undefined {
-  return byId.get(id);
+const cacheBandById = new Map(BANDS.map((b) => [b.id, b]));
+
+/**
+ * A genre's bands as the track cache knows them (with the albums of all their
+ * genres), so loading one genre never refetches a band another genre cached.
+ */
+export function cacheBands(genre: Genre): Band[] {
+  return GENRE_BANDS[genre].map((b) => cacheBandById.get(b.id) ?? b);
 }
 
-/** A band's songs as the game uses them: most popular first, cut to its limit if it has one. */
-export function songPool(bandId: number, tracks: readonly CachedTrack[]): CachedTrack[] {
-  const sorted = [...tracks].sort((a, b) => b.rank - a.rank);
-  const limit = SONG_LIMITS.get(bandId)?.songs;
+/**
+ * A band's songs as a genre uses them: only from the band's albums if it lists
+ * any, one release per song (the most popular), most popular first, and cut to
+ * the band's song limit if it has one.
+ */
+export function songPool(band: Band, tracks: readonly CachedTrack[]): CachedTrack[] {
+  const albums = band.albums ? new Set(band.albums) : null;
+  const bySong = new Map<string, CachedTrack>();
+  for (const track of tracks) {
+    if (albums && !albums.has(track.albumId)) continue;
+    const key = songKey(band.id, track.title);
+    const existing = bySong.get(key);
+    if (!existing || existing.rank < track.rank) bySong.set(key, track);
+  }
+  const sorted = [...bySong.values()].sort((a, b) => b.rank - a.rank);
+  const limit = SONG_LIMITS.get(band.id)?.songs;
   return limit === undefined ? sorted : sorted.slice(0, limit);
 }
 
-/** songPool() for every band. */
+/** songPool() for every band of a genre. */
 export function songPools(
+  bands: readonly Band[],
   tracksByBand: ReadonlyMap<number, readonly CachedTrack[]>,
 ): Map<number, CachedTrack[]> {
-  return new Map([...tracksByBand].map(([bandId, tracks]) => [bandId, songPool(bandId, tracks)]));
+  return new Map(bands.map((band) => [band.id, songPool(band, tracksByBand.get(band.id) ?? [])]));
 }

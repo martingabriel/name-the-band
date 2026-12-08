@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, createdGames } from "@/lib/client/api";
 import { audio } from "@/lib/client/audio";
+import { setGenre, useGenre } from "@/lib/client/genre";
 import { haptic } from "@/lib/client/haptics";
 import {
   DIFFICULTIES,
   DIFFICULTY_SETTINGS,
+  GENRE_LABELS,
+  GENRES,
   TOTAL_ROUNDS,
   type Difficulty,
 } from "@/lib/game/config";
@@ -21,13 +24,14 @@ const BLURB: Record<Difficulty, string> = {
 };
 
 const STEPS = [
-  ["Listen", "A split second of a metalcore song plays."],
+  ["Listen", "A split second of a song plays."],
   ["Guess", "Pick the band and the song from five options."],
   ["Hear the rest", "The song carries on where your clip stopped."],
 ] as const;
 
 export function StartScreen() {
   const router = useRouter();
+  const genre = useGenre();
   const [pending, setPending] = useState<Difficulty | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,7 +42,7 @@ export function StartScreen() {
     haptic("tap");
     setPending(difficulty);
     setError(null);
-    const created = await api.createGame(difficulty);
+    const created = await api.createGame(genre, difficulty);
     if (!created.ok) {
       setPending(null);
       setError(created.error.message);
@@ -53,7 +57,7 @@ export function StartScreen() {
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 text-center lg:items-start lg:gap-5 lg:text-left">
         <Equalizer className="short:hidden mb-2 lg:mb-0 lg:h-14" />
         <p className="text-gradient text-xs font-black tracking-[0.3em] uppercase lg:text-sm">
-          Metalcore edition
+          {GENRE_LABELS[genre]} edition
         </p>
         <h1 className="short:text-4xl text-5xl leading-none font-black tracking-tight lg:text-8xl">
           Name That Band
@@ -76,6 +80,35 @@ export function StartScreen() {
         aria-labelledby="difficulty-heading"
         className="lg:glass flex shrink-0 flex-col gap-3 lg:w-[26rem] lg:rounded-3xl lg:p-7 lg:shadow-2xl"
       >
+        <h2 id="genre-heading" className="text-muted text-sm font-bold tracking-wide uppercase">
+          Choose genre
+        </h2>
+        <div
+          role="radiogroup"
+          aria-labelledby="genre-heading"
+          className="glass grid shrink-0 grid-cols-4 gap-1 rounded-2xl p-1"
+        >
+          {GENRES.map((g) => (
+            <button
+              key={g}
+              type="button"
+              role="radio"
+              aria-checked={g === genre}
+              disabled={pending !== null}
+              onClick={() => {
+                haptic("tap");
+                setGenre(g);
+              }}
+              className={`focus-visible:ring-ring h-11 rounded-xl px-1 text-sm font-bold transition-colors focus-visible:ring-4 focus-visible:outline-none sm:text-base ${
+                g === genre
+                  ? "bg-accent-gradient text-accent-contrast"
+                  : "text-muted hover:text-foreground"
+              }`}
+            >
+              {GENRE_LABELS[g]}
+            </button>
+          ))}
+        </div>
         <h2
           id="difficulty-heading"
           className="text-muted text-sm font-bold tracking-wide uppercase"
@@ -88,7 +121,7 @@ export function StartScreen() {
             type="button"
             onClick={() => start(difficulty)}
             disabled={pending !== null}
-            aria-label={`Play ${DIFFICULTY_SETTINGS[difficulty].label}: ${BLURB[difficulty]}`}
+            aria-label={`Play ${GENRE_LABELS[genre]} on ${DIFFICULTY_SETTINGS[difficulty].label}: ${BLURB[difficulty]}`}
             className={[
               "flex min-h-16 items-center justify-between gap-3 rounded-2xl border px-5 text-left",
               "transition-transform active:scale-[0.98] disabled:opacity-60 lg:min-h-20",
@@ -120,7 +153,7 @@ export function StartScreen() {
           </p>
         )}
         <Link
-          href="/scores"
+          href={`/scores?genre=${genre}`}
           className="text-muted hover:text-foreground flex min-h-12 items-center justify-center rounded-2xl font-bold"
         >
           Best scores

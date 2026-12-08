@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { FALLBACK_PREVIEW_LIFETIME_MS, previewExpiry, toCachedTracks } from "./client";
+import {
+  DeezerTrackSource,
+  FALLBACK_PREVIEW_LIFETIME_MS,
+  previewExpiry,
+  toCachedTracks,
+} from "./client";
+import type { DeezerHttp } from "./http";
 
 const PREVIEW =
   "https://cdnt-preview.dzcdn.net/api/1/1/f/4/f/0/abc.mp3?hdnea=exp=1796676703~acl=/api/1/1/f/4/f/0/abc.mp3*~data=user_id=0,application_id=42~hmac=f8e9";
@@ -11,7 +17,7 @@ const track = (over: Record<string, unknown> = {}) => ({
   rank: 600_000,
   preview: PREVIEW,
   artist: { id: 159126, name: "Architects" },
-  album: { title: "For Those That Wish To Exist", cover_big: "https://cdn/c/500x500.jpg" },
+  album: { id: 211, title: "For Those That Wish To Exist", cover_big: "https://cdn/c/500x500.jpg" },
   ...over,
 });
 
@@ -75,9 +81,49 @@ describe("toCachedTracks", () => {
       id: 1,
       bandId: 159126,
       title: "Animals",
+      albumId: 211,
       albumTitle: "For Those That Wish To Exist",
       coverUrl: "https://cdn/c/500x500.jpg",
       rank: 600_000,
+    });
+  });
+});
+
+describe("DeezerTrackSource.albumTracks", () => {
+  it("reads every track of a long album and gives each the album it came from", async () => {
+    // /album/{id} lists 25 tracks; the album has 27, so its track list is read too.
+    const listed = Array.from({ length: 27 }, (_, i) => {
+      const { album: _album, ...rest } = track({
+        id: i + 1,
+        title: `Song ${i + 1}`,
+        rank: 1000 - i,
+      });
+      return rest;
+    });
+    const paths: string[] = [];
+    const http = {
+      get: async (path: string) => {
+        paths.push(path);
+        if (path === "/album/5") {
+          return {
+            id: 5,
+            title: "Hybrid Theory",
+            cover_big: "https://cdn/ht.jpg",
+            nb_tracks: 27,
+            tracks: { data: listed.slice(0, 25) },
+          };
+        }
+        return { data: listed };
+      },
+    } as unknown as DeezerHttp;
+    const tracks = await new DeezerTrackSource(http).albumTracks(159126, 5);
+    expect(paths).toEqual(["/album/5", "/album/5/tracks?limit=27"]);
+    expect(tracks).toHaveLength(27);
+    expect(tracks[0]).toMatchObject({
+      id: 1,
+      albumId: 5,
+      albumTitle: "Hybrid Theory",
+      coverUrl: "https://cdn/ht.jpg",
     });
   });
 });

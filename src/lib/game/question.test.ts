@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BANDS } from "../bands";
+import { GENRE_BANDS } from "../bands";
 import type { RoundOption } from "../db/schema";
 import { normalizeTitle } from "../tracks/song-key";
 import type { Band, CachedTrack } from "../tracks/types";
@@ -13,6 +13,8 @@ import {
 } from "./question";
 import { seededRng, type Rng } from "./random";
 
+const BANDS = GENRE_BANDS.metalcore;
+
 const track = (
   bandId: number,
   n: number,
@@ -22,6 +24,7 @@ const track = (
   id: bandId * 1000 + n,
   bandId,
   title,
+  albumId: 1,
   albumTitle: "Album",
   coverUrl: null,
   rank,

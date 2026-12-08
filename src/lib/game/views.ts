@@ -3,7 +3,7 @@
  * free of server-only imports. A question never contains its answer: the
  * correct option, track ID and cover are only sent after the round is answered.
  */
-import type { Difficulty } from "./config";
+import type { Difficulty, Genre } from "./config";
 
 export interface OptionView {
   index: number;
@@ -47,6 +47,7 @@ export interface GameStatsView {
 
 export interface GameView extends GameStatsView {
   id: string;
+  genre: Genre;
   difficulty: Difficulty;
   clipMs: number;
   maxReplays: number;
@@ -70,6 +71,7 @@ export interface AnswerView extends GameStatsView {
 
 export interface ScoreEntryView {
   gameId: string;
+  genre: Genre;
   difficulty: Difficulty;
   score: number;
   totalRounds: number;
@@ -78,6 +80,7 @@ export interface ScoreEntryView {
 }
 
 export interface ScoresView {
+  genre: Genre;
   difficulty: Difficulty;
   entries: ScoreEntryView[];
   gamesPlayed: number;

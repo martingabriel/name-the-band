@@ -1,0 +1,213 @@
+{
+  "genre": "Nu-metal",
+  "source": "The biggest nu-metal bands of the genre's peak (late 90s to mid 2000s). Each band plays only songs from its albums of that era (album title → Deezer album IDs of its editions), 2026-12-08.",
+  "bands": [
+    {
+      "name": "Linkin Park",
+      "deezerId": 92,
+      "albums": { "Hybrid Theory": [536294, 81763], "Meteora": [1346746, 81847] }
+    },
+    {
+      "name": "Limp Bizkit",
+      "deezerId": 93,
+      "albums": {
+        "Significant Other": [9623860, 7586043],
+        "Chocolate Starfish And The Hot Dog Flavored Water": [10819194, 11674292],
+        "Results May Vary": [10930188]
+      }
+    },
+    {
+      "name": "Korn",
+      "deezerId": 1327,
+      "albums": {
+        "Follow The Leader": [14344576],
+        "Issues": [1398831],
+        "Untouchables": [1431410],
+        "Take A Look In The Mirror": [8305566]
+      }
+    },
+    {
+      "name": "Slipknot",
+      "deezerId": 117,
+      "albums": {
+        "Slipknot": [97430, 391145],
+        "Iowa": [1332711],
+        "Vol. 3: The Subliminal Verses": [356130]
+      }
+    },
+    {
+      "name": "System of a Down",
+      "deezerId": 458,
+      "albums": {
+        "System Of A Down": [1401269, 6969482],
+        "Toxicity": [1434890],
+        "Steal This Album!": [6883271, 1399167],
+        "Mezmerize": [73123],
+        "Hypnotize": [72046, 1423493]
+      }
+    },
+    {
+      "name": "Papa Roach",
+      "deezerId": 89,
+      "albums": {
+        "Infest": [84923722],
+        "lovehatetragedy": [10831664],
+        "Getting Away With Murder": [10797858, 10797412]
+      }
+    },
+    {
+      "name": "Disturbed",
+      "deezerId": 2127,
+      "albums": {
+        "The Sickness": [80513, 344758],
+        "Believe": [91672, 381692],
+        "Ten Thousand Fists": [92280]
+      }
+    },
+    {
+      "name": "Deftones",
+      "deezerId": 535,
+      "albums": { "Around the Fur": [91272], "White Pony": [97368], "Deftones": [91691] }
+    },
+    {
+      "name": "P.O.D.",
+      "deezerId": 1443214,
+      "albums": {
+        "The Fundamental Elements of Southtown": [3901801],
+        "Satellite": [381162],
+        "Payable on Death": [361776]
+      }
+    },
+    {
+      "name": "Staind",
+      "deezerId": 373,
+      "albums": {
+        "Dysfunction": [612464],
+        "Break the Cycle": [340654, 339259],
+        "14 Shades of Grey": [339260]
+      }
+    },
+    {
+      "name": "Godsmack",
+      "deezerId": 534,
+      "albums": {
+        "Godsmack": [13879008, 7932008],
+        "Awake": [15732900, 15734166],
+        "Faceless": [43705061, 15734168]
+      }
+    },
+    {
+      "name": "Drowning Pool",
+      "deezerId": 935,
+      "albums": { "Sinner": [8015602, 993678671] }
+    },
+    {
+      "name": "Mudvayne",
+      "deezerId": 1205,
+      "albums": {
+        "L.D. 50": [78347, 99209],
+        "The End Of All Things To Come": [78500, 1388293],
+        "Lost and Found": [72919]
+      }
+    },
+    {
+      "name": "Evanescence",
+      "deezerId": 98,
+      "albums": { "Fallen": [8015598, 510967481] }
+    },
+    {
+      "name": "Trapt",
+      "deezerId": 2137,
+      "albums": { "Trapt": [381691, 381693] }
+    },
+    {
+      "name": "Static-X",
+      "deezerId": 2184,
+      "albums": { "Wisconsin Death Trip": [613301, 595270], "Machine": [476359] }
+    },
+    {
+      "name": "Coal Chamber",
+      "deezerId": 3025,
+      "albums": {
+        "Coal Chamber": [343865137],
+        "Chamber Music": [343859697],
+        "Dark Days": [343852647]
+      }
+    },
+    {
+      "name": "Sevendust",
+      "deezerId": 3118,
+      "albums": { "Sevendust": [235030], "Home": [346023], "Animosity": [234741, 217457] }
+    },
+    {
+      "name": "Crazy Town",
+      "deezerId": 838,
+      "albums": { "The Gift Of Game": [1206154, 1206153] }
+    },
+    {
+      "name": "Adema",
+      "deezerId": 3026,
+      "albums": { "Adema": [108347, 1453999] }
+    },
+    {
+      "name": "Saliva",
+      "deezerId": 3117,
+      "albums": { "Every Six Seconds": [70162042], "Back Into Your System": [70103502, 217386] }
+    },
+    {
+      "name": "Taproot",
+      "deezerId": 334,
+      "albums": { "Gift": [611277, 611289], "Welcome": [381167] }
+    },
+    {
+      "name": "Ill Niño",
+      "deezerId": 2183,
+      "albums": { "Revolution Revolucion": [80263], "Confession": [338668] }
+    },
+    {
+      "name": "Alien Ant Farm",
+      "deezerId": 420,
+      "albums": { "ANThology": [1036770092, 1036770242] }
+    },
+    {
+      "name": "Orgy",
+      "deezerId": 2023,
+      "albums": { "Candyass": [614138], "Vapor Transmission": [613929] }
+    },
+    {
+      "name": "Spineshank",
+      "deezerId": 3020,
+      "albums": { "The Height of Callousness": [271539] }
+    },
+    {
+      "name": "Nonpoint",
+      "deezerId": 1953,
+      "albums": { "Statement": [321092897], "Development": [225145], "Recoil": [362685] }
+    },
+    {
+      "name": "Powerman 5000",
+      "deezerId": 3825,
+      "albums": { "Tonight The Stars Revolt": [247964] }
+    },
+    {
+      "name": "Cold",
+      "deezerId": 318,
+      "albums": { "13 Ways To Bleed On Stage": [121075], "Year of the Spider": [119394072] }
+    },
+    {
+      "name": "Dope",
+      "deezerId": 3087,
+      "albums": { "Felons and Revolutionaries": [94765682, 99155], "Life": [1208653] }
+    },
+    {
+      "name": "Mushroomhead",
+      "deezerId": 3178,
+      "albums": { "XX": [136401452], "XIII": [320934317] }
+    },
+    {
+      "name": "Soulfly",
+      "deezerId": 537,
+      "albums": { "Soulfly": [97432], "Primitive": [80265], "3": [262061] }
+    }
+  ]
+}

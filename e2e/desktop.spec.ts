@@ -18,7 +18,9 @@ test("desktop: two-column layout, played with the keyboard @desktop", async ({ p
   await expect(page.getByText("On a keyboard:")).toBeVisible();
   await expectNoScroll(page);
 
-  await page.getByRole("button", { name: /^Play Easy/ }).click();
+  // Nu-metal: every band plays only its albums from the genre's peak years.
+  await page.getByRole("radio", { name: "Nu-metal" }).click();
+  await page.getByRole("button", { name: /^Play Nu-metal on Easy/ }).click();
   await page.waitForURL(/\/play\//);
   const play = page.getByTestId("play-button");
   await expect(play).toHaveAttribute("data-plays", "1");

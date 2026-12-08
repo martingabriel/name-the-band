@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, isNotNull, avg } from "drizzle-orm";
-import { BANDS, songPools } from "../bands";
+import { cacheBands, GENRE_BANDS, songPools } from "../bands";
 import type { TrackSource } from "../deezer/client";
 import { DeezerError } from "../deezer/http";
 import type { AppDatabase, DbOrTx } from "../db/open";
@@ -11,6 +11,7 @@ import {
   PREVIEW_REFRESH_MARGIN_MS,
   TOTAL_ROUNDS,
   type Difficulty,
+  type Genre,
 } from "./config";
 import { generateQuestion, NotEnoughTracksError, pickClipOffsetMs, usedTitlesOf } from "./question";
 import type { Rng } from "./random";
@@ -94,6 +95,7 @@ function gameView(game: Game, gameRounds: Round[]): GameView {
   const answered = gameRounds.filter((r) => r.answerIndex !== null);
   return {
     id: game.id,
+    genre: game.genre,
     difficulty: game.difficulty,
     clipMs: game.clipMs,
     maxReplays: game.maxReplays,
@@ -157,8 +159,10 @@ function generateRound(deps: GameDeps, game: Game, number: number): Promise<Roun
 async function buildRound(deps: GameDeps, game: Game, number: number): Promise<Round> {
   const { db, source } = deps;
   const rng = deps.rng ?? Math.random;
-  // Each band's songs, cut to its song limit (see SONG_LIMITS in bands.ts).
-  const tracksByBand = songPools((await loadAllBandTracks(db, source, BANDS)).tracksByBand);
+  // The genre's bands with their songs, cut to their albums and song limits (see bands.ts).
+  const bands = GENRE_BANDS[game.genre];
+  const loaded = await loadAllBandTracks(db, source, cacheBands(game.genre));
+  const tracksByBand = songPools(bands, loaded.tracksByBand);
   const previous = await roundsOf(db, game.id);
   const excluded = new Set<number>();
 
@@ -166,7 +170,7 @@ async function buildRound(deps: GameDeps, game: Game, number: number): Promise<R
     let question;
     try {
       question = generateQuestion({
-        bands: BANDS,
+        bands,
         tracksByBand,
         usedTitles: usedTitlesOf(previous),
         usedAnswerBandIds: new Set(previous.map((r) => r.bandId)),
@@ -220,7 +224,7 @@ async function buildRound(deps: GameDeps, game: Game, number: number): Promise<R
 
 export async function createGame(
   deps: GameDeps,
-  input: { playerId: string; difficulty: Difficulty },
+  input: { playerId: string; genre: Genre; difficulty: Difficulty },
 ): Promise<CreatedGameView> {
   const { db } = deps;
   const settings = DIFFICULTY_SETTINGS[input.difficulty];
@@ -229,6 +233,7 @@ export async function createGame(
     .values({
       id: randomUUID(),
       playerId: input.playerId,
+      genre: input.genre,
       difficulty: input.difficulty,
       clipMs: settings.clipMs,
       maxReplays: settings.maxReplays,
@@ -353,10 +358,12 @@ export async function resolveAudio(
 export async function bestScores(
   db: AppDatabase,
   playerId: string,
+  genre: Genre,
   difficulty: Difficulty,
 ): Promise<ScoresView> {
   const finished = and(
     eq(games.playerId, playerId),
+    eq(games.genre, genre),
     eq(games.difficulty, difficulty),
     eq(games.status, "finished"),
     isNotNull(games.finishedAt),
@@ -372,9 +379,11 @@ export async function bestScores(
     .from(games)
     .where(finished);
   return {
+    genre,
     difficulty,
     entries: top.map((g) => ({
       gameId: g.id,
+      genre: g.genre,
       difficulty: g.difficulty,
       score: g.score,
       totalRounds: g.totalRounds,

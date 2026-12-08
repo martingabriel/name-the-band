@@ -82,11 +82,14 @@ async function main() {
     await connection.close();
   }
 
-  const jobs = bands.flatMap((band) =>
-    (tracksByBand.get(band.id) ?? [])
-      .filter((t) => !hasInstrumentalLabel(t))
-      .map((t) => ({ band, title: t.title })),
-  );
+  // Each song once, even when the cache holds several releases of it.
+  const jobs = bands.flatMap((band) => {
+    const songs = new Map<string, string>();
+    for (const t of tracksByBand.get(band.id) ?? []) {
+      if (!hasInstrumentalLabel(t)) songs.set(normalizeTitle(t.title), t.title);
+    }
+    return [...songs.values()].map((title) => ({ band, title }));
+  });
   console.log(`Checking ${jobs.length} songs on LRCLIB…`);
 
   const found: ListedSong[] = [];
