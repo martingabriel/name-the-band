@@ -1,9 +1,21 @@
 {
   "source": "lrclib.net (at least 75 % of matching entries marked instrumental)",
-  "generatedAt": "2026-12-07T22:56:24.772Z",
-  "checked": 2627,
-  "unknown": 19,
+  "generatedAt": "2026-12-08T22:45:47.360Z",
+  "checked": 6092,
+  "unknown": 47,
   "songs": [
+    {
+      "bandId": 988403,
+      "band": "American Football",
+      "title": "The One With The Wurlitzer",
+      "votes": "20/20"
+    },
+    {
+      "bandId": 988403,
+      "band": "American Football",
+      "title": "You Know I Should Be Leaving Soon",
+      "votes": "20/20"
+    },
     {
       "bandId": 3823,
       "band": "As I Lay Dying",
@@ -23,10 +35,58 @@
       "votes": "12/13"
     },
     {
+      "bandId": 266506,
+      "band": "Basement",
+      "title": "Ellipses",
+      "votes": "1/1"
+    },
+    {
       "bandId": 12874,
       "band": "Bring Me The Horizon",
       "title": "canyoufeelmy<3.tmpx",
       "votes": "6/6"
+    },
+    {
+      "bandId": 3025,
+      "band": "Coal Chamber",
+      "title": "Mist",
+      "votes": "4/4"
+    },
+    {
+      "bandId": 838,
+      "band": "Crazy Town",
+      "title": "Outro www.crazytown.com",
+      "votes": "8/8"
+    },
+    {
+      "bandId": 535,
+      "band": "Deftones",
+      "title": "Sleep Walk",
+      "votes": "20/20"
+    },
+    {
+      "bandId": 5793,
+      "band": "From First To Last",
+      "title": "Hell March 1",
+      "votes": "6/6"
+    },
+    {
+      "bandId": 534,
+      "band": "Godsmack",
+      "title": "Someone In London",
+      "votes": "20/20"
+    },
+    {
+      "bandId": 534,
+      "band": "Godsmack",
+      "title": "The Awakening",
+      "votes": "20/20"
+    },
+    {
+      "bandId": 534,
+      "band": "Godsmack",
+      "title": "The Journey",
+      "votes": "20/20"
     },
     {
       "bandId": 1004734,
@@ -59,10 +119,136 @@
       "votes": "3/3"
     },
     {
+      "bandId": 92,
+      "band": "Linkin Park",
+      "title": "Foreword",
+      "votes": "20/20"
+    },
+    {
+      "bandId": 92,
+      "band": "Linkin Park",
+      "title": "Session",
+      "votes": "19/20"
+    },
+    {
       "bandId": 536,
       "band": "Machine Head",
       "title": "EXTERØCEPTIØN",
       "votes": "4/4"
+    },
+    {
+      "bandId": 1205,
+      "band": "Mudvayne",
+      "title": "12:97:24:99",
+      "votes": "20/20"
+    },
+    {
+      "bandId": 1205,
+      "band": "Mudvayne",
+      "title": "Golden Ratio",
+      "votes": "12/15"
+    },
+    {
+      "bandId": 1205,
+      "band": "Mudvayne",
+      "title": "Lethal Dosage",
+      "votes": "18/19"
+    },
+    {
+      "bandId": 1205,
+      "band": "Mudvayne",
+      "title": "Recombinant Resurgence",
+      "votes": "11/11"
+    },
+    {
+      "bandId": 3178,
+      "band": "Mushroomhead",
+      "title": "Thirteen",
+      "votes": "13/13"
+    },
+    {
+      "bandId": 1443214,
+      "band": "P.O.D.",
+      "title": "Celestial",
+      "votes": "20/20"
+    },
+    {
+      "bandId": 1443214,
+      "band": "P.O.D.",
+      "title": "Eternal",
+      "votes": "2/2"
+    },
+    {
+      "bandId": 1443214,
+      "band": "P.O.D.",
+      "title": "Lo Siento",
+      "votes": "14/14"
+    },
+    {
+      "bandId": 1443214,
+      "band": "P.O.D.",
+      "title": "Psalm 150",
+      "votes": "7/7"
+    },
+    {
+      "bandId": 3118,
+      "band": "Sevendust",
+      "title": "Insecure",
+      "votes": "1/1"
+    },
+    {
+      "bandId": 117,
+      "band": "Slipknot",
+      "title": "Drum Solo (Live in London, 2002)",
+      "votes": "20/20"
+    },
+    {
+      "bandId": 537,
+      "band": "Soulfly",
+      "title": "9-11-01",
+      "votes": "7/7"
+    },
+    {
+      "bandId": 537,
+      "band": "Soulfly",
+      "title": "Indigenous Inquisition",
+      "votes": "2/2"
+    },
+    {
+      "bandId": 537,
+      "band": "Soulfly",
+      "title": "Soulfly",
+      "votes": "20/20"
+    },
+    {
+      "bandId": 537,
+      "band": "Soulfly",
+      "title": "Soulfly II",
+      "votes": "20/20"
+    },
+    {
+      "bandId": 537,
+      "band": "Soulfly",
+      "title": "Soulfly III",
+      "votes": "9/9"
+    },
+    {
+      "bandId": 537,
+      "band": "Soulfly",
+      "title": "Zumbi, Blank Space, Outro",
+      "votes": "4/4"
+    },
+    {
+      "bandId": 2184,
+      "band": "Static-X",
+      "title": "A Dios Alma Perdida",
+      "votes": "19/19"
+    },
+    {
+      "bandId": 2184,
+      "band": "Static-X",
+      "title": "Bien Venidos",
+      "votes": "9/9"
     },
     {
       "bandId": 399203,
@@ -75,6 +261,12 @@
       "band": "The Raven Age",
       "title": "Bloom of the Poison Seed",
       "votes": "3/3"
+    },
+    {
+      "bandId": 1204,
+      "band": "Thursday",
+      "title": "Arc-Lamps, Signal Flares, A Shower Of White (The Light)",
+      "votes": "4/4"
     }
   ]
 }
