@@ -125,6 +125,11 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
     await options.nth(n % 5).tap();
 
     await expect(page.getByTestId("verdict")).toHaveText(/Correct!|Wrong/);
+    // The guess time, measured by the server from the clip's first play (answers
+    // open as soon as the clip starts, so it can be well under the clip's length).
+    await expect(page.getByTestId("guess-time")).toHaveText(/· \d+\.\d s$/);
+    const guess = await page.getByTestId("guess-time").innerText();
+    expect(parseFloat(guess.replace(/[^\d.]/g, ""))).toBeLessThan(30);
     await expect(page.getByTestId("reveal-band")).not.toBeEmpty();
     await expect(page.getByTestId("reveal-title")).not.toBeEmpty();
     await expect(page.locator('[data-state="correct"]')).toHaveCount(1);
@@ -171,6 +176,9 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
   await expect(page.getByTestId("final-score")).toHaveText(/^\d+ \/ 10$/);
   await expect(page.getByTestId("best-streak")).toHaveText(/^\d+$/);
   await expect(page.locator('[data-testid="review"] > li')).toHaveCount(10);
+  await expect(page.getByTestId("round-time")).toHaveCount(10);
+  await expect(page.getByTestId("total-time")).toHaveText(/^(\d+\.\d s|\d+:\d\d\.\d)$/);
+  const totalTime = await page.getByTestId("total-time").innerText();
   await expectNoScroll(page);
 
   const finalScore = await page.getByTestId("final-score").innerText();
@@ -182,6 +190,7 @@ test("plays a full game, reviews it and sees it in best scores", async ({ page }
   );
   await expect(page.getByRole("tab", { name: "Easy" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator('[data-testid="scores"] > li').first()).toContainText(finalScore);
+  await expect(page.getByTestId("score-time").first()).toHaveText(totalTime);
   await expectNoScroll(page);
   // Scores are kept per genre.
   await page.getByRole("tab", { name: "Metalcore" }).tap();

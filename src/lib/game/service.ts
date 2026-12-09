@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, count, desc, eq, isNotNull, avg } from "drizzle-orm";
+import { and, asc, avg, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { cacheBands, GENRE_BANDS, songPools } from "../bands";
 import type { TrackSource } from "../deezer/client";
 import { DeezerError } from "../deezer/http";
@@ -75,6 +75,7 @@ function resultView(round: Round): RoundResultView {
     answerIndex: round.answerIndex,
     correctIndex: round.correctIndex,
     options: optionViews(round),
+    timeMs: round.answerMs,
     answer: {
       bandName: answer.bandName,
       title: answer.title,
@@ -88,6 +89,7 @@ const statsView = (game: Game): GameStatsView => ({
   score: game.score,
   streak: game.streak,
   bestStreak: game.bestStreak,
+  totalTimeMs: game.totalMs,
   finished: game.status === "finished",
 });
 
@@ -159,6 +161,7 @@ function generateRound(deps: GameDeps, game: Game, number: number): Promise<Roun
 async function buildRound(deps: GameDeps, game: Game, number: number): Promise<Round> {
   const { db, source } = deps;
   const rng = deps.rng ?? Math.random;
+  const now = deps.now ?? Date.now;
   // The genre's bands with their songs, cut to their albums and song limits (see bands.ts).
   const bands = GENRE_BANDS[game.genre];
   const loaded = await loadAllBandTracks(db, source, cacheBands(game.genre));
@@ -212,6 +215,8 @@ async function buildRound(deps: GameDeps, game: Game, number: number): Promise<R
         clipOffsetMs: pickClipOffsetMs(game.clipMs, rng),
         previewUrl: preview.url,
         previewExpiresAt: preview.expiresAt,
+        // Same clock as startedAt and answeredAt (see guessTimeMs).
+        createdAt: new Date(now()),
       })
       .onConflictDoNothing();
     return (await findRound(db, game.id, number))!;
@@ -239,6 +244,7 @@ export async function createGame(
       maxReplays: settings.maxReplays,
       totalRounds: TOTAL_ROUNDS,
       status: "active",
+      totalMs: 0,
     })
     .returning();
   if (!game) throw new Error("Could not create the game");
@@ -284,6 +290,41 @@ export async function getQuestion(
 }
 
 /**
+ * Marks the moment a round's clip first started playing: the guess time runs
+ * from here to the answer. Later calls (replays, a reload) keep the first time.
+ * Both ends are timed on the server, so a client can't report a faster time;
+ * network delay adds about the same small amount to every round.
+ */
+export async function startRound(
+  db: AppDatabase,
+  input: { gameId: string; playerId: string; round: number },
+  now: () => number = Date.now,
+): Promise<{ started: true }> {
+  const game = await requireGame(db, input.gameId, input.playerId);
+  const round = await findRound(db, game.id, input.round);
+  if (!round) throw new GameError("round_not_available", "This round hasn't started.");
+  if (round.startedAt === null && round.answerIndex === null) {
+    await db
+      .update(rounds)
+      .set({ startedAt: new Date(now()) })
+      .where(
+        and(eq(rounds.gameId, game.id), eq(rounds.number, round.number), isNull(rounds.startedAt)),
+      );
+  }
+  return { started: true };
+}
+
+/**
+ * Guess time of a round answered at `answeredAt`: from the clip's first play,
+ * or, if it never played (audio failed), from when the round was created, so
+ * skipping the start report can only make a time longer.
+ */
+function guessTimeMs(round: Round, answeredAt: Date): number {
+  const from = round.startedAt ?? round.createdAt;
+  return Math.max(0, answeredAt.getTime() - from.getTime());
+}
+
+/**
  * Records an answer. Repeating the same request returns the stored result.
  * The game row is locked for the transaction, so two answers arriving together
  * (a double tap, or two server instances) are handled one after the other and
@@ -308,9 +349,10 @@ export async function answerRound(
     const streak = correct ? game.streak + 1 : 0;
     const finished = round.number >= game.totalRounds;
     const answeredAt = new Date(now());
+    const answerMs = guessTimeMs(round, answeredAt);
     const [updatedRound] = await tx
       .update(rounds)
-      .set({ answerIndex: input.optionIndex, isCorrect: correct, answeredAt })
+      .set({ answerIndex: input.optionIndex, isCorrect: correct, answeredAt, answerMs })
       .where(and(eq(rounds.gameId, game.id), eq(rounds.number, round.number)))
       .returning();
     const [updatedGame] = await tx
@@ -319,6 +361,8 @@ export async function answerRound(
         score: game.score + (correct ? 1 : 0),
         streak,
         bestStreak: Math.max(game.bestStreak, streak),
+        // Games from before guess times were measured keep no total.
+        totalMs: game.totalMs === null ? null : game.totalMs + answerMs,
         ...(finished ? { status: "finished" as const, finishedAt: answeredAt } : {}),
       })
       .where(eq(games.id, game.id))
@@ -372,7 +416,8 @@ export async function bestScores(
     .select()
     .from(games)
     .where(finished)
-    .orderBy(desc(games.score), desc(games.bestStreak), asc(games.finishedAt))
+    // Equal scores: the faster game first (games without a time last).
+    .orderBy(desc(games.score), asc(games.totalMs), desc(games.bestStreak), asc(games.finishedAt))
     .limit(SCORES_LIMIT);
   const [totals] = await db
     .select({ played: count(), average: avg(games.score) })
@@ -388,6 +433,7 @@ export async function bestScores(
       score: g.score,
       totalRounds: g.totalRounds,
       bestStreak: g.bestStreak,
+      totalTimeMs: g.totalMs,
       finishedAt: g.finishedAt!.toISOString(),
     })),
     gamesPlayed: totals?.played ?? 0,

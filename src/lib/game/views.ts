@@ -35,6 +35,8 @@ export interface RoundResultView {
   answerIndex: number;
   correctIndex: number;
   options: OptionView[];
+  /** Guess time in ms: from the clip's first play to the answer (null in old games). */
+  timeMs: number | null;
   answer: RevealView;
 }
 
@@ -42,6 +44,8 @@ export interface GameStatsView {
   score: number;
   streak: number;
   bestStreak: number;
+  /** Sum of the answered rounds' guess times (null for games from before times were kept). */
+  totalTimeMs: number | null;
   finished: boolean;
 }
 
@@ -76,6 +80,7 @@ export interface ScoreEntryView {
   score: number;
   totalRounds: number;
   bestStreak: number;
+  totalTimeMs: number | null;
   finishedAt: string;
 }
 

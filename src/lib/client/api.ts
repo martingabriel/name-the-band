@@ -48,6 +48,9 @@ export const api = {
   game: (gameId: string) => request<GameView>(`/api/games/${gameId}`),
   question: (gameId: string, round: number) =>
     request<QuestionView>(`/api/games/${gameId}/rounds/${round}`),
+  /** The clip started playing: the server starts timing the guess. */
+  startRound: (gameId: string, round: number) =>
+    post<{ started: true }>(`/api/games/${gameId}/rounds/${round}/start`, {}),
   answer: (gameId: string, round: number, optionIndex: number) =>
     post<AnswerView>(`/api/games/${gameId}/answer`, { round, optionIndex }),
   scores: (genre: Genre, difficulty: Difficulty) =>

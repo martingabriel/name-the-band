@@ -49,6 +49,11 @@ export const games = pgTable(
     score: integer("score").notNull().default(0),
     streak: integer("streak").notNull().default(0),
     bestStreak: integer("best_streak").notNull().default(0),
+    /**
+     * Sum of the answered rounds' guess times (see rounds.answer_ms). Null for
+     * games from before guess times were measured.
+     */
+    totalMs: integer("total_ms"),
     createdAt: createdAt(),
     finishedAt: timestampTz("finished_at"),
   },
@@ -92,7 +97,14 @@ export const rounds = pgTable(
     previewExpiresAt: timestampTz("preview_expires_at").notNull(),
     answerIndex: integer("answer_index"),
     isCorrect: boolean("is_correct"),
+    /** When the clip first started playing (reported by the client, timed by the server). */
+    startedAt: timestampTz("started_at"),
     answeredAt: timestampTz("answered_at"),
+    /**
+     * Guess time: answered_at − started_at, measured on the server. Without a
+     * start (the audio never played) it counts from when the round was created.
+     */
+    answerMs: integer("answer_ms"),
     createdAt: createdAt(),
   },
   (t) => [

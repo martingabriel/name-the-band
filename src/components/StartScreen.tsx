@@ -154,6 +154,8 @@ export function StartScreen() {
         )}
         <Link
           href={`/scores?genre=${genre}`}
+          // Starting a game would cancel the prefetch, which WebKit reports as an error.
+          prefetch={false}
           className="text-muted hover:text-foreground flex min-h-12 items-center justify-center rounded-2xl font-bold"
         >
           Best scores

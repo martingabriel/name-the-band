@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { formatDuration } from "@/lib/game/format";
 import type { RoundResultView } from "@/lib/game/views";
 
 /** When the song part after the answer starts (from now) and how long it plays. */
@@ -32,6 +33,15 @@ export function RevealCard({ result, progress, isLast, advancing, onNext }: Prop
           }`}
         >
           {correct ? "Correct!" : "Wrong"}
+          {result.timeMs !== null && (
+            <span
+              data-testid="guess-time"
+              className="font-bold normal-case tabular-nums opacity-80"
+            >
+              {" "}
+              · {formatDuration(result.timeMs)}
+            </span>
+          )}
         </p>
         <div className="short:col-start-1 short:row-span-2 short:row-start-1 short:size-16 short:flex-none flex min-h-0 w-full flex-1 items-center justify-center">
           <div className="short:size-16 relative aspect-square h-full max-h-56 shrink-0 lg:max-h-80">

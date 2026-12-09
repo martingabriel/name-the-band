@@ -47,7 +47,13 @@ const newRound = (question: QuestionView): RoundState => ({
   result: null,
 });
 
-const EMPTY_STATS: GameStatsView = { score: 0, streak: 0, bestStreak: 0, finished: false };
+const EMPTY_STATS: GameStatsView = {
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  totalTimeMs: 0,
+  finished: false,
+};
 
 /** Answers open once the clip has been heard (or its audio failed to load). */
 const canAnswerRound = (round: RoundState) =>
@@ -77,6 +83,8 @@ export function GameScreen({ gameId }: { gameId: string }) {
   const busyRef = useRef({ playing: false, answeredRound: 0, advancing: false });
   const autoPlayedRef = useRef<string | null>(null);
   const nextQuestionRef = useRef<Promise<QuestionView | null> | null>(null);
+  /** The "clip started" report of each round (the server times the guess from it). */
+  const startReportsRef = useRef(new Map<number, Promise<unknown>>());
 
   // --- Otherwise (reload, shared link) load the game and its current round.
   useEffect(() => {
@@ -127,32 +135,39 @@ export function GameScreen({ gameId }: { gameId: string }) {
     };
   }, [audioUrl]);
 
-  const playClip = useCallback(async (question: QuestionView) => {
-    if (busyRef.current.playing) return;
-    busyRef.current.playing = true;
-    let loaded: LoadedAudio;
-    try {
-      loaded = await audio().load(question.audioUrl);
-    } catch {
+  const playClip = useCallback(
+    async (question: QuestionView) => {
+      if (busyRef.current.playing) return;
+      busyRef.current.playing = true;
+      let loaded: LoadedAudio;
+      try {
+        loaded = await audio().load(question.audioUrl);
+      } catch {
+        busyRef.current.playing = false;
+        return;
+      }
+      playbackRef.current?.stop();
+      const playback = audio().play(
+        "clip",
+        question.audioUrl,
+        loaded,
+        question.clipOffsetMs,
+        question.clipMs,
+      );
+      playbackRef.current = playback;
+      // First play of this round (in this page): the guess time starts now.
+      if (!startReportsRef.current.has(question.round)) {
+        startReportsRef.current.set(question.round, api.startRound(gameId, question.round));
+      }
+      setRound((r) =>
+        r && r.question === question ? { ...r, plays: r.plays + 1, playing: true } : r,
+      );
+      await playback.ended;
       busyRef.current.playing = false;
-      return;
-    }
-    playbackRef.current?.stop();
-    const playback = audio().play(
-      "clip",
-      question.audioUrl,
-      loaded,
-      question.clipOffsetMs,
-      question.clipMs,
-    );
-    playbackRef.current = playback;
-    setRound((r) =>
-      r && r.question === question ? { ...r, plays: r.plays + 1, playing: true } : r,
-    );
-    await playback.ended;
-    busyRef.current.playing = false;
-    setRound((r) => (r && r.question === question ? { ...r, playing: false } : r));
-  }, []);
+      setRound((r) => (r && r.question === question ? { ...r, playing: false } : r));
+    },
+    [gameId],
+  );
 
   // --- Auto-play once per round, as soon as the audio is ready.
   useEffect(() => {
@@ -211,6 +226,9 @@ export function GameScreen({ gameId }: { gameId: string }) {
     audio().unlock();
     haptic("tap");
     setRound({ ...round, chosen: index });
+    // The start must be recorded before the answer, or the time would count from
+    // the round's creation.
+    await startReportsRef.current.get(question.round);
     const response = await api.answer(gameId, question.round, index);
     if (!response.ok) {
       setError(response.error.message);

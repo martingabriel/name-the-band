@@ -9,8 +9,10 @@ second snippet of a song and pick the band and the song from five options. Ten r
   20 s so there is room for what follows.
 - After each answer: right or wrong, the album cover, the song, and the song **carries on for 10 s
   from where the clip ended** (seamlessly, if the clip is still playing).
-- End screen with score, best streak and a review of all 10 rounds; best scores per player, genre
-  and difficulty.
+- **Guess times:** every answer shows how long it took, from the clip's first play; the end screen
+  shows the game's total time and each round's time.
+- End screen with score, best streak, total time and a review of all 10 rounds; best scores per
+  player, genre and difficulty (equal scores: the faster game ranks higher).
 - Phone layout plus a two-column desktop layout with keyboard shortcuts.
 
 A game uses only its genre's bands, for answers and wrong options. The lists are fixed; nothing is
@@ -91,17 +93,33 @@ The browser never learns the answer before it answers. A question contains only 
 token is a random UUID. The correct option, track ID, album and cover are stored in the database and
 returned only by the answer endpoint. Round _n + 1_ is generated only after round _n_ is answered.
 
-| Endpoint                             | Purpose                                                         |
-| ------------------------------------ | --------------------------------------------------------------- |
-| `POST /api/games`                    | `{ genre, difficulty }` → game + first question                 |
-| `GET /api/games/{id}`                | Game state and answered rounds (resume, end screen)             |
-| `GET /api/games/{id}/rounds/{n}`     | Question for round _n_ (current, or next once current answered) |
-| `POST /api/games/{id}/answer`        | `{ round, optionIndex }` → verdict, correct option, song, cover |
-| `GET /api/audio/{token}`             | Streams the round's preview MP3 (see below)                     |
-| `GET /api/scores?genre=&difficulty=` | The player's best finished games                                |
+| Endpoint                                | Purpose                                                         |
+| --------------------------------------- | --------------------------------------------------------------- |
+| `POST /api/games`                       | `{ genre, difficulty }` → game + first question                 |
+| `GET /api/games/{id}`                   | Game state and answered rounds (resume, end screen)             |
+| `GET /api/games/{id}/rounds/{n}`        | Question for round _n_ (current, or next once current answered) |
+| `POST /api/games/{id}/rounds/{n}/start` | The clip started playing: the guess time starts                 |
+| `POST /api/games/{id}/answer`           | `{ round, optionIndex }` → verdict, correct option, song, cover |
+| `GET /api/audio/{token}`                | Streams the round's preview MP3 (see below)                     |
+| `GET /api/scores?genre=&difficulty=`    | The player's best finished games                                |
 
 Every request carries `x-player-id`, an anonymous UUID kept in `localStorage`. Games of other
 players answer 404.
+
+### Guess times
+
+Measured on the server, so a client can't report a faster time (for leaderboards):
+
+- When a round's clip first plays, the client reports it (`…/rounds/{n}/start`); the server stores
+  that moment once (replays and reloads keep it). Answers open as soon as the clip starts.
+- On the answer, the server stores `answer_ms` = answer time − start time and adds it to the
+  game's `total_ms`. The client waits for the start report to be recorded before it sends the
+  answer.
+- If a round's clip never played (audio failed), its time counts from when the round was created,
+  so leaving out the start report can only make a time longer. Network delay adds about the same
+  small amount to every round.
+- Games from before times were kept have no total (`null`) and rank after timed games with the
+  same score.
 
 ### Questions
 
@@ -197,9 +215,11 @@ source       "top" or            difficulty   easy|medium|hard    track_id      
                                 total_rounds  10                  options        jsonb RoundOption[5]
                                 status        active|finished     correct_index  0–4
                                 score, streak, best_streak        clip_offset_ms 2000…(20000 − clip)
-                                created_at, finished_at           preview_url    signed, refreshed
-                                                                  preview_expires_at
-                                                                  answer_index, is_correct, answered_at
+                                total_ms      sum of answer_ms    preview_url    signed, refreshed
+                                created_at, finished_at           preview_expires_at
+                                                                  answer_index, is_correct
+                                                                  started_at     clip's first play
+                                                                  answered_at, answer_ms (guess time)
 ```
 
 `CachedTrack` = `{ id, bandId, title, albumId, albumTitle, coverUrl (album.cover_big), rank }`.

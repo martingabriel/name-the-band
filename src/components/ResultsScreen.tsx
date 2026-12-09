@@ -7,6 +7,7 @@ import { api, createdGames } from "@/lib/client/api";
 import { audio } from "@/lib/client/audio";
 import { haptic } from "@/lib/client/haptics";
 import { DIFFICULTY_SETTINGS, GENRE_LABELS } from "@/lib/game/config";
+import { formatDuration } from "@/lib/game/format";
 import type { GameView } from "@/lib/game/views";
 
 function verdict(score: number, total: number): string {
@@ -88,9 +89,18 @@ export function ResultsScreen({ gameId }: { gameId: string }) {
           Best streak{" "}
           <strong className="text-foreground" data-testid="best-streak">
             {game.bestStreak}
-          </strong>{" "}
-          · {verdict(game.score, game.totalRounds)}
+          </strong>
+          {game.totalTimeMs !== null && (
+            <>
+              {" "}
+              · Total time{" "}
+              <strong className="text-foreground tabular-nums" data-testid="total-time">
+                {formatDuration(game.totalTimeMs)}
+              </strong>
+            </>
+          )}
         </p>
+        <p className="text-muted text-sm lg:text-lg">{verdict(game.score, game.totalRounds)}</p>
       </header>
 
       <section
@@ -137,6 +147,14 @@ export function ResultsScreen({ gameId }: { gameId: string }) {
                     </span>
                   )}
                 </span>
+                {r.timeMs !== null && (
+                  <span
+                    className="text-muted shrink-0 text-xs tabular-nums lg:text-sm"
+                    data-testid="round-time"
+                  >
+                    {formatDuration(r.timeMs)}
+                  </span>
+                )}
                 <span
                   className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-black ${
                     r.correct

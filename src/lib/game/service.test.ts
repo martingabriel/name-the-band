@@ -18,6 +18,7 @@ import {
   getGame,
   getQuestion,
   resolveAudio,
+  startRound,
   type GameDeps,
 } from "./service";
 
@@ -383,6 +384,90 @@ describe("game service", () => {
     expect((await bestScores(db, PLAYER, "metalcore", "easy")).entries).toEqual([]);
     expect((await getGame(db, game.id, PLAYER)).genre).toBe("emo");
   }, 30_000);
+
+  describe("guess times", () => {
+    const at = (ms: number) => () => NOW + ms;
+    const start = (gameId: string, round: number, ms: number, playerId = PLAYER) =>
+      startRound(db, { gameId, playerId, round }, at(ms));
+    const answerAt = (gameId: string, round: number, index: number, ms: number) =>
+      answerRound(db, { gameId, playerId: PLAYER, round, optionIndex: index }, at(ms));
+
+    it("times each guess from the clip's first play and adds up the game", async () => {
+      const { game } = await createGame(deps, {
+        playerId: PLAYER,
+        genre: "metalcore",
+        difficulty: "easy",
+      });
+      expect(game.totalTimeMs).toBe(0);
+      await start(game.id, 1, 1_000);
+      await start(game.id, 1, 4_000); // a replay or a reload keeps the first start
+      const first = await answerAt(game.id, 1, 0, 3_500);
+      expect(first.result.timeMs).toBe(2_500);
+      expect(first.totalTimeMs).toBe(2_500);
+
+      await getQuestion(deps, { gameId: game.id, playerId: PLAYER, number: 2 });
+      await start(game.id, 2, 10_000);
+      const second = await answerAt(game.id, 2, 0, 11_200);
+      expect(second.result.timeMs).toBe(1_200);
+      expect(second.totalTimeMs).toBe(3_700);
+      // Answering again changes nothing.
+      expect((await answerAt(game.id, 2, 1, 60_000)).totalTimeMs).toBe(3_700);
+
+      const view = await getGame(db, game.id, PLAYER);
+      expect(view.totalTimeMs).toBe(3_700);
+      expect(view.results.map((r) => r.timeMs)).toEqual([2_500, 1_200]);
+    });
+
+    it("counts from the round's creation when the clip never played", async () => {
+      // deps.now creates the round at NOW.
+      const { game } = await createGame(deps, {
+        playerId: PLAYER,
+        genre: "metalcore",
+        difficulty: "easy",
+      });
+      expect((await answerAt(game.id, 1, 0, 7_000)).result.timeMs).toBe(7_000);
+    });
+
+    it("ignores a start after the answer and checks the player and round", async () => {
+      const { game } = await createGame(deps, {
+        playerId: PLAYER,
+        genre: "metalcore",
+        difficulty: "easy",
+      });
+      expect(await errorCode(start(game.id, 1, 0, OTHER))).toBe("not_found");
+      expect(await errorCode(start(game.id, 2, 0))).toBe("round_not_available");
+      await start(game.id, 1, 500);
+      await answerAt(game.id, 1, 0, 2_000);
+      await start(game.id, 1, 1_900);
+      const [row] = await db.select().from(rounds).where(eq(rounds.gameId, game.id));
+      expect(row!.startedAt!.getTime()).toBe(NOW + 500);
+      expect(row!.answerMs).toBe(1_500);
+    });
+
+    it("ranks equal scores by total time, faster first", async () => {
+      const play = async (msPerRound: number) => {
+        const { game } = await createGame(deps, {
+          playerId: PLAYER,
+          genre: "emo",
+          difficulty: "medium",
+        });
+        for (let n = 1; n <= 10; n++) {
+          if (n > 1) await getQuestion(deps, { gameId: game.id, playerId: PLAYER, number: n });
+          await start(game.id, n, n * 100_000);
+          await answerAt(game.id, n, await answerFor(game.id, n), n * 100_000 + msPerRound);
+        }
+      };
+      await play(4_000);
+      await play(1_500);
+      await play(2_500);
+      const { entries } = await bestScores(db, PLAYER, "emo", "medium");
+      expect(entries.map((e) => [e.score, e.totalTimeMs])).toEqual([
+        [10, 15_000],
+        [10, 25_000],
+        [10, 40_000],
+      ]);
+    }, 30_000);
+  });
 
   it("uses the clip length of each difficulty", () => {
     expect(DIFFICULTY_SETTINGS.easy).toMatchObject({ clipMs: 3000, maxReplays: 3 });

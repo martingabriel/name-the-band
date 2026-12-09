@@ -12,6 +12,7 @@ import {
   type Difficulty,
   type Genre,
 } from "@/lib/game/config";
+import { formatDuration } from "@/lib/game/format";
 import type { ScoresView } from "@/lib/game/views";
 
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short" });
@@ -136,6 +137,11 @@ export function ScoresScreen({
             </span>
             <span className="min-w-0 flex-1 text-xl font-black tabular-nums">
               {entry.score} / {entry.totalRounds}
+              {entry.totalTimeMs !== null && (
+                <span className="text-muted ml-2 text-sm font-bold" data-testid="score-time">
+                  {formatDuration(entry.totalTimeMs)}
+                </span>
+              )}
             </span>
             <span className="text-muted text-right text-xs leading-tight">
               <span className="block">Best streak {entry.bestStreak}</span>
