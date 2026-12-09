@@ -4,7 +4,14 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { BANDS, GENRE_BANDS, REMOVED_BANDS, SONG_LIMITS, songPool } from "../src/lib/bands";
+import {
+  BANDS,
+  GENRE_BANDS,
+  REMOVED_BANDS,
+  SONG_LIMITS,
+  SONG_PICKS,
+  songPool,
+} from "../src/lib/bands";
 import { DeezerTrackSource } from "../src/lib/deezer/client";
 import { connect } from "../src/lib/db/open";
 import { bandTracks } from "../src/lib/db/schema";
@@ -85,7 +92,8 @@ async function main() {
     `- • can be the **answer** on Medium and Hard (the band's ${CORRECT_POOL_SIZE} most popular songs)`,
     "- no mark: appears only as a **wrong option** on Medium and Hard",
     "- Popularity is Deezer's `rank`; higher is more popular.",
-    `- "5 of 48": the band is limited to its 5 most popular songs (${SONG_LIMITS.size} bands have a limit).`,
+    `- "5 of 48": the band is limited to its 5 most popular songs (${SONG_LIMITS.size} bands have a limit),`,
+    `  or to picked songs (${[...SONG_PICKS.values()].map((p) => p.name).join(", ")}).`,
     "- Albums: the band's songs come only from these albums in this genre.",
     "",
     "Bands are grouped by Deezer fans: **big** from " +
@@ -115,9 +123,11 @@ async function main() {
         ),
       };
     });
-    /** "5 of 48" for a band with a song limit, otherwise just the count. */
+    /** "5 of 48" for a band with a song limit or picks, otherwise just the count. */
     const songCount = (b: (typeof bands)[number]) =>
-      SONG_LIMITS.has(b.band.id) ? `${b.tracks.length} of ${b.available}` : String(b.tracks.length);
+      SONG_LIMITS.has(b.band.id) || SONG_PICKS.has(b.band.id)
+        ? `${b.tracks.length} of ${b.available}`
+        : String(b.tracks.length);
     const albumsOf = (b: (typeof bands)[number]) =>
       b.band.albums ? [...new Set(b.tracks.map((t) => t.albumTitle))].sort().join(", ") || "–" : "";
     const playable = bands.filter((b) => b.tracks.length > 0);

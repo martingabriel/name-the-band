@@ -20,20 +20,21 @@ looked up at runtime ([`src/lib/bands.ts`](src/lib/bands.ts) loads and checks th
 
 | Genre     | Bands | Source                                                                                                                                                                                                |
 | --------- | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Metalcore |    89 | [`metalcore-bands.json`](src/data/metalcore-bands.json): 92 bands exported from Artist Duel, kept as exported, minus Halestorm, Jutes, Black Tide and Caliban, plus RED (Deezer 7035). 88 have songs. |
+| Metalcore |    83 | [`metalcore-bands.json`](src/data/metalcore-bands.json): 92 bands exported from Artist Duel, kept as exported, minus Halestorm, Jutes, Black Tide, Caliban, Papa Roach, Avenged Sevenfold, Disturbed, Three Days Grace, Breaking Benjamin and Stone Sour, plus RED (Deezer 7035). 82 have songs. |
 | Pop-punk  |    51 | [`pop-punk-bands.json`](src/data/pop-punk-bands.json): composed from pop-punk rankings, ordered by Deezer fans, adjusted on request.                                                                  |
 | Emo       |    50 | [`emo-bands.json`](src/data/emo-bands.json): emo and scene bands, including crossovers with the other lists.                                                                                          |
 | Nu-metal  |    32 | [`nu-metal-bands.json`](src/data/nu-metal-bands.json): the genre's biggest bands, each limited to its albums of the peak years (late 90s to mid 2000s).                                               |
 
-A band may be in several genres (Paramore is pop-punk and emo; Papa Roach metalcore and nu-metal).
+A band may be in several genres (Paramore is pop-punk and emo; Black Veil Brides metalcore and emo).
 
 **Albums:** a band in a genre list may name albums (title → Deezer album IDs of its editions);
 there its songs come only from those albums. Every nu-metal band uses this (Linkin Park: _Hybrid
 Theory_ and _Meteora_), and so does mgk in pop-punk (_Tickets To My Downfall_).
 
-**Song limits:** 51 bands (e.g. Machine Head 5, Ice Nine Kills 25, Ramones 5, hellogoodbye 1) use
+**Song limits:** 48 bands (e.g. Machine Head 3, Ice Nine Kills 25, Ramones 5, hellogoodbye 1) use
 only their N most popular songs, on every difficulty and in every genre they are in. `SONG_LIMITS`
-in `bands.ts` holds the numbers; `npm run songs` writes [a Markdown list](#scripts) of every band
+in `bands.ts` holds the numbers. `SONG_PICKS` names the only songs a band plays instead (Wildways:
+"Till I Die"). `npm run songs` writes [a Markdown list](#scripts) of every band
 and song the game can use, per genre.
 
 ## Stack

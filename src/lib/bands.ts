@@ -47,6 +47,13 @@ export const REMOVED_BANDS: ReadonlyMap<number, string> = new Map([
   [4739350, "Jutes"],
   [74302, "Black Tide"],
   [7009, "Caliban"],
+  // Too big for the metalcore game (Papa Roach and Disturbed stay in nu-metal).
+  [89, "Papa Roach"],
+  [406, "Avenged Sevenfold"],
+  [2127, "Disturbed"],
+  [2978, "Three Days Grace"],
+  [5286, "Breaking Benjamin"],
+  [3701, "Stone Sour"],
 ]);
 
 /** Bands added to the metalcore game on request that are not in the Artist Duel export. */
@@ -60,39 +67,37 @@ export const ADDED_BANDS: readonly Band[] = [{ id: 7035, name: "RED" }];
 export const SONG_LIMITS: ReadonlyMap<number, { name: string; songs: number }> = new Map(
   (
     [
-      // Metalcore
+      // Metalcore (Black Veil Brides is in emo too)
       [3823, "As I Lay Dying", 10],
       [4501, "Atreyu", 15],
-      [406, "Avenged Sevenfold", 20],
       [8156852, "Bad Wolves", 2],
-      [443035, "Black Veil Brides", 10],
+      [443035, "Black Veil Brides", 2],
       [389793, "Bleed From Within", 5],
-      [5286, "Breaking Benjamin", 7],
       [390473, "Bury Tomorrow", 20],
-      [2127, "Disturbed", 5],
+      [12551392, "Caskets", 1],
       [12882, "Escape the Fate", 10],
-      [13652, "Fightstar", 10],
-      [392120, "Fire From the Gods", 2],
-      [158710, "Five Finger Death Punch", 15],
+      [13652, "Fightstar", 3],
+      [392120, "Fire From the Gods", 1],
+      [158710, "Five Finger Death Punch", 2],
       [5424025, "From Ashes To New", 10],
-      [10925070, "Holding Absence", 2],
+      [10925070, "Holding Absence", 1],
       [17000, "Hollywood Undead", 15],
       [210223, "I See Stars", 2],
       [390124, "Ice Nine Kills", 25],
       [1004734, "Imminence", 25],
-      [120, "In Flames", 15],
-      [2124, "Killswitch Engage", 15],
+      [120, "In Flames", 3],
+      [2124, "Killswitch Engage", 5],
       [14037861, "Light The Torch", 5],
-      [4055815, "Lost Society", 5],
-      [536, "Machine Head", 5],
-      [89, "Papa Roach", 10],
+      [4055815, "Lost Society", 1],
+      [536, "Machine Head", 3],
       [14095, "Polaris", 10],
       [288299, "Pop Evil", 3],
+      [7035, "RED", 5],
       [14973, "Sonic Syndicate", 2],
-      [3701, "Stone Sour", 5],
-      [5987728, "The Raven Age", 5],
-      [2978, "Three Days Grace", 15],
-      [6043452, "Wildways", 3],
+      [5987728, "The Raven Age", 3],
+      // Nu-metal (taken out of metalcore; the limits were set there)
+      [2127, "Disturbed", 5],
+      [89, "Papa Roach", 10],
       // Pop-punk (some of these bands are in emo too)
       [1725, "Ramones", 5],
       [5634, "McFly", 3],
@@ -116,6 +121,18 @@ export const SONG_LIMITS: ReadonlyMap<number, { name: string; songs: number }> =
       [950, "hellogoodbye", 1],
     ] as const
   ).map(([id, name, songs]) => [id, { name, songs }]),
+);
+
+/**
+ * Bands that play only the named songs, on every difficulty and in every genre
+ * they are in. A title matches every release of the song ("Till I Die (Live)"
+ * too). Deezer artist ID → titles.
+ */
+export const SONG_PICKS: ReadonlyMap<number, { name: string; titles: readonly string[] }> = new Map(
+  ([[6043452, "Wildways", ["Till I Die"]]] as const).map(([id, name, titles]) => [
+    id,
+    { name, titles },
+  ]),
 );
 
 function metalcoreBands(): Band[] {
@@ -175,6 +192,12 @@ function loadGenres(): Record<Genre, readonly Band[]> {
       throw new Error(`Song limit for ${name} (${id}): no such band in the game`);
     }
   }
+  for (const [id, { name }] of SONG_PICKS) {
+    if (names.get(id) !== name) {
+      throw new Error(`Song picks for ${name} (${id}): no such band in the game`);
+    }
+    if (SONG_LIMITS.has(id)) throw new Error(`${name} has both a song limit and song picks`);
+  }
   return Object.freeze(
     Object.fromEntries(GENRES.map((g) => [g, Object.freeze(genres[g])])) as Record<
       Genre,
@@ -215,15 +238,18 @@ export function cacheBands(genre: Genre): Band[] {
 
 /**
  * A band's songs as a genre uses them: only from the band's albums if it lists
- * any, one release per song (the most popular), most popular first, and cut to
- * the band's song limit if it has one.
+ * any, only its picked songs if it has picks, one release per song (the most
+ * popular), most popular first, and cut to the band's song limit if it has one.
  */
 export function songPool(band: Band, tracks: readonly CachedTrack[]): CachedTrack[] {
   const albums = band.albums ? new Set(band.albums) : null;
+  const picks = SONG_PICKS.get(band.id);
+  const picked = picks ? new Set(picks.titles.map((t) => songKey(band.id, t))) : null;
   const bySong = new Map<string, CachedTrack>();
   for (const track of tracks) {
     if (albums && !albums.has(track.albumId)) continue;
     const key = songKey(band.id, track.title);
+    if (picked && !picked.has(key)) continue;
     const existing = bySong.get(key);
     if (!existing || existing.rank < track.rank) bySong.set(key, track);
   }

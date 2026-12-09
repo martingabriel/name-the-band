@@ -7,6 +7,7 @@ import {
   GENRE_BANDS,
   REMOVED_BANDS,
   SONG_LIMITS,
+  SONG_PICKS,
   songPool,
 } from "./bands";
 import { GENRES } from "./game/config";
@@ -30,7 +31,19 @@ describe("band lists", () => {
     const metalcore = GENRE_BANDS.metalcore;
     expect(seed.bands).toHaveLength(92);
     expect(metalcore).toHaveLength(92 - REMOVED_BANDS.size + ADDED_BANDS.length);
-    for (const removed of ["Halestorm", "Jutes", "Black Tide", "Caliban"]) {
+    expect(REMOVED_BANDS.size).toBe(10);
+    for (const removed of [
+      "Halestorm",
+      "Jutes",
+      "Black Tide",
+      "Caliban",
+      "Papa Roach",
+      "Avenged Sevenfold",
+      "Disturbed",
+      "Three Days Grace",
+      "Breaking Benjamin",
+      "Stone Sour",
+    ]) {
       expect(names(metalcore)).not.toContain(removed);
     }
     expect(names(metalcore)).toContain("Architects");
@@ -77,23 +90,36 @@ describe("band lists", () => {
       expect(new Set(ids).size).toBe(ids.length);
     }
     expect(new Set(BANDS.map((b) => b.id)).size).toBe(BANDS.length);
-    // Paramore is pop-punk and emo; Papa Roach metalcore and nu-metal.
+    // Paramore is pop-punk and emo.
     expect(GENRE_BANDS["pop-punk"]).toContainEqual({ id: 10977, name: "Paramore" });
     expect(GENRE_BANDS.emo).toContainEqual({ id: 10977, name: "Paramore" });
     expect(BANDS.filter((b) => b.id === 10977)).toHaveLength(1);
   });
 
   it("caches a band with the albums of all its genres", () => {
+    for (const genre of GENRES) {
+      for (const band of cacheBands(genre)) {
+        expect(band, band.name).toEqual(BANDS.find((b) => b.id === band.id));
+      }
+    }
     const papaRoach = (bands: readonly Band[]) => bands.find((b) => b.name === "Papa Roach");
-    expect(papaRoach(GENRE_BANDS.metalcore)?.albums).toBeUndefined();
     const nuMetalAlbums = papaRoach(GENRE_BANDS["nu-metal"])?.albums;
     expect(nuMetalAlbums?.length).toBeGreaterThan(0);
     expect(papaRoach(BANDS)?.albums).toEqual(nuMetalAlbums);
-    expect(papaRoach(cacheBands("metalcore"))?.albums).toEqual(nuMetalAlbums);
+  });
+
+  it("has song picks only for bands in the game", () => {
+    expect(Object.fromEntries([...SONG_PICKS.values()].map((p) => [p.name, p.titles]))).toEqual({
+      Wildways: ["Till I Die"],
+    });
+    for (const [id, { name }] of SONG_PICKS) {
+      expect(BANDS.find((b) => b.id === id)?.name).toBe(name);
+      expect(SONG_LIMITS.has(id)).toBe(false);
+    }
   });
 
   it("has song limits only for bands in the game", () => {
-    expect(SONG_LIMITS.size).toBe(51);
+    expect(SONG_LIMITS.size).toBe(48);
     for (const [id, { name, songs }] of SONG_LIMITS) {
       expect(BANDS.find((b) => b.id === id)?.name).toBe(name);
       expect(songs).toBeGreaterThan(0);
@@ -101,19 +127,25 @@ describe("band lists", () => {
     const limits = Object.fromEntries([...SONG_LIMITS.values()].map((l) => [l.name, l.songs]));
     // Set on request.
     expect(limits).toMatchObject({
-      "Machine Head": 5,
       "Ice Nine Kills": 25,
       "Bad Wolves": 2,
-      "Fire From the Gods": 2,
       "Sonic Syndicate": 2,
       "I See Stars": 2,
-      "Stone Sour": 5,
       Disturbed: 5,
       "Papa Roach": 10,
       "Pop Evil": 3,
-      "Breaking Benjamin": 7,
-      "Holding Absence": 2,
-      Wildways: 3,
+      "Lost Society": 1,
+      "Fire From the Gods": 1,
+      Fightstar: 3,
+      "The Raven Age": 3,
+      Caskets: 1,
+      "Holding Absence": 1,
+      "Five Finger Death Punch": 2,
+      "Black Veil Brides": 2,
+      "Killswitch Engage": 5,
+      "Machine Head": 3,
+      "In Flames": 3,
+      RED: 5,
       Ramones: 5,
       McFly: 3,
       "Jimmy Eat World": 10,
@@ -140,8 +172,19 @@ describe("band lists", () => {
 describe("songPool", () => {
   it("keeps a limited band's N most popular songs, most popular first", () => {
     const tracks = [10, 70, 30, 90, 50, 20, 80].map((rank, i) => track(i + 1, rank));
-    // Machine Head is limited to 5 songs.
-    expect(songPool(machineHead, tracks).map((t) => t.rank)).toEqual([90, 80, 70, 50, 30]);
+    // Machine Head is limited to 3 songs.
+    expect(songPool(machineHead, tracks).map((t) => t.rank)).toEqual([90, 80, 70]);
+  });
+
+  it("keeps only a band's picked songs, in every release", () => {
+    const wildways = { id: 6043452, name: "Wildways" };
+    const tracks = [
+      track(1, 900, 1, "Мрак"),
+      track(2, 500, 1, "Till I Die"),
+      track(3, 700, 2, "Till I Die (Live)"),
+      track(4, 400, 1, "Cvety (Acoustic)"),
+    ];
+    expect(songPool(wildways, tracks).map((t) => t.id)).toEqual([3]);
   });
 
   it("keeps every song of a band without a limit", () => {
