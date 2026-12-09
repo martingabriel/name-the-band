@@ -31,6 +31,8 @@ export const bandTracks = pgTable("band_tracks", {
   fetchedAt: timestampTz("fetched_at").notNull(),
   /** What was fetched: "top", or "top+<album IDs>" (see sourceKey() in tracks/cache.ts). */
   source: text("source").notNull().default(""),
+  /** The band's Deezer fans when fetched; famous bands are likelier answers. Null in old rows. */
+  fans: integer("fans"),
 });
 
 export const games = pgTable(

@@ -5,6 +5,7 @@ import { normalizeTitle } from "../tracks/song-key";
 import type { Band, CachedTrack } from "../tracks/types";
 import { DIFFICULTY_SETTINGS, EDGE_MARGIN_MS, PREVIEW_MS, REVEAL_MS, TOTAL_ROUNDS } from "./config";
 import {
+  fameWeights,
   generateQuestion,
   NotEnoughTracksError,
   pickClipOffsetMs,
@@ -196,6 +197,47 @@ describe("generateQuestion", () => {
       });
       expect(q.options[q.correctIndex]!.trackId).toBe(5001);
     }
+  });
+
+  it("picks famous bands as the answer more often, small ones still sometimes", () => {
+    const bands: Band[] = Array.from({ length: 6 }, (_, i) => ({ id: i + 1, name: `B${i + 1}` }));
+    const tracksByBand = new Map(bands.map((b) => [b.id, [track(b.id, 1, 100)]]));
+    // Band 1 has 1,000,000 fans, the others 10,000: 100× the fans → 31.6× as likely.
+    const fans = new Map(bands.map((b) => [b.id, b.id === 1 ? 1_000_000 : 10_000]));
+    const bandWeights = fameWeights(bands, fans);
+    const answers = new Map<number, number>();
+    const rng = seededRng(3);
+    for (let i = 0; i < 2000; i++) {
+      const q = generateQuestion({
+        bands,
+        tracksByBand,
+        usedTitles: new Set(),
+        usedAnswerBandIds: new Set(),
+        bandWeights,
+        rng,
+      });
+      const id = q.options[q.correctIndex]!.bandId;
+      answers.set(id, (answers.get(id) ?? 0) + 1);
+    }
+    // Expected share of band 1: 31.6 / (31.6 + 5) ≈ 86 %.
+    expect(answers.get(1)! / 2000).toBeGreaterThan(0.8);
+    expect(answers.get(1)! / 2000).toBeLessThan(0.92);
+    for (let id = 2; id <= 6; id++) expect(answers.get(id) ?? 0).toBeGreaterThan(20);
+  });
+
+  it("weighs a band with unknown fans like the median band, and tiny bands as 1,000 fans", () => {
+    const bands: Band[] = [1, 2, 3, 4].map((id) => ({ id, name: `B${id}` }));
+    const weights = fameWeights(
+      bands,
+      new Map([
+        [1, 10],
+        [2, 160_000],
+        [3, 1_000_000],
+      ]),
+    );
+    expect(weights.get(1)).toBeCloseTo(1_000 ** 0.75);
+    expect(weights.get(4)).toBeCloseTo(160_000 ** 0.75);
+    expect(weights.get(3)! / weights.get(2)!).toBeCloseTo((1_000_000 / 160_000) ** 0.75);
   });
 
   it("fails clearly when fewer than five bands have unused songs", () => {

@@ -29,12 +29,14 @@ function fakeSource(fail = new Set<number>()) {
     t(bandId, albumId * 1000, albumId),
     t(bandId, bandId * 10),
   ]);
+  const artistFans = vi.fn(async (bandId: number) => bandId * 1000);
   const source: TrackSource = {
     artistTopTracks,
     albumTracks,
+    artistFans,
     trackPreview: async () => ({ url: "https://x", expiresAt: new Date() }),
   };
-  return { source, artistTopTracks, albumTracks };
+  return { source, artistTopTracks, albumTracks, artistFans };
 }
 
 describe("band track cache", () => {
@@ -63,6 +65,7 @@ describe("band track cache", () => {
       tracks: [t(1, 10), { ...t(1, 11), title: "Song 11 (Instrumental)" }],
       fetchedAt: new Date(0),
       source: "top",
+      fans: 5,
     });
     await expect(getBandTracks(db, source, band(1), 1000)).resolves.toEqual([t(1, 10)]);
     expect(artistTopTracks).not.toHaveBeenCalled();
@@ -111,6 +114,7 @@ describe("band track cache", () => {
       tracks: [t(big, big)],
       fetchedAt: new Date(0),
       source: "top",
+      fans: 5,
     });
     await expect(getBandTracks(db, source, band(big), 1000)).resolves.toEqual([t(big, big)]);
   });
@@ -146,8 +150,36 @@ describe("band track cache", () => {
       tracks: [old as CachedTrack],
       fetchedAt: new Date(0),
       source: "top",
+      fans: 5,
     });
     await expect(getBandTracks(db, source, band(1), 1000)).resolves.toEqual([t(1, 10)]);
     expect(artistTopTracks).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps each band's fans and returns them with the tracks", async () => {
+    const { source, artistFans } = fakeSource();
+    const bands = [band(1), band(2)];
+    const first = await loadAllBandTracks(db, source, bands, 0);
+    expect([...first.fansByBand]).toEqual([
+      [1, 1000],
+      [2, 2000],
+    ]);
+    // Served from the cache, fans included.
+    const second = await loadAllBandTracks(db, source, bands, 1000);
+    expect(second.fansByBand.get(2)).toBe(2000);
+    expect(artistFans).toHaveBeenCalledTimes(2);
+  });
+
+  it("fetches again rows cached before fans were kept", async () => {
+    const { source, artistTopTracks } = fakeSource();
+    await db.insert(bandTracks).values({
+      bandId: 1,
+      tracks: [t(1, 10)],
+      fetchedAt: new Date(0),
+      source: "top",
+    });
+    const { fansByBand } = await loadAllBandTracks(db, source, [band(1)], 1000);
+    expect(artistTopTracks).toHaveBeenCalledTimes(1);
+    expect(fansByBand.get(1)).toBe(1000);
   });
 });

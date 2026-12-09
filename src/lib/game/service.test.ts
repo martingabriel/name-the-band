@@ -58,6 +58,7 @@ function fakeSource(noPreview = new Set<number>()) {
         coverUrl: null,
         rank: 500_000 - ((albumId + i * 1000) % 400_000),
       })),
+    artistFans: async (bandId: number) => (bandId % 97) * 10_000,
     trackPreview,
   };
   return { source, trackPreview };

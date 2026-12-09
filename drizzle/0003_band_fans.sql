@@ -1,0 +1,1 @@
+ALTER TABLE "band_tracks" ADD COLUMN "fans" integer;

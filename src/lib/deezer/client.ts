@@ -10,6 +10,8 @@ export interface TrackSource {
   artistTopTracks(bandId: number): Promise<CachedTrack[]>;
   /** The tracks of one album where the band is the main artist, most popular first. */
   albumTracks(bandId: number, albumId: number): Promise<CachedTrack[]>;
+  /** The band's number of Deezer fans: how famous it is (makes famous bands more likely answers). */
+  artistFans(bandId: number): Promise<number>;
   /** A freshly signed preview URL for one track. */
   trackPreview(trackId: number): Promise<FreshPreview>;
 }
@@ -29,6 +31,8 @@ const trackSchema = z.object({
 });
 
 const listSchema = z.object({ data: z.array(z.unknown()) });
+
+const artistSchema = z.object({ nb_fan: z.number().int().nonnegative() });
 
 const albumSchema = z.object({
   id: z.number().int().positive(),
@@ -112,6 +116,12 @@ export class DeezerTrackSource implements TrackSource {
         item && typeof item === "object" ? { ...item, album: albumInfo } : item,
       ),
     );
+  }
+
+  async artistFans(bandId: number): Promise<number> {
+    const parsed = artistSchema.safeParse(await this.http.get(`/artist/${bandId}`));
+    if (!parsed.success) throw new DeezerError(`Unexpected artist payload for ${bandId}`, false);
+    return parsed.data.nb_fan;
   }
 
   async trackPreview(trackId: number): Promise<FreshPreview> {

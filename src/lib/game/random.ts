@@ -31,3 +31,17 @@ export function shuffle<T>(rng: Rng, items: readonly T[]): T[] {
   }
   return out;
 }
+
+/** One item, chosen with probability proportional to its weight (weights ≤ 0 never win). */
+export function pickWeighted<T>(rng: Rng, items: readonly T[], weight: (item: T) => number): T {
+  if (items.length === 0) throw new Error("pickWeighted() from an empty list");
+  const weights = items.map((item) => Math.max(0, weight(item)));
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  if (!(total > 0)) return pick(rng, items);
+  let x = rng() * total;
+  for (let i = 0; i < items.length; i++) {
+    x -= weights[i]!;
+    if (x < 0) return items[i]!;
+  }
+  return items[items.length - 1]!;
+}

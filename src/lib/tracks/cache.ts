@@ -23,13 +23,20 @@ interface Row {
   tracks: unknown;
   fetchedAt: Date;
   source: string;
+  fans: number | null;
 }
 
 interface Cached {
   tracks: CachedTrack[];
   fetchedAt: Date;
-  /** Fetched for the band's current album list (otherwise only a fallback). */
+  fans: number | null;
+  /** Fetched for the band's current album list, with its fans (otherwise only a fallback). */
   current: boolean;
+}
+
+interface Fetched {
+  tracks: CachedTrack[];
+  fans: number;
 }
 
 function readRow(row: Row | undefined, band: Band): Cached | null {
@@ -44,26 +51,32 @@ function readRow(row: Row | undefined, band: Band): Cached | null {
       .filter((t) => !isInstrumental(t) && !isMarkedCover(t.title))
       .map((t) => ({ ...t, title: displayTitle(t.title) })),
     fetchedAt: row.fetchedAt,
-    current: row.source === sourceKey(band),
+    fans: row.fans,
+    // Rows from before fan counts were kept are fetched again.
+    current: row.source === sourceKey(band) && row.fans !== null,
   };
 }
 
 const isFresh = (cached: Cached, now: number, maxAgeMs: number): boolean =>
   cached.current && now - cached.fetchedAt.getTime() < maxAgeMs;
 
-/** The band's top tracks plus the tracks of its albums, each track once, most popular first. */
-async function fetchTracks(source: TrackSource, band: Band): Promise<CachedTrack[]> {
-  const lists = await Promise.all([
+/**
+ * The band's top tracks plus the tracks of its albums (each track once, most
+ * popular first) and its number of fans.
+ */
+async function fetchBand(source: TrackSource, band: Band): Promise<Fetched> {
+  const [fans, ...lists] = await Promise.all([
+    source.artistFans(band.id),
     source.artistTopTracks(band.id),
     ...[...new Set(band.albums ?? [])].map((albumId) => source.albumTracks(band.id, albumId)),
   ]);
   const byId = new Map<number, CachedTrack>();
   for (const track of lists.flat()) if (!byId.has(track.id)) byId.set(track.id, track);
-  return [...byId.values()].sort((a, b) => b.rank - a.rank);
+  return { tracks: [...byId.values()].sort((a, b) => b.rank - a.rank), fans };
 }
 
 /** Concurrent fetches of the same band share one request (within one server process). */
-const inFlight = new Map<string, Promise<CachedTrack[]>>();
+const inFlight = new Map<string, Promise<Fetched>>();
 
 function refresh(db: AppDatabase, source: TrackSource, band: Band, now: number) {
   const fetched = sourceKey(band);
@@ -71,13 +84,13 @@ function refresh(db: AppDatabase, source: TrackSource, band: Band, now: number) 
   let pending = inFlight.get(key);
   if (!pending) {
     pending = (async () => {
-      const tracks = await fetchTracks(source, band);
-      const row = { tracks, fetchedAt: new Date(now), source: fetched };
+      const result = await fetchBand(source, band);
+      const row = { ...result, fetchedAt: new Date(now), source: fetched };
       await db
         .insert(bandTracks)
         .values({ bandId: band.id, ...row })
         .onConflictDoUpdate({ target: bandTracks.bandId, set: row });
-      return tracks;
+      return result;
     })().finally(() => inFlight.delete(key));
     inFlight.set(key, pending);
   }
@@ -98,7 +111,7 @@ export async function getBandTracks(
   const cached = readRow(row, band);
   if (cached && isFresh(cached, now, TOP_TRACKS_TTL_MS)) return cached.tracks;
   try {
-    return await refresh(db, source, band, now);
+    return (await refresh(db, source, band, now)).tracks;
   } catch (error) {
     if (cached) return cached.tracks;
     throw error;
@@ -107,6 +120,8 @@ export async function getBandTracks(
 
 export interface LoadResult {
   tracksByBand: Map<number, CachedTrack[]>;
+  /** Deezer fans per band (missing when never fetched successfully). */
+  fansByBand: Map<number, number>;
   /** Bands that have no usable data (never fetched successfully). */
   failed: number[];
 }
@@ -126,18 +141,23 @@ export async function loadAllBandTracks(
 ): Promise<LoadResult> {
   const rows = new Map((await db.select().from(bandTracks)).map((r) => [r.bandId, r]));
   const tracksByBand = new Map<number, CachedTrack[]>();
+  const fansByBand = new Map<number, number>();
   const failed: number[] = [];
+  const keep = (bandId: number, data: { tracks: CachedTrack[]; fans: number | null }) => {
+    tracksByBand.set(bandId, data.tracks);
+    if (data.fans !== null) fansByBand.set(bandId, data.fans);
+  };
   await Promise.all(
     bands.map(async (band) => {
       const cached = readRow(rows.get(band.id), band);
       if (cached && isFresh(cached, now, maxAgeMs)) {
-        tracksByBand.set(band.id, cached.tracks);
+        keep(band.id, cached);
         return;
       }
       try {
-        tracksByBand.set(band.id, await refresh(db, source, band, now));
+        keep(band.id, await refresh(db, source, band, now));
       } catch (error) {
-        if (cached) tracksByBand.set(band.id, cached.tracks);
+        if (cached) keep(band.id, cached);
         else {
           failed.push(band.id);
           console.warn(`[tracks] could not load ${band.name}:`, (error as Error).message);
@@ -145,5 +165,5 @@ export async function loadAllBandTracks(
       }
     }),
   );
-  return { tracksByBand, failed };
+  return { tracksByBand, fansByBand, failed };
 }

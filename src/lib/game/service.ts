@@ -13,7 +13,13 @@ import {
   type Difficulty,
   type Genre,
 } from "./config";
-import { generateQuestion, NotEnoughTracksError, pickClipOffsetMs, usedTitlesOf } from "./question";
+import {
+  fameWeights,
+  generateQuestion,
+  NotEnoughTracksError,
+  pickClipOffsetMs,
+  usedTitlesOf,
+} from "./question";
 import type { Rng } from "./random";
 import type {
   AnswerView,
@@ -166,6 +172,8 @@ async function buildRound(deps: GameDeps, game: Game, number: number): Promise<R
   const bands = GENRE_BANDS[game.genre];
   const loaded = await loadAllBandTracks(db, source, cacheBands(game.genre));
   const tracksByBand = songPools(bands, loaded.tracksByBand);
+  // Famous bands are likelier answers.
+  const bandWeights = fameWeights(bands, loaded.fansByBand);
   const previous = await roundsOf(db, game.id);
   const excluded = new Set<number>();
 
@@ -179,6 +187,7 @@ async function buildRound(deps: GameDeps, game: Game, number: number): Promise<R
         usedAnswerBandIds: new Set(previous.map((r) => r.bandId)),
         excludedAnswerTrackIds: excluded,
         songsPerBand: DIFFICULTY_SETTINGS[game.difficulty].songsPerBand,
+        bandWeights,
         rng,
       });
     } catch (error) {

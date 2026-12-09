@@ -50,6 +50,16 @@ export const REVEAL_MS = 10_000;
  */
 export const LATEST_CLIP_END_MS = PREVIEW_MS - Math.max(EDGE_MARGIN_MS, REVEAL_MS);
 
+/**
+ * How strongly fame decides which band is the answer: a band's chance is
+ * proportional to (Deezer fans) ^ FAME_EXPONENT. 0 would make every band equally
+ * likely, 1 proportional to fans. At 0.75 a 10× more famous band is about 5.6×
+ * as likely, so famous bands fill most rounds and small ones still come up.
+ */
+export const FAME_EXPONENT = 0.75;
+/** Fan counts below this count as this, so a tiny band is unlikely but never impossible. */
+export const MIN_FANS_FOR_WEIGHT = 1_000;
+
 /** The correct song is one of the band's N most popular tracks, so it is guessable. */
 export const CORRECT_POOL_SIZE = 10;
 /** Wrong options are drawn at random from the N bands whose closest track is nearest in popularity. */

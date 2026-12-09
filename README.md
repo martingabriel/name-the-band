@@ -128,7 +128,10 @@ Measured on the server, so a client can't report a faster time (for leaderboards
 0. Only the game's genre's bands take part. Every band's songs are first cut to its albums and
    its song limit, if it has them (see above). On Easy they are then cut again to the 3 most
    popular (Deezer `rank`), for answers and wrong options alike.
-1. Pick a band not yet used as an answer in this game, then one of its 10 most popular unused songs.
+1. Pick a band not yet used as an answer in this game, then one of its 10 most popular unused
+   songs. Famous bands are likelier: a band's weight is its Deezer fan count to the power 0.75
+   (`FAME_EXPONENT`; fans are cached with its songs), so a band with 10× the fans is about 5.6×
+   as likely. Most rounds go to well-known bands, small ones still come up now and then.
 2. For every other band, take its unused song closest in popularity (Deezer `rank`, log scale).
 3. Pick 4 of the 8 closest bands at random. So: 5 options, 1 correct, 5 different bands, and
    wrong options that are about as popular as the answer.
