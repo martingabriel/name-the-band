@@ -4,8 +4,8 @@ import type { RoundOption } from "../db/schema";
 import { normalizeTitle } from "../tracks/song-key";
 import type { Band, CachedTrack } from "../tracks/types";
 import { DIFFICULTY_SETTINGS, EDGE_MARGIN_MS, PREVIEW_MS, REVEAL_MS, TOTAL_ROUNDS } from "./config";
+import { answerMix, fameTier, remainingAnswers } from "./answer-mix";
 import {
-  fameWeights,
   generateQuestion,
   NotEnoughTracksError,
   pickClipOffsetMs,
@@ -199,45 +199,87 @@ describe("generateQuestion", () => {
     }
   });
 
-  it("picks famous bands as the answer more often, small ones still sometimes", () => {
-    const bands: Band[] = Array.from({ length: 6 }, (_, i) => ({ id: i + 1, name: `B${i + 1}` }));
-    const tracksByBand = new Map(bands.map((b) => [b.id, [track(b.id, 1, 100)]]));
-    // Band 1 has 1,000,000 fans, the others 10,000: 100× the fans → 31.6× as likely.
-    const fans = new Map(bands.map((b) => [b.id, b.id === 1 ? 1_000_000 : 10_000]));
-    const bandWeights = fameWeights(bands, fans);
-    const answers = new Map<number, number>();
-    const rng = seededRng(3);
-    for (let i = 0; i < 2000; i++) {
-      const q = generateQuestion({
-        bands,
-        tracksByBand,
-        usedTitles: new Set(),
-        usedAnswerBandIds: new Set(),
-        bandWeights,
-        rng,
-      });
-      const id = q.options[q.correctIndex]!.bandId;
-      answers.set(id, (answers.get(id) ?? 0) + 1);
+  describe("answer mix", () => {
+    /** `big` bands with 1M fans, `mid` with 200k, `small` with 20k; 10 songs each (enough that wrong options never use up a band). */
+    function library(big: number, mid: number, small: number) {
+      const bands: Band[] = [];
+      const fans = new Map<number, number>();
+      for (const [count, n] of [
+        [big, 1_000_000],
+        [mid, 200_000],
+        [small, 20_000],
+      ] as const) {
+        for (let i = 0; i < count; i++) {
+          const id = bands.length + 1;
+          bands.push({ id, name: `B${id}` });
+          fans.set(id, n);
+        }
+      }
+      const tracksByBand = new Map(
+        bands.map((b) => [
+          b.id,
+          Array.from({ length: 10 }, (_, i) => track(b.id, i + 1, 50_000 * (i + 1))),
+        ]),
+      );
+      return { bands, fans, tracksByBand };
     }
-    // Expected share of band 1: 31.6 / (31.6 + 5) ≈ 86 %.
-    expect(answers.get(1)! / 2000).toBeGreaterThan(0.8);
-    expect(answers.get(1)! / 2000).toBeLessThan(0.92);
-    for (let id = 2; id <= 6; id++) expect(answers.get(id) ?? 0).toBeGreaterThan(20);
-  });
 
-  it("weighs a band with unknown fans like the median band, and tiny bands as 1,000 fans", () => {
-    const bands: Band[] = [1, 2, 3, 4].map((id) => ({ id, name: `B${id}` }));
-    const weights = fameWeights(
-      bands,
-      new Map([
-        [1, 10],
-        [2, 160_000],
-        [3, 1_000_000],
-      ]),
-    );
-    expect(weights.get(1)).toBeCloseTo(1_000 ** 0.75);
-    expect(weights.get(4)).toBeCloseTo(160_000 ** 0.75);
-    expect(weights.get(3)! / weights.get(2)!).toBeCloseTo((1_000_000 / 160_000) ** 0.75);
+    /** Answers per game from each group, over many simulated games. */
+    function playGames(lib: ReturnType<typeof library>, games: number) {
+      const mix = answerMix(lib.bands, lib.fans);
+      const perGame: Record<string, number>[] = [];
+      const rng = seededRng(11);
+      for (let g = 0; g < games; g++) {
+        const rounds: { options: RoundOption[]; question: Question }[] = [];
+        const answerIds: number[] = [];
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const question = generateQuestion({
+            bands: lib.bands,
+            tracksByBand: lib.tracksByBand,
+            usedTitles: usedTitlesOf(rounds),
+            usedAnswerBandIds: new Set(answerIds),
+            answerMix: { mix, remaining: remainingAnswers(mix, answerIds) },
+            rng,
+          });
+          rounds.push({ options: question.options, question });
+          answerIds.push(question.options[question.correctIndex]!.bandId);
+        }
+        const counts: Record<string, number> = { big: 0, mid: 0, small: 0 };
+        for (const id of answerIds) counts[mix.tierOf.get(id)!]!++;
+        perGame.push(counts);
+      }
+      return { mix, perGame };
+    }
+
+    it("groups bands by Deezer fans: big from 500k, mid-size from 100k", () => {
+      expect(fameTier(2_000_000)).toBe("big");
+      expect(fameTier(500_000)).toBe("big");
+      expect(fameTier(499_999)).toBe("mid");
+      expect(fameTier(100_000)).toBe("mid");
+      expect(fameTier(99_999)).toBe("small");
+      expect(fameTier(undefined)).toBe("mid");
+    });
+
+    it("plays 5 big, 3 mid-size and 2 small bands in every game", () => {
+      const { mix, perGame } = playGames(library(12, 10, 30), 30);
+      expect(mix.perGame).toEqual({ big: 5, mid: 3, small: 2 });
+      for (const counts of perGame) expect(counts).toEqual({ big: 5, mid: 3, small: 2 });
+    });
+
+    it("moves answers to smaller bands when a group has too few bands (emo: 5 big)", () => {
+      // 60 % of 5 big bands: 3 answers; the other 2 go to the mid-size bands.
+      expect(answerMix(library(5, 9, 36).bands, library(5, 9, 36).fans).perGame).toEqual({
+        big: 3,
+        mid: 5,
+        small: 2,
+      });
+      const { perGame } = playGames(library(5, 9, 36), 10);
+      for (const counts of perGame) expect(counts).toEqual({ big: 3, mid: 5, small: 2 });
+      // Too few bands overall: still 10 answers.
+      const tiny = library(2, 2, 6);
+      const total = Object.values(answerMix(tiny.bands, tiny.fans).perGame).reduce((a, b) => a + b);
+      expect(total).toBe(TOTAL_ROUNDS);
+    });
   });
 
   it("fails clearly when fewer than five bands have unused songs", () => {

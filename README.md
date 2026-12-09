@@ -129,9 +129,12 @@ Measured on the server, so a client can't report a faster time (for leaderboards
    its song limit, if it has them (see above). On Easy they are then cut again to the 3 most
    popular (Deezer `rank`), for answers and wrong options alike.
 1. Pick a band not yet used as an answer in this game, then one of its 10 most popular unused
-   songs. Famous bands are likelier: a band's weight is its Deezer fan count to the power 0.75
-   (`FAME_EXPONENT`; fans are cached with its songs), so a band with 10× the fans is about 5.6×
-   as likely. Most rounds go to well-known bands, small ones still come up now and then.
+   songs. Bands are grouped by Deezer fans (big from 500k, mid-size from 100k, small below; fans
+   are cached with the songs), and every game takes **5 answers from big bands, 3 from mid-size
+   and 2 from small ones**, in random order, any band in a group equally likely
+   ([`answer-mix.ts`](src/lib/game/answer-mix.ts), `ANSWERS_PER_TIER`). A group gets at most 60 %
+   of its band count per game, so no band is in nearly every game; the rest moves to the next
+   smaller group (emo, with 5 big bands: 3 big, 5 mid-size, 2 small).
 2. For every other band, take its unused song closest in popularity (Deezer `rank`, log scale).
 3. Pick 4 of the 8 closest bands at random. So: 5 options, 1 correct, 5 different bands, and
    wrong options that are about as popular as the answer.

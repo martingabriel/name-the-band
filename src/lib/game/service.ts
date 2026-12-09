@@ -13,13 +13,8 @@ import {
   type Difficulty,
   type Genre,
 } from "./config";
-import {
-  fameWeights,
-  generateQuestion,
-  NotEnoughTracksError,
-  pickClipOffsetMs,
-  usedTitlesOf,
-} from "./question";
+import { answerMix, remainingAnswers } from "./answer-mix";
+import { generateQuestion, NotEnoughTracksError, pickClipOffsetMs, usedTitlesOf } from "./question";
 import type { Rng } from "./random";
 import type {
   AnswerView,
@@ -172,8 +167,11 @@ async function buildRound(deps: GameDeps, game: Game, number: number): Promise<R
   const bands = GENRE_BANDS[game.genre];
   const loaded = await loadAllBandTracks(db, source, cacheBands(game.genre));
   const tracksByBand = songPools(bands, loaded.tracksByBand);
-  // Famous bands are likelier answers.
-  const bandWeights = fameWeights(bands, loaded.fansByBand);
+  // Answers per game from big, mid-size and small bands (see answer-mix.ts).
+  const mix = answerMix(
+    bands.filter((b) => (tracksByBand.get(b.id)?.length ?? 0) > 0),
+    loaded.fansByBand,
+  );
   const previous = await roundsOf(db, game.id);
   const excluded = new Set<number>();
 
@@ -187,7 +185,13 @@ async function buildRound(deps: GameDeps, game: Game, number: number): Promise<R
         usedAnswerBandIds: new Set(previous.map((r) => r.bandId)),
         excludedAnswerTrackIds: excluded,
         songsPerBand: DIFFICULTY_SETTINGS[game.difficulty].songsPerBand,
-        bandWeights,
+        answerMix: {
+          mix,
+          remaining: remainingAnswers(
+            mix,
+            previous.map((r) => r.bandId),
+          ),
+        },
         rng,
       });
     } catch (error) {

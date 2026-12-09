@@ -11,7 +11,7 @@ import { bandTracks } from "../src/lib/db/schema";
 import {
   CORRECT_POOL_SIZE,
   DIFFICULTY_SETTINGS,
-  FAME_EXPONENT,
+  FAME_TIER_MIN_FANS,
   GENRE_LABELS,
   GENRES,
   TOTAL_ROUNDS,
@@ -19,23 +19,30 @@ import {
 import { loadAllBandTracks } from "../src/lib/tracks/cache";
 import { isInstrumental } from "../src/lib/tracks/instrumental";
 import { normalizeTitle } from "../src/lib/tracks/song-key";
-import { fameWeights } from "../src/lib/game/question";
-import { pickWeighted, seededRng } from "../src/lib/game/random";
+import {
+  answerMix,
+  pickAnswerBand,
+  remainingAnswers,
+  type AnswerMix,
+} from "../src/lib/game/answer-mix";
+import { seededRng } from "../src/lib/game/random";
 import { cachedTracksSchema, type Band } from "../src/lib/tracks/types";
 
 const OUT = path.resolve(process.argv[2] ?? "song-list.md");
 const EASY = DIFFICULTY_SETTINGS.easy.songsPerBand ?? 3;
 
-/** Share of games in which each band is an answer at least once, from simulated games. */
-function simulateAnswers(bands: Band[], weights: Map<number, number>, games = 5000) {
+/** Share of games in which each band is an answer, from simulated games. */
+function simulateAnswers(bands: Band[], mix: AnswerMix, games = 5000) {
   const rng = seededRng(1);
   const counts = new Map<number, number>();
   for (let g = 0; g < games; g++) {
-    const left = [...bands];
-    for (let r = 0; r < TOTAL_ROUNDS && left.length > 0; r++) {
-      const band = pickWeighted(rng, left, (b) => weights.get(b.id) ?? 0);
+    const answers: number[] = [];
+    for (let r = 0; r < TOTAL_ROUNDS; r++) {
+      const left = bands.filter((b) => !answers.includes(b.id));
+      if (left.length === 0) break;
+      const band = pickAnswerBand(rng, left, { mix, remaining: remainingAnswers(mix, answers) });
+      answers.push(band.id);
       counts.set(band.id, (counts.get(band.id) ?? 0) + 1);
-      left.splice(left.indexOf(band), 1);
     }
   }
   return new Map([...counts].map(([id, n]) => [id, n / games]));
@@ -81,10 +88,15 @@ async function main() {
     `- "5 of 48": the band is limited to its 5 most popular songs (${SONG_LIMITS.size} bands have a limit).`,
     "- Albums: the band's songs come only from these albums in this genre.",
     "",
-    "Every game picks its answer bands at random from its genre's bands, each band at most once",
-    `per game. Famous bands are likelier: a band's weight is (Deezer fans) ^ ${FAME_EXPONENT}. "Answer"`,
-    "is the share of games in which a band is an answer at least once (simulated). Wrong options",
-    "come from bands whose closest song is about as popular as the answer.",
+    "Bands are grouped by Deezer fans: **big** from " +
+      FAME_TIER_MIN_FANS.big.toLocaleString("en") +
+      ", **mid** from " +
+      FAME_TIER_MIN_FANS.mid.toLocaleString("en") +
+      ", **small** below. Every game has a set number of",
+    "answers from each group (normally 5 big, 3 mid, 2 small), each band at most once; within a",
+    'group every band is equally likely. "Answer" is the share of games in which a band is the',
+    "answer (simulated). Wrong options come from bands whose closest song is about as popular as",
+    "the answer.",
     "",
   ];
   const summary: string[] = [];
@@ -111,13 +123,15 @@ async function main() {
     const playable = bands.filter((b) => b.tracks.length > 0);
     const total = playable.reduce((n, b) => n + b.tracks.length, 0);
     const label = GENRE_LABELS[genre];
+    const mix = answerMix(
+      playable.map((b) => b.band),
+      fansByBand,
+    );
     const answerShare = simulateAnswers(
       playable.map((b) => b.band),
-      fameWeights(
-        playable.map((b) => b.band),
-        fansByBand,
-      ),
+      mix,
     );
+    const groupOf = (b: (typeof bands)[number]) => mix.tierOf.get(b.band.id) ?? "–";
     const percent = (b: (typeof bands)[number]) =>
       `${Math.round((answerShare.get(b.band.id) ?? 0) * 100)} %`;
     const fansOf = (b: (typeof bands)[number]) =>
@@ -128,7 +142,7 @@ async function main() {
       `# ${label}`,
       "",
       `- **${playable.length} bands** with songs, **${total} songs** in total.`,
-      `- With all bands equally likely, a band would be an answer in ${Math.round((TOTAL_ROUNDS / playable.length) * 100)} % of games; famous bands now more, small ones less (column Answer).`,
+      `- Answers per game: ${mix.perGame.big} big, ${mix.perGame.mid} mid, ${mix.perGame.small} small.`,
       ...(genre === "metalcore"
         ? [`- Removed on request: ${[...REMOVED_BANDS.values()].join(", ")}.`]
         : []),
@@ -138,8 +152,8 @@ async function main() {
           (b) => `- **${b.band.name}** has no songs (Deezer credits them to another artist ID).`,
         ),
       "",
-      "| Band | Fans | Answer | Songs | Easy songs (top 3) |",
-      "| ---- | ---: | -----: | ----: | ------------------ |",
+      "| Band | Group | Fans | Answer | Songs | Easy songs (top 3) |",
+      "| ---- | ----- | ---: | -----: | ----: | ------------------ |",
       ...[...bands]
         .sort(
           (a, b) =>
@@ -148,7 +162,7 @@ async function main() {
         )
         .map(
           (b) =>
-            `| ${b.band.name} | ${fansOf(b)} | ${percent(b)} | ${songCount(b)} | ${
+            `| ${b.band.name} | ${groupOf(b)} | ${fansOf(b)} | ${percent(b)} | ${songCount(b)} | ${
               b.tracks
                 .slice(0, EASY)
                 .map((t) => t.title.replace(/\|/g, "\\|"))

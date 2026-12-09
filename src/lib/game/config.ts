@@ -50,15 +50,25 @@ export const REVEAL_MS = 10_000;
  */
 export const LATEST_CLIP_END_MS = PREVIEW_MS - Math.max(EDGE_MARGIN_MS, REVEAL_MS);
 
+/** Bands are grouped by fame (Deezer fans) to set how many answers per game come from each. */
+export const FAME_TIERS = ["big", "mid", "small"] as const;
+export type FameTier = (typeof FAME_TIERS)[number];
+
+/** Fans from which a band is big or mid-size; fewer fans: small. Unknown fans count as mid-size. */
+export const FAME_TIER_MIN_FANS = { big: 500_000, mid: 100_000 } as const;
+
 /**
- * How strongly fame decides which band is the answer: a band's chance is
- * proportional to (Deezer fans) ^ FAME_EXPONENT. 0 would make every band equally
- * likely, 1 proportional to fans. At 0.75 a 10× more famous band is about 5.6×
- * as likely, so famous bands fill most rounds and small ones still come up.
+ * Answers per game from each group, in random order: famous bands most of the
+ * game, a few small ones for a challenge. Adds up to TOTAL_ROUNDS.
  */
-export const FAME_EXPONENT = 0.75;
-/** Fan counts below this count as this, so a tiny band is unlikely but never impossible. */
-export const MIN_FANS_FOR_WEIGHT = 1_000;
+export const ANSWERS_PER_TIER: Readonly<Record<FameTier, number>> = { big: 5, mid: 3, small: 2 };
+
+/**
+ * A group gets at most this share of its bands' count in answers per game, so no
+ * band is the answer in (much) more than 60 % of games. Answers a group can't
+ * take move to the next smaller group (emo has only 5 big bands: 3 big, 5 mid).
+ */
+export const MAX_ANSWER_SHARE = 0.6;
 
 /** The correct song is one of the band's N most popular tracks, so it is guessable. */
 export const CORRECT_POOL_SIZE = 10;

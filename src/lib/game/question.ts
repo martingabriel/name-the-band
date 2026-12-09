@@ -5,12 +5,12 @@ import {
   CORRECT_POOL_SIZE,
   DISTRACTOR_CANDIDATES,
   EDGE_MARGIN_MS,
-  FAME_EXPONENT,
   LATEST_CLIP_END_MS,
-  MIN_FANS_FOR_WEIGHT,
   OPTIONS_PER_ROUND,
+  type FameTier,
 } from "./config";
-import { pick, pickWeighted, randomInt, shuffle, type Rng } from "./random";
+import { pickAnswerBand, type AnswerMix } from "./answer-mix";
+import { pick, randomInt, shuffle, type Rng } from "./random";
 
 export class NotEnoughTracksError extends Error {
   constructor() {
@@ -33,30 +33,12 @@ export interface QuestionInput {
   excludedAnswerTrackIds?: ReadonlySet<number>;
   /** Use only each band's N most popular songs (Easy), for answers and wrong options. */
   songsPerBand?: number | null;
-  /** How likely each band is to be the answer (see fameWeights); missing: all equal. */
-  bandWeights?: ReadonlyMap<number, number>;
+  /**
+   * How many answers each fame group still has in this game (see answer-mix.ts);
+   * missing: every band equally likely.
+   */
+  answerMix?: { mix: AnswerMix; remaining: Readonly<Record<FameTier, number>> };
   rng: Rng;
-}
-
-/**
- * Answer weights from Deezer fan counts: (fans) ^ FAME_EXPONENT, so famous bands
- * are likelier answers. A band whose fans are unknown counts as the median band.
- */
-export function fameWeights(
-  bands: readonly Band[],
-  fansByBand: ReadonlyMap<number, number>,
-): Map<number, number> {
-  const known = bands
-    .map((b) => fansByBand.get(b.id))
-    .filter((f): f is number => f !== undefined)
-    .sort((a, b) => a - b);
-  const median = known[Math.floor(known.length / 2)] ?? MIN_FANS_FOR_WEIGHT;
-  return new Map(
-    bands.map((b) => [
-      b.id,
-      Math.max(fansByBand.get(b.id) ?? median, MIN_FANS_FOR_WEIGHT) ** FAME_EXPONENT,
-    ]),
-  );
 }
 
 export interface Question {
@@ -79,8 +61,8 @@ function toOption(band: Band, track: CachedTrack): RoundOption {
 }
 
 /**
- * Builds one question: a popular song of a random band (famous bands likelier,
- * see bandWeights) plus four songs by four other bands whose popularity (Deezer
+ * Builds one question: a popular song of a random band (from a fame group that
+ * still has answers left in this game, see answerMix) plus four songs by four other bands whose popularity (Deezer
  * rank) is closest to it, so no option can be ruled out at a glance. Five
  * different bands; no song used earlier in the game.
  */
@@ -111,10 +93,7 @@ export function generateQuestion(input: QuestionInput): Question {
   const answerBandChoices = freshAnswerBands.length > 0 ? freshAnswerBands : answerBands;
   if (answerBandChoices.length === 0) throw new NotEnoughTracksError();
 
-  const weights = input.bandWeights;
-  const answerBand = weights
-    ? pickWeighted(rng, answerBandChoices, (b) => weights.get(b.id) ?? 0)
-    : pick(rng, answerBandChoices);
+  const answerBand = pickAnswerBand(rng, answerBandChoices, input.answerMix);
   const answer = pick(rng, answerPool(answerBand));
   const target = popularity(answer.rank);
   const answerTitle = normalizeTitle(answer.title);
