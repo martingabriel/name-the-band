@@ -111,8 +111,14 @@ export function GameScreen({ gameId }: { gameId: string }) {
     };
   }, [gameId, handoff, router]);
 
-  // Stop any sound when leaving the screen.
-  useEffect(() => () => audio().stop(), []);
+  // Stop any sound when leaving the screen, and let the audio output sleep.
+  useEffect(
+    () => () => {
+      audio().stop();
+      audio().sleep();
+    },
+    [],
+  );
 
   const audioUrl = round?.question.audioUrl;
 

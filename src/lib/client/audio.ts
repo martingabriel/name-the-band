@@ -14,6 +14,11 @@ import { getPlayerId } from "./player";
  *   `unlock()` must be called synchronously inside a tap handler.
  * - Without Web Audio (only very old browsers, or Playwright's WebKit build for
  *   Windows) loading fails, and the round lets the player answer anyway.
+ * - Browsers and audio devices put the output to sleep after a few seconds of
+ *   silence (Chrome stops a silent context's output, iOS ends the audio
+ *   session, Bluetooth headphones power down). Waking up swallows the start of
+ *   the next sound, so a 2 s clip was heard as only its last part. While a game
+ *   is on, an inaudible signal keeps the output awake (`keepAwake`).
  */
 
 export interface PlaybackRecord {
@@ -44,13 +49,20 @@ export interface Playback {
 /** Short fade in/out so cutting into the middle of a song doesn't click. */
 const FADE_S = 0.008;
 /** Scheduling a little ahead lets the audio thread start exactly on time. */
-const LEAD_S = 0.03;
+const LEAD_S = 0.05;
+/**
+ * Level of the keep-awake signal: about −80 dBFS, far below hearing, but not
+ * digital silence (which is what browsers and devices detect to sleep).
+ */
+const KEEP_AWAKE_LEVEL = 1e-4;
 
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private readonly loaded = new Map<string, Promise<LoadedAudio>>();
   /** Sounds playing now or scheduled to play. */
   private sounds: Sound[] = [];
+  /** The inaudible looping signal that keeps the output awake, while on. */
+  private awake: AudioBufferSourceNode | null = null;
 
   private context(): AudioContext {
     if (!this.ctx) {
@@ -60,13 +72,19 @@ class AudioEngine {
       // iOS: play as media so the ringer switch doesn't mute the game.
       if (navigator.audioSession) navigator.audioSession.type = "playback";
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden) this.stop();
+        if (document.hidden) {
+          this.stop();
+          this.sleep();
+        }
       });
     }
     return this.ctx;
   }
 
-  /** Call from a tap handler: resumes the context and primes iOS with a silent sound. */
+  /**
+   * Call from a tap handler: resumes the context, primes iOS with a silent
+   * sound and keeps the output awake for the game's clips.
+   */
   unlock(): void {
     try {
       const ctx = this.context();
@@ -75,9 +93,37 @@ class AudioEngine {
       silent.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
       silent.connect(ctx.destination);
       silent.start(0);
+      this.keepAwake();
     } catch {
       // No Web Audio: the round shows an audio error and can still be answered.
     }
+  }
+
+  /** Starts the inaudible signal that keeps the audio output from sleeping (once). */
+  keepAwake(): void {
+    if (this.awake || document.hidden) return;
+    const ctx = this.context();
+    const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    // Faint noise: it survives resampling and codecs, unlike a pure high tone.
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * KEEP_AWAKE_LEVEL;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(ctx.destination);
+    source.start();
+    this.awake = source;
+  }
+
+  /** Lets the audio output sleep again (when the game screen closes or the tab hides). */
+  sleep(): void {
+    try {
+      this.awake?.stop();
+    } catch {
+      // Already stopped.
+    }
+    this.awake?.disconnect();
+    this.awake = null;
   }
 
   /**
@@ -136,8 +182,11 @@ class AudioEngine {
     options: { after?: Playback | null } = {},
   ): Playback {
     const ctx = this.context();
-    const offset = Math.max(0, Math.min(offsetMs, audio.durationMs - 50)) / 1000;
-    const duration = Math.max(50, Math.min(durationMs, audio.durationMs - offset * 1000)) / 1000;
+    this.keepAwake();
+    // The whole snippet always plays: if the preview were too short for it,
+    // the snippet starts earlier instead of being cut at the preview's end.
+    const duration = Math.max(50, Math.min(durationMs, audio.durationMs)) / 1000;
+    const offset = Math.max(0, Math.min(offsetMs / 1000, audio.durationMs / 1000 - duration));
 
     const previous = this.sounds.find((s) => s.playback === options.after);
     const seamless =
