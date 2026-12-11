@@ -4,6 +4,7 @@ import {
   ADDED_BANDS,
   BANDS,
   cacheBands,
+  FAME_TIER_OVERRIDES,
   GENRE_BANDS,
   REMOVED_BANDS,
   SONG_LIMITS,
@@ -106,6 +107,15 @@ describe("band lists", () => {
     const nuMetalAlbums = papaRoach(GENRE_BANDS["nu-metal"])?.albums;
     expect(nuMetalAlbums?.length).toBeGreaterThan(0);
     expect(papaRoach(BANDS)?.albums).toEqual(nuMetalAlbums);
+  });
+
+  it("moves Five Finger Death Punch down to the small bands and While She Sleeps up to the big ones", () => {
+    expect(
+      Object.fromEntries([...FAME_TIER_OVERRIDES.values()].map((o) => [o.name, o.tier])),
+    ).toEqual({ "Five Finger Death Punch": "small", "While She Sleeps": "big" });
+    for (const [id, { name }] of FAME_TIER_OVERRIDES) {
+      expect(GENRE_BANDS.metalcore.find((b) => b.id === id)?.name).toBe(name);
+    }
   });
 
   it("has song picks only for bands in the game", () => {

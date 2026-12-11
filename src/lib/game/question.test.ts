@@ -280,6 +280,19 @@ describe("generateQuestion", () => {
       const total = Object.values(answerMix(tiny.bands, tiny.fans).perGame).reduce((a, b) => a + b);
       expect(total).toBe(TOTAL_ROUNDS);
     });
+
+    it("puts an overridden band in its set group, whatever its fans", () => {
+      const lib = library(2, 2, 6);
+      // Band 1 has 1M fans, band 10 has 20k.
+      const overrides = new Map([
+        [1, { tier: "small" as const }],
+        [10, { tier: "big" as const }],
+      ]);
+      const mix = answerMix(lib.bands, lib.fans, overrides);
+      expect(mix.tierOf.get(1)).toBe("small");
+      expect(mix.tierOf.get(10)).toBe("big");
+      expect(mix.tierOf.get(2)).toBe("big");
+    });
   });
 
   it("fails clearly when fewer than five bands have unused songs", () => {

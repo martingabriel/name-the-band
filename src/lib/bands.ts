@@ -3,7 +3,13 @@ import emoList from "../data/emo-bands.json";
 import seed from "../data/metalcore-bands.json";
 import nuMetalList from "../data/nu-metal-bands.json";
 import popPunkList from "../data/pop-punk-bands.json";
-import { GENRES, OPTIONS_PER_ROUND, TOTAL_ROUNDS, type Genre } from "./game/config";
+import {
+  GENRES,
+  OPTIONS_PER_ROUND,
+  TOTAL_ROUNDS,
+  type FameTier,
+  type Genre,
+} from "./game/config";
 import { songKey } from "./tracks/song-key";
 import type { Band, CachedTrack } from "./tracks/types";
 
@@ -124,6 +130,20 @@ export const SONG_LIMITS: ReadonlyMap<number, { name: string; songs: number }> =
 );
 
 /**
+ * Bands put in another fame group than their Deezer fans say, on request:
+ * Five Finger Death Punch is big on Deezer but hardly metalcore, so it is as
+ * rare an answer as the small bands; While She Sleeps should be heard often.
+ */
+export const FAME_TIER_OVERRIDES: ReadonlyMap<number, { name: string; tier: FameTier }> = new Map(
+  (
+    [
+      [158710, "Five Finger Death Punch", "small"],
+      [403781, "While She Sleeps", "big"],
+    ] as const
+  ).map(([id, name, tier]) => [id, { name, tier }]),
+);
+
+/**
  * Bands that play only the named songs, on every difficulty and in every genre
  * they are in. A title matches every release of the song ("Till I Die (Live)"
  * too). Deezer artist ID → titles.
@@ -190,6 +210,11 @@ function loadGenres(): Record<Genre, readonly Band[]> {
   for (const [id, { name }] of SONG_LIMITS) {
     if (names.get(id) !== name) {
       throw new Error(`Song limit for ${name} (${id}): no such band in the game`);
+    }
+  }
+  for (const [id, { name }] of FAME_TIER_OVERRIDES) {
+    if (names.get(id) !== name) {
+      throw new Error(`Fame group for ${name} (${id}): no such band in the game`);
     }
   }
   for (const [id, { name }] of SONG_PICKS) {

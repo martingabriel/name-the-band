@@ -1,3 +1,4 @@
+import { FAME_TIER_OVERRIDES } from "../bands";
 import type { Band } from "../tracks/types";
 import {
   ANSWERS_PER_TIER,
@@ -29,12 +30,16 @@ export function fameTier(fans: number | undefined): FameTier {
  * The answer mix for a genre's playable bands. A group with few bands takes at
  * most MAX_ANSWER_SHARE of its band count per game; the rest moves down a group
  * (big → mid → small), and only if the small bands can't take it either, back up.
+ * A band in `overrides` (FAME_TIER_OVERRIDES) is in that group whatever its fans.
  */
 export function answerMix(
   bands: readonly Band[],
   fansByBand: ReadonlyMap<number, number>,
+  overrides: ReadonlyMap<number, { tier: FameTier }> = FAME_TIER_OVERRIDES,
 ): AnswerMix {
-  const tierOf = new Map(bands.map((b) => [b.id, fameTier(fansByBand.get(b.id))]));
+  const tierOf = new Map(
+    bands.map((b) => [b.id, overrides.get(b.id)?.tier ?? fameTier(fansByBand.get(b.id))]),
+  );
   const count = (tier: FameTier) => [...tierOf.values()].filter((t) => t === tier).length;
   const perGame: Record<FameTier, number> = { big: 0, mid: 0, small: 0 };
   let carry = 0;
