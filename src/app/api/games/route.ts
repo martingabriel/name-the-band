@@ -2,8 +2,11 @@ import { gameDeps, handle, json, parseJson, requirePlayerId } from "@/lib/api/ha
 import { createGameBody } from "@/lib/api/validation";
 import { createGame } from "@/lib/game/service";
 
-/** The first game of a genre on an empty database loads its bands from Deezer (10–20 s). */
-export const maxDuration = 60;
+/**
+ * A genre's first game on an empty cache loads its bands from Deezer first: up
+ * to about a minute for a decade playlist (130 artists). Vercel allows 300 s.
+ */
+export const maxDuration = 300;
 
 /** Starts a game of the chosen genre and difficulty and returns its first question. */
 export function POST(request: Request) {

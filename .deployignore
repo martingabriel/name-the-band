@@ -1,5 +1,10 @@
 ./.next
-./data/*
+./data/pglite
+./data/e2e-pg
+./data/tmp-songs
+./data/*.db
+./data/*.db-shm
+./data/*.db-wal
 ./test-results
 ./playwright-report
 ./coverage
