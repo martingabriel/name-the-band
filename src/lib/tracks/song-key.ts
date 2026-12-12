@@ -43,9 +43,15 @@ const EDITION_WORDS = new Set([
   "edition",
   "digital",
   "original",
+  "full",
+  "length",
 ]);
 
+/** A note naming the film a song is from: '(From "Dirty Dancing" Soundtrack)'. */
+const SOUNDTRACK_NOTE = /\bsoundtrack\b|^from\s+["“]/i;
+
 const isEditionNote = (note: string) => {
+  if (SOUNDTRACK_NOTE.test(note)) return true;
   const words = note
     .toLowerCase()
     .split(/[^a-z0-9]+/)
@@ -58,7 +64,8 @@ const isEditionNote = (note: string) => {
 
 /**
  * A title as players see it: release notes such as "(2008 Remaster)",
- * "(Album Version Explicit)" or " - Radio Edit" removed, everything else kept
+ * "(Album Version Explicit)", " - Radio Edit" or '(From "Ghostbusters"
+ * Soundtrack)' removed, everything else kept
  * ("My Own Summer (Shove It)" stays as it is).
  */
 export function displayTitle(title: string): string {

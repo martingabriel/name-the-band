@@ -10,6 +10,13 @@ describe("displayTitle", () => {
     ["Let Go (2016 Remastered) (2016 Remastered)", "Let Go"],
     ["Smooth Criminal - 2026 Remastered", "Smooth Criminal"],
     ["Asthmatic (Edit)", "Asthmatic"],
+    ['Ghostbusters (from the "Ghostbusters" Original Motion Picture Soundtrack)', "Ghostbusters"],
+    [
+      'She\'s Like the Wind (feat. Wendy Fraser) (From "Dirty Dancing" Soundtrack)',
+      "She's Like the Wind (feat. Wendy Fraser)",
+    ],
+    ['Men In Black (From "Men In Black" Soundtrack)', "Men In Black"],
+    ["Common People (Full Length Version)", "Common People"],
   ])("takes release notes off %s", (title, expected) => {
     expect(displayTitle(title)).toBe(expected);
   });
