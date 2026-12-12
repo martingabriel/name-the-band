@@ -2,15 +2,21 @@ import { timingSafeEqual } from "node:crypto";
 import { errorResponse, json, NO_STORE } from "@/lib/api/handler";
 import { warmCache } from "@/lib/startup";
 
-/**
- * Loading every band of every genre (about 200 bands plus 100 nu-metal albums)
- * takes about 45 s with the Deezer throttle; leave generous room (Vercel allows
- * up to 300 s with Fluid compute, the default).
- */
+/** Vercel allows up to 300 s with Fluid compute (the default). */
 export const maxDuration = 300;
 
-/** Bands older than this are fetched again, so the 24 h cache never goes stale unnoticed. */
-const REFRESH_AFTER_MS = 12 * 60 * 60 * 1000;
+/**
+ * Bands older than this are fetched again, well before the 7-day cache runs
+ * out, so players never wait for Deezer.
+ */
+const REFRESH_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
+
+/**
+ * Bands per run, stalest first: about 250 bands with their albums are about
+ * 900 throttled Deezer requests, roughly 2 minutes. About 600 bands refreshed
+ * every 3 days need about 200 per daily run.
+ */
+const BANDS_PER_RUN = 250;
 
 function authorized(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
@@ -32,7 +38,7 @@ export async function GET(request: Request) {
   }
   const started = Date.now();
   try {
-    const result = await warmCache(REFRESH_AFTER_MS);
+    const result = await warmCache(REFRESH_AFTER_MS, BANDS_PER_RUN);
     return json({ ...result, ms: Date.now() - started });
   } catch (error) {
     console.error("[cron] warm failed:", error);

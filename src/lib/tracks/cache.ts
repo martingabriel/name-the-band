@@ -6,8 +6,12 @@ import { isInstrumental } from "./instrumental";
 import { displayTitle, isMarkedCover } from "./song-key";
 import { cachedTracksSchema, type Band, type CachedTrack } from "./types";
 
-/** How long a band's tracks are reused before asking Deezer again. */
-export const TOP_TRACKS_TTL_MS = 24 * 60 * 60 * 1000;
+/**
+ * How long a band's tracks are reused before asking Deezer again. Track lists
+ * and fan counts change slowly (previews are fetched fresh for every round), and
+ * with about 600 artists a short TTL would make games wait for Deezer.
+ */
+export const TOP_TRACKS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * What was fetched for a band: its top tracks plus its albums, if it has any.
@@ -118,6 +122,28 @@ export async function getBandTracks(
   }
 }
 
+/**
+ * The bands whose cache entry is missing, made for another album list, or
+ * older than `maxAgeMs`: missing ones first, then the oldest first.
+ */
+export async function staleBands(
+  db: AppDatabase,
+  bands: readonly Band[],
+  now: number = Date.now(),
+  maxAgeMs: number = TOP_TRACKS_TTL_MS,
+): Promise<Band[]> {
+  const rows = new Map((await db.select().from(bandTracks)).map((r) => [r.bandId, r]));
+  const age = (band: Band) => {
+    const cached = readRow(rows.get(band.id), band);
+    return cached?.current ? now - cached.fetchedAt.getTime() : Infinity;
+  };
+  return bands
+    .map((band) => ({ band, age: age(band) }))
+    .filter((b) => b.age >= maxAgeMs)
+    .sort((a, b) => b.age - a.age)
+    .map((b) => b.band);
+}
+
 export interface LoadResult {
   tracksByBand: Map<number, CachedTrack[]>;
   /** Deezer fans per band (missing when never fetched successfully). */
@@ -130,7 +156,11 @@ export interface LoadResult {
  * Tracks for every band, from one cache read plus Deezer requests for the
  * missing or stale ones (throttled by the Deezer client). `maxAgeMs` is how old
  * a cached band may be before it is fetched again (the scheduled refresh passes
- * less than 24 h, so the cache never goes stale while players are waiting).
+ * less than the TTL, so the cache never goes stale while players are waiting).
+ *
+ * `concurrency` limits how many bands load at once. Background warm-ups pass a
+ * small number: the throttle is the real limit either way, and a game's own
+ * requests then queue behind a few warm-up requests instead of hundreds.
  */
 export async function loadAllBandTracks(
   db: AppDatabase,
@@ -138,6 +168,7 @@ export async function loadAllBandTracks(
   bands: readonly Band[],
   now: number = Date.now(),
   maxAgeMs: number = TOP_TRACKS_TTL_MS,
+  concurrency: number = Infinity,
 ): Promise<LoadResult> {
   const rows = new Map((await db.select().from(bandTracks)).map((r) => [r.bandId, r]));
   const tracksByBand = new Map<number, CachedTrack[]>();
@@ -147,23 +178,27 @@ export async function loadAllBandTracks(
     tracksByBand.set(bandId, data.tracks);
     if (data.fans !== null) fansByBand.set(bandId, data.fans);
   };
-  await Promise.all(
-    bands.map(async (band) => {
-      const cached = readRow(rows.get(band.id), band);
-      if (cached && isFresh(cached, now, maxAgeMs)) {
-        keep(band.id, cached);
-        return;
+  const load = async (band: Band) => {
+    const cached = readRow(rows.get(band.id), band);
+    if (cached && isFresh(cached, now, maxAgeMs)) {
+      keep(band.id, cached);
+      return;
+    }
+    try {
+      keep(band.id, await refresh(db, source, band, now));
+    } catch (error) {
+      if (cached) keep(band.id, cached);
+      else {
+        failed.push(band.id);
+        console.warn(`[tracks] could not load ${band.name}:`, (error as Error).message);
       }
-      try {
-        keep(band.id, await refresh(db, source, band, now));
-      } catch (error) {
-        if (cached) keep(band.id, cached);
-        else {
-          failed.push(band.id);
-          console.warn(`[tracks] could not load ${band.name}:`, (error as Error).message);
-        }
-      }
-    }),
-  );
+    }
+  };
+  // Workers take the next band until none are left.
+  let next = 0;
+  const worker = async () => {
+    while (next < bands.length) await load(bands[next++]!);
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, bands.length) }, worker));
   return { tracksByBand, fansByBand, failed };
 }

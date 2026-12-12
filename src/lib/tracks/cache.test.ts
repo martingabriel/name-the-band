@@ -3,7 +3,13 @@ import type { TrackSource } from "../deezer/client";
 import type { AppDatabase, Connection } from "../db/open";
 import { bandTracks } from "../db/schema";
 import { createTestDb, resetTestDb } from "../db/test-db";
-import { getBandTracks, loadAllBandTracks, sourceKey, TOP_TRACKS_TTL_MS } from "./cache";
+import {
+  getBandTracks,
+  loadAllBandTracks,
+  sourceKey,
+  staleBands,
+  TOP_TRACKS_TTL_MS,
+} from "./cache";
 import type { Band, CachedTrack } from "./types";
 
 const t = (bandId: number, id: number, albumId = 1): CachedTrack => ({
@@ -49,7 +55,39 @@ describe("band track cache", () => {
   afterAll(() => connection.close());
   beforeEach(() => resetTestDb(db));
 
-  it("fetches once and serves from the database for 24 h", async () => {
+  it("loads at most `concurrency` bands at once", async () => {
+    const { source } = fakeSource();
+    let active = 0;
+    let peak = 0;
+    const slow: TrackSource = {
+      ...source,
+      artistTopTracks: async (bandId) => {
+        peak = Math.max(peak, ++active);
+        await new Promise((r) => setTimeout(r, 5));
+        active--;
+        return source.artistTopTracks(bandId);
+      },
+    };
+    const bands = Array.from({ length: 10 }, (_, i) => band(i + 1));
+    const result = await loadAllBandTracks(db, slow, bands, 0, TOP_TRACKS_TTL_MS, 3);
+    expect(peak).toBe(3);
+    expect(result.tracksByBand.size).toBe(10);
+  });
+
+  it("lists stale bands: missing or for another album list first, then the oldest", async () => {
+    const { source } = fakeSource();
+    const day = 24 * 60 * 60 * 1000;
+    await getBandTracks(db, source, band(1), 0);
+    await getBandTracks(db, source, band(2), 2 * day);
+    await getBandTracks(db, source, band(3), 4 * day);
+    const bands = [band(1), band(2), band(3, [7]), band(4)];
+    // At day 5 with a 2-day limit: band 3 (cached for another album list) and
+    // band 4 (never fetched) in list order, then band 1 (5 days old), band 2 (3).
+    expect((await staleBands(db, bands, 5 * day, 2 * day)).map((b) => b.id)).toEqual([3, 4, 1, 2]);
+    expect((await staleBands(db, [band(3)], 5 * day, 2 * day)).map((b) => b.id)).toEqual([]);
+  });
+
+  it("fetches once and serves from the database for the TTL (7 days)", async () => {
     const { source, artistTopTracks } = fakeSource();
     await getBandTracks(db, source, band(1), 0);
     await getBandTracks(db, source, band(1), TOP_TRACKS_TTL_MS - 1);
