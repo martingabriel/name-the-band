@@ -1,15 +1,13 @@
 import { z } from "zod";
+import noughtiesHits from "../data/00s-hits.json";
+import eightiesMetalList from "../data/80s-metal-bands.json";
+import eightiesHits from "../data/80s-hits.json";
+import ninetiesHits from "../data/90s-hits.json";
 import emoList from "../data/emo-bands.json";
 import seed from "../data/metalcore-bands.json";
 import nuMetalList from "../data/nu-metal-bands.json";
 import popPunkList from "../data/pop-punk-bands.json";
-import {
-  GENRES,
-  OPTIONS_PER_ROUND,
-  TOTAL_ROUNDS,
-  type FameTier,
-  type Genre,
-} from "./game/config";
+import { GENRES, OPTIONS_PER_ROUND, TOTAL_ROUNDS, type FameTier, type Genre } from "./game/config";
 import { songKey } from "./tracks/song-key";
 import type { Band, CachedTrack } from "./tracks/types";
 
@@ -21,9 +19,11 @@ import type { Band, CachedTrack } from "./tracks/types";
  * - Metalcore: the 92 bands exported from Artist Duel
  *   (src/data/metalcore-bands.json, kept as exported) minus the ones removed
  *   below, plus the ones added below.
- * - Pop-punk, emo and nu-metal: src/data/<genre>-bands.json. A band there may
- *   list albums; in that genre its songs then come only from those albums
- *   (nu-metal uses this to keep to the genre's peak years).
+ * - Pop-punk, emo, nu-metal and 80s metal: src/data/<genre>-bands.json. A band
+ *   there may list albums; in that genre its songs then come only from those
+ *   albums (nu-metal and 80s metal use this to keep to their era).
+ * - 80s, 90s and 00s hits: src/data/<decade>-hits.json, playlists of 200 hits.
+ *   Each artist lists its hits (songs) and the albums they were found on.
  */
 const seedSchema = z.object({
   genre: z.literal("Metalcore"),
@@ -42,6 +42,8 @@ const genreListSchema = z.object({
         deezerId: z.number().int().positive(),
         /** Album title → Deezer album IDs of its editions. */
         albums: z.record(z.string(), z.array(z.number().int().positive()).min(1)).optional(),
+        /** The only songs the band plays in this genre (titles; every release matches). */
+        songs: z.array(z.string().min(1)).min(1).optional(),
       }),
     )
     .min(TOTAL_ROUNDS),
@@ -178,8 +180,10 @@ function metalcoreBands(): Band[] {
 function genreBands(list: unknown): Band[] {
   const parsed = genreListSchema.parse(list);
   return parsed.bands.map((b) => {
-    const albums = b.albums ? [...new Set(Object.values(b.albums).flat())] : undefined;
-    return albums ? { id: b.deezerId, name: b.name, albums } : { id: b.deezerId, name: b.name };
+    const band: Band = { id: b.deezerId, name: b.name };
+    if (b.albums) band.albums = [...new Set(Object.values(b.albums).flat())];
+    if (b.songs) band.songs = b.songs;
+    return band;
   });
 }
 
@@ -189,6 +193,10 @@ function loadGenres(): Record<Genre, readonly Band[]> {
     "pop-punk": genreBands(popPunkList),
     emo: genreBands(emoList),
     "nu-metal": genreBands(nuMetalList),
+    "80s-metal": genreBands(eightiesMetalList),
+    "80s": genreBands(eightiesHits),
+    "90s": genreBands(ninetiesHits),
+    "00s": genreBands(noughtiesHits),
   };
   const names = new Map<number, string>();
   for (const genre of GENRES) {
@@ -263,13 +271,14 @@ export function cacheBands(genre: Genre): Band[] {
 
 /**
  * A band's songs as a genre uses them: only from the band's albums if it lists
- * any, only its picked songs if it has picks, one release per song (the most
+ * any, only its songs in the genre if it lists them (else its SONG_PICKS, if
+ * any), one release per song (the most
  * popular), most popular first, and cut to the band's song limit if it has one.
  */
 export function songPool(band: Band, tracks: readonly CachedTrack[]): CachedTrack[] {
   const albums = band.albums ? new Set(band.albums) : null;
-  const picks = SONG_PICKS.get(band.id);
-  const picked = picks ? new Set(picks.titles.map((t) => songKey(band.id, t))) : null;
+  const titles = band.songs ?? SONG_PICKS.get(band.id)?.titles;
+  const picked = titles ? new Set(titles.map((t) => songKey(band.id, t))) : null;
   const bySong = new Map<string, CachedTrack>();
   for (const track of tracks) {
     if (albums && !albums.has(track.albumId)) continue;

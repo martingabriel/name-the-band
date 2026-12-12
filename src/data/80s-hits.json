@@ -1,0 +1,1737 @@
+{
+  "genre": "80s hits",
+  "source": "The biggest hits of the 1980s across genres: a curated list resolved on Deezer, cut to the 200 most popular by Deezer rank. Each artist plays only these songs here (songs), from the album each was found on (albums), 2026-12-12.",
+  "bands": [
+    {
+      "name": "Wham!",
+      "deezerId": 216,
+      "albums": {
+        "LAST CHRISTMAS": [
+          113443
+        ],
+        "Make It Big": [
+          1399876
+        ]
+      },
+      "songs": [
+        "Last Christmas",
+        "Wake Me Up Before You Go-Go"
+      ]
+    },
+    {
+      "name": "a-ha",
+      "deezerId": 3106,
+      "albums": {
+        "Hunting High and Low": [
+          80521
+        ]
+      },
+      "songs": [
+        "Take on Me"
+      ]
+    },
+    {
+      "name": "The Police",
+      "deezerId": 1981,
+      "albums": {
+        "The Very Best Of Sting And The Police": [
+          247629
+        ]
+      },
+      "songs": [
+        "Every Breath You Take"
+      ]
+    },
+    {
+      "name": "U2",
+      "deezerId": 163,
+      "albums": {
+        "The Joshua Tree": [
+          102819
+        ],
+        "War (Remastered)": [
+          161962
+        ],
+        "The Unforgettable Fire (Remastered)": [
+          422136
+        ]
+      },
+      "songs": [
+        "With Or Without You (Remastered 2007)",
+        "I Still Haven't Found What I'm Looking For (Remastered 2007)",
+        "Sunday Bloody Sunday (Remastered 2008)",
+        "Pride (In The Name Of Love) (Remastered 2009)"
+      ]
+    },
+    {
+      "name": "Michael Jackson",
+      "deezerId": 259,
+      "albums": {
+        "Michael Jackson's This Is It": [
+          423368
+        ],
+        "Thriller 25 Super Deluxe Edition": [
+          72819
+        ],
+        "Bad 25th Anniversary": [
+          5814011
+        ]
+      },
+      "songs": [
+        "Billie Jean",
+        "Beat It",
+        "Smooth Criminal (Remastered Radio Edit)",
+        "Thriller",
+        "Bad (2012 Remaster)",
+        "Man in the Mirror (Remastered Version)"
+      ]
+    },
+    {
+      "name": "Dire Straits",
+      "deezerId": 176,
+      "albums": {
+        "The Best Of Dire Straits & Mark Knopfler - Private Investigations": [
+          246838
+        ]
+      },
+      "songs": [
+        "Money For Nothing",
+        "Walk Of Life",
+        "Brothers In Arms"
+      ]
+    },
+    {
+      "name": "AC/DC",
+      "deezerId": 115,
+      "albums": {
+        "Back In Black": [
+          9410100
+        ]
+      },
+      "songs": [
+        "Back In Black",
+        "You Shook Me All Night Long"
+      ]
+    },
+    {
+      "name": "Eurythmics",
+      "deezerId": 175,
+      "albums": {
+        "Sweet Dreams (Are Made Of This)": [
+          73280
+        ]
+      },
+      "songs": [
+        "Sweet Dreams (Are Made of This) (2005 Remaster)"
+      ]
+    },
+    {
+      "name": "Toto",
+      "deezerId": 215,
+      "albums": {
+        "Toto IV": [
+          116670
+        ]
+      },
+      "songs": [
+        "Africa",
+        "Rosanna"
+      ]
+    },
+    {
+      "name": "Alphaville",
+      "deezerId": 2580,
+      "albums": {
+        "Forever Young": [
+          83855
+        ]
+      },
+      "songs": [
+        "Forever Young",
+        "Big in Japan"
+      ]
+    },
+    {
+      "name": "Prince",
+      "deezerId": 1878,
+      "albums": {
+        "Purple Rain (Deluxe Expanded Edition)": [
+          43280511
+        ],
+        "Parade - Music from the Motion Picture Under the Cherry Moon": [
+          80527
+        ],
+        "Purple Rain": [
+          587849692
+        ]
+      },
+      "songs": [
+        "Purple Rain (2015 Paisley Park Remaster)",
+        "Kiss",
+        "When Doves Cry"
+      ]
+    },
+    {
+      "name": "Kate Bush",
+      "deezerId": 1049,
+      "albums": {
+        "Hounds Of Love": [
+          413452427
+        ]
+      },
+      "songs": [
+        "Running Up That Hill (A Deal With God)"
+      ]
+    },
+    {
+      "name": "Queen",
+      "deezerId": 412,
+      "albums": {
+        "Hot Space (Deluxe Edition)": [
+          1007319811
+        ],
+        "The Game": [
+          1007453881
+        ],
+        "Greatest Hits II": [
+          1007454451
+        ],
+        "The Works": [
+          1007458491
+        ]
+      },
+      "songs": [
+        "Under Pressure (feat. David Bowie)",
+        "Another One Bites The Dust",
+        "Radio Ga Ga",
+        "A Kind of Magic",
+        "I Want to Break Free"
+      ]
+    },
+    {
+      "name": "Phil Collins",
+      "deezerId": 186,
+      "albums": {
+        "The Singles (Expanded)": [
+          14285090
+        ],
+        "The Singles": [
+          14285094
+        ]
+      },
+      "songs": [
+        "Another Day in Paradise (2016 Remaster)",
+        "In the Air Tonight (2015 Remaster)",
+        "Against All Odds (Take a Look at Me Now) (2016 Remaster)"
+      ]
+    },
+    {
+      "name": "Cyndi Lauper",
+      "deezerId": 2025,
+      "albums": {
+        "She's So Unusual": [
+          7094224
+        ]
+      },
+      "songs": [
+        "Girls Just Want to Have Fun",
+        "Time After Time"
+      ]
+    },
+    {
+      "name": "Madonna",
+      "deezerId": 290,
+      "albums": {
+        "True Blue": [
+          81934
+        ],
+        "Like a Prayer": [
+          80554
+        ],
+        "The Immaculate Collection": [
+          86371
+        ],
+        "Like a Virgin": [
+          81931
+        ],
+        "Celebration (Deluxe Version)": [
+          912174791
+        ]
+      },
+      "songs": [
+        "La Isla Bonita",
+        "Like a Prayer",
+        "Material Girl",
+        "Like a Virgin",
+        "Into the Groove",
+        "Papa Don't Preach"
+      ]
+    },
+    {
+      "name": "Elton John",
+      "deezerId": 413,
+      "albums": {
+        "Too Low For Zero": [
+          125333
+        ]
+      },
+      "songs": [
+        "I'm Still Standing"
+      ]
+    },
+    {
+      "name": "Bon Jovi",
+      "deezerId": 637,
+      "albums": {
+        "Slippery When Wet": [
+          70200002
+        ],
+        "Bon Jovi Greatest Hits - The Ultimate Collection (Deluxe)": [
+          77211342
+        ],
+        "Cross Road": [
+          70189822
+        ]
+      },
+      "songs": [
+        "Livin' On A Prayer",
+        "You Give Love A Bad Name",
+        "Wanted Dead Or Alive"
+      ]
+    },
+    {
+      "name": "George Michael",
+      "deezerId": 3098,
+      "albums": {
+        "The Final": [
+          1335279
+        ],
+        "Faith": [
+          751664
+        ]
+      },
+      "songs": [
+        "Careless Whisper",
+        "Faith (Remastered)"
+      ]
+    },
+    {
+      "name": "Guns N' Roses",
+      "deezerId": 663,
+      "albums": {
+        "Appetite For Destruction (Super Deluxe Edition)": [
+          66644272
+        ]
+      },
+      "songs": [
+        "Sweet Child O' Mine",
+        "Welcome To The Jungle",
+        "Paradise City"
+      ]
+    },
+    {
+      "name": "Bonnie Tyler",
+      "deezerId": 220,
+      "albums": {
+        "Heaven & Hell": [
+          70994
+        ]
+      },
+      "songs": [
+        "Total Eclipse of the Heart"
+      ]
+    },
+    {
+      "name": "Bronski Beat",
+      "deezerId": 15772,
+      "albums": {
+        "The Very Best Of Jimmy Somerville, Bronski Beat & The Communards": [
+          51634172
+        ]
+      },
+      "songs": [
+        "Smalltown Boy"
+      ]
+    },
+    {
+      "name": "The Clash",
+      "deezerId": 2,
+      "albums": {
+        "Combat Rock (Remastered)": [
+          6861104
+        ]
+      },
+      "songs": [
+        "Should I Stay or Should I Go (Remastered)",
+        "Rock the Casbah (Remastered)"
+      ]
+    },
+    {
+      "name": "Tears for Fears",
+      "deezerId": 1192,
+      "albums": {
+        "Classic 80's": [
+          223544
+        ],
+        "Songs From The Big Chair (Deluxe)": [
+          8980363
+        ],
+        "The Hurting": [
+          117810
+        ]
+      },
+      "songs": [
+        "Everybody Wants To Rule The World",
+        "Shout",
+        "Mad World"
+      ]
+    },
+    {
+      "name": "Journey",
+      "deezerId": 3381,
+      "albums": {
+        "The Essential Journey": [
+          78200
+        ],
+        "Journey's Greatest Hits": [
+          116126
+        ]
+      },
+      "songs": [
+        "Don't Stop Believin'",
+        "Separate Ways (Worlds Apart)"
+      ]
+    },
+    {
+      "name": "Men at Work",
+      "deezerId": 8486,
+      "albums": {
+        "The Best Of Men At Work: Contraband": [
+          112847
+        ],
+        "Business As Usual": [
+          7093930
+        ]
+      },
+      "songs": [
+        "Down Under",
+        "Who Can It Be Now?"
+      ]
+    },
+    {
+      "name": "Bob Marley & The Wailers",
+      "deezerId": 719,
+      "albums": {
+        "Uprising": [
+          249141
+        ],
+        "Confrontation": [
+          223761
+        ]
+      },
+      "songs": [
+        "Could You Be Loved",
+        "Buffalo Soldier"
+      ]
+    },
+    {
+      "name": "Soft Cell",
+      "deezerId": 1668,
+      "albums": {
+        "The Very Best Of Soft Cell": [
+          125560
+        ]
+      },
+      "songs": [
+        "Tainted Love"
+      ]
+    },
+    {
+      "name": "Kim Carnes",
+      "deezerId": 10816,
+      "albums": {
+        "Gypsy Honeymoon: The Best Of Kim Carnes": [
+          303152
+        ]
+      },
+      "songs": [
+        "Bette Davis Eyes"
+      ]
+    },
+    {
+      "name": "Cutting Crew",
+      "deezerId": 3341,
+      "albums": {
+        "Broadcast": [
+          303129
+        ]
+      },
+      "songs": [
+        "(I Just) Died In Your Arms"
+      ]
+    },
+    {
+      "name": "Survivor",
+      "deezerId": 39,
+      "albums": {
+        "Rocky IV": [
+          74479
+        ]
+      },
+      "songs": [
+        "Eye of the Tiger"
+      ]
+    },
+    {
+      "name": "Fleetwood Mac",
+      "deezerId": 169,
+      "albums": {
+        "Greatest Hits": [
+          80548
+        ]
+      },
+      "songs": [
+        "Everywhere",
+        "Little Lies"
+      ]
+    },
+    {
+      "name": "The Pointer Sisters",
+      "deezerId": 6243,
+      "albums": {
+        "So Excited! (Expanded Edition)": [
+          39506411
+        ],
+        "I'm So Excited - The Very Best Of": [
+          76388
+        ]
+      },
+      "songs": [
+        "I'm So Excited",
+        "Jump (For My Love)"
+      ]
+    },
+    {
+      "name": "Daryl Hall & John Oates",
+      "deezerId": 69613,
+      "albums": {
+        "The Essential Daryl Hall & John Oates": [
+          73925
+        ],
+        "Voices": [
+          72006
+        ]
+      },
+      "songs": [
+        "Maneater",
+        "You Make My Dreams (Come True)",
+        "I Can't Go for That (No Can Do)"
+      ]
+    },
+    {
+      "name": "Bryan Adams",
+      "deezerId": 170,
+      "albums": {
+        "Reckless": [
+          8986017
+        ]
+      },
+      "songs": [
+        "Heaven",
+        "Summer Of '69",
+        "Run To You"
+      ]
+    },
+    {
+      "name": "Kenny Loggins",
+      "deezerId": 3855,
+      "albums": {
+        "Footloose (Original Motion Picture Soundtrack)": [
+          14282366
+        ],
+        "Top Gun - Motion Picture Soundtrack (Special Expanded Edition)": [
+          708670
+        ]
+      },
+      "songs": [
+        "Footloose (From \"Footloose\" Soundtrack)",
+        "Danger Zone (From \"Top Gun\" Original Soundtrack)"
+      ]
+    },
+    {
+      "name": "The Cure",
+      "deezerId": 381,
+      "albums": {
+        "Greatest Hits": [
+          122552
+        ]
+      },
+      "songs": [
+        "Close To Me",
+        "Just Like Heaven",
+        "Lovesong"
+      ]
+    },
+    {
+      "name": "Michael Sembello",
+      "deezerId": 5825,
+      "albums": {
+        "Flashdance (Original Soundtrack From The Motion Picture)": [
+          70486742
+        ]
+      },
+      "songs": [
+        "Maniac"
+      ]
+    },
+    {
+      "name": "Foreigner",
+      "deezerId": 2310,
+      "albums": {
+        "No End in Sight: The Very Best of Foreigner": [
+          108852
+        ],
+        "4 (Expanded)": [
+          273397
+        ]
+      },
+      "songs": [
+        "I Want to Know What Love Is (2008 Remaster)",
+        "Urgent"
+      ]
+    },
+    {
+      "name": "Midnight Oil",
+      "deezerId": 6207,
+      "albums": {
+        "Diesel And Dust": [
+          1207169
+        ]
+      },
+      "songs": [
+        "Beds Are Burning (Remastered)"
+      ]
+    },
+    {
+      "name": "Modern Talking",
+      "deezerId": 3311,
+      "albums": {
+        "Original 80's": [
+          7330707
+        ],
+        "The Final Album": [
+          78898
+        ]
+      },
+      "songs": [
+        "Cheri Cheri Lady",
+        "You're My Heart, You're My Soul (Modern Talking Mix '98)"
+      ]
+    },
+    {
+      "name": "Blondie",
+      "deezerId": 425,
+      "albums": {
+        "Atomic/Atomix": [
+          300209
+        ]
+      },
+      "songs": [
+        "Call Me"
+      ]
+    },
+    {
+      "name": "Irene Cara",
+      "deezerId": 3196,
+      "albums": {
+        "What a Feelin'": [
+          6123467
+        ]
+      },
+      "songs": [
+        "Flashdance...What a Feeling (Radio Edit)"
+      ]
+    },
+    {
+      "name": "The Bangles",
+      "deezerId": 994,
+      "albums": {
+        "The Essential Bangles": [
+          77161
+        ],
+        "Greatest Hits": [
+          114778
+        ]
+      },
+      "songs": [
+        "Eternal Flame",
+        "Walk Like An Egyptian"
+      ]
+    },
+    {
+      "name": "INXS",
+      "deezerId": 1231,
+      "albums": {
+        "Kick (Remastered 2011)": [
+          1032836
+        ]
+      },
+      "songs": [
+        "Need You Tonight",
+        "Never Tear Us Apart"
+      ]
+    },
+    {
+      "name": "Earth, Wind & Fire",
+      "deezerId": 248,
+      "albums": {
+        "Raise!": [
+          2606691
+        ]
+      },
+      "songs": [
+        "Let's Groove"
+      ]
+    },
+    {
+      "name": "Billy Joel",
+      "deezerId": 423,
+      "albums": {
+        "An Innocent Man": [
+          112665
+        ],
+        "Storm Front": [
+          78425
+        ]
+      },
+      "songs": [
+        "Uptown Girl",
+        "We Didn't Start the Fire"
+      ]
+    },
+    {
+      "name": "Europe",
+      "deezerId": 1903,
+      "albums": {
+        "The Final Countdown (Expanded Edition)": [
+          97615
+        ]
+      },
+      "songs": [
+        "The Final Countdown"
+      ]
+    },
+    {
+      "name": "Depeche Mode",
+      "deezerId": 545,
+      "albums": {
+        "The Best of Depeche Mode, Vol. 1 (Deluxe)": [
+          6709077
+        ]
+      },
+      "songs": [
+        "Just Can't Get Enough",
+        "Personal Jesus",
+        "People Are People"
+      ]
+    },
+    {
+      "name": "Whitney Houston",
+      "deezerId": 174,
+      "albums": {
+        "Whitney": [
+          7530488
+        ],
+        "Whitney Houston": [
+          121439
+        ],
+        "Whitney Houston (The Deluxe Anniversary Edition)": [
+          474982
+        ]
+      },
+      "songs": [
+        "I Wanna Dance with Somebody (Who Loves Me)",
+        "Greatest Love of All",
+        "How Will I Know"
+      ]
+    },
+    {
+      "name": "Orchestral Manoeuvres in the Dark",
+      "deezerId": 966,
+      "albums": {
+        "The Best Of Orchestral Manoeuvres In The Dark": [
+          303233
+        ]
+      },
+      "songs": [
+        "Enola Gay"
+      ]
+    },
+    {
+      "name": "Van Halen",
+      "deezerId": 1168,
+      "albums": {
+        "1984 (Remastered)": [
+          9884672
+        ]
+      },
+      "songs": [
+        "Jump (2015 Remaster)",
+        "Panama (2015 Remaster)"
+      ]
+    },
+    {
+      "name": "Bruce Springsteen",
+      "deezerId": 4762,
+      "albums": {
+        "Born In The U.S.A.": [
+          1440805
+        ]
+      },
+      "songs": [
+        "Dancing In the Dark",
+        "Born in the U.S.A.",
+        "I'm On Fire"
+      ]
+    },
+    {
+      "name": "Diana Ross",
+      "deezerId": 4699,
+      "albums": {
+        "Diana": [
+          430643
+        ]
+      },
+      "songs": [
+        "Upside Down"
+      ]
+    },
+    {
+      "name": "Joan Jett and the Blackhearts",
+      "deezerId": 2039,
+      "albums": {
+        "I Love Rock 'N' Roll (Expanded Edition)": [
+          904102582
+        ]
+      },
+      "songs": [
+        "I Love Rock 'N Roll"
+      ]
+    },
+    {
+      "name": "The Cars",
+      "deezerId": 570,
+      "albums": {
+        "Complete Greatest Hits": [
+          81614
+        ]
+      },
+      "songs": [
+        "Drive"
+      ]
+    },
+    {
+      "name": "Chris de Burgh",
+      "deezerId": 5333,
+      "albums": {
+        "Notes From Planet Earth - The Collection": [
+          124045
+        ]
+      },
+      "songs": [
+        "The Lady In Red"
+      ]
+    },
+    {
+      "name": "Starship",
+      "deezerId": 7358,
+      "albums": {
+        "Greatest Hits (Ten Years And Change 1979-1991)": [
+          81398032
+        ]
+      },
+      "songs": [
+        "Nothing's Gonna Stop Us Now"
+      ]
+    },
+    {
+      "name": "Dexys Midnight Runners",
+      "deezerId": 2209,
+      "albums": {
+        "Too Rye Ay": [
+          11088704
+        ]
+      },
+      "songs": [
+        "Come On Eileen"
+      ]
+    },
+    {
+      "name": "The Smiths",
+      "deezerId": 1297,
+      "albums": {
+        "The Sound of the Smiths (Deluxe; 2008 Remaster)": [
+          467267
+        ]
+      },
+      "songs": [
+        "There Is a Light That Never Goes Out (2008 Remaster)",
+        "This Charming Man (Single Version; 2008 Remaster)"
+      ]
+    },
+    {
+      "name": "UB40",
+      "deezerId": 165,
+      "albums": {
+        "The Very Best Of UB40": [
+          301763
+        ]
+      },
+      "songs": [
+        "Red Red Wine"
+      ]
+    },
+    {
+      "name": "Culture Club",
+      "deezerId": 3183,
+      "albums": {
+        "Spin Dazzle - The Best Of Boy George And Culture Club": [
+          303135
+        ]
+      },
+      "songs": [
+        "Karma Chameleon"
+      ]
+    },
+    {
+      "name": "Patrick Swayze",
+      "deezerId": 5257,
+      "albums": {
+        "Dirty Dancing (Original Motion Picture Soundtrack)": [
+          1205035
+        ]
+      },
+      "songs": [
+        "She's Like the Wind (feat. Wendy Fraser) (From \"Dirty Dancing\" Soundtrack)"
+      ]
+    },
+    {
+      "name": "Spandau Ballet",
+      "deezerId": 3334,
+      "albums": {
+        "Gold - The Best of Spandau Ballet": [
+          301784
+        ]
+      },
+      "songs": [
+        "True (Single Edit)"
+      ]
+    },
+    {
+      "name": "Simply Red",
+      "deezerId": 1516,
+      "albums": {
+        "Picture Book (Expanded Version)": [
+          243409
+        ],
+        "A New Flame (Expanded Version)": [
+          243415
+        ]
+      },
+      "songs": [
+        "Holding Back the Years (2008 Remaster)",
+        "If You Don't Know Me by Now (2008 Remaster)"
+      ]
+    },
+    {
+      "name": "Simple Minds",
+      "deezerId": 2454,
+      "albums": {
+        "Driving": [
+          303638
+        ]
+      },
+      "songs": [
+        "Don't You (Forget About Me) (2001 Remastered Version)"
+      ]
+    },
+    {
+      "name": "Tina Turner",
+      "deezerId": 1454,
+      "albums": {
+        "Tina!": [
+          302597
+        ],
+        "All the Best - the Hits": [
+          301146
+        ]
+      },
+      "songs": [
+        "The Best",
+        "What's Love Got to Do with It"
+      ]
+    },
+    {
+      "name": "Stevie Wonder",
+      "deezerId": 166,
+      "albums": {
+        "The Definitive Collection (Deluxe Edition)": [
+          70207652
+        ]
+      },
+      "songs": [
+        "I Just Called To Say I Love You"
+      ]
+    },
+    {
+      "name": "Lionel Richie",
+      "deezerId": 3445,
+      "albums": {
+        "Can't Slow Down": [
+          103599
+        ],
+        "Gold": [
+          103391
+        ]
+      },
+      "songs": [
+        "All Night Long (All Night)",
+        "Hello"
+      ]
+    },
+    {
+      "name": "Fine Young Cannibals",
+      "deezerId": 1637,
+      "albums": {
+        "The Raw & The Cooked (Remastered & Expanded)": [
+          193437522
+        ]
+      },
+      "songs": [
+        "She Drives Me Crazy (Remastered)"
+      ]
+    },
+    {
+      "name": "Huey Lewis & The News",
+      "deezerId": 248496042,
+      "albums": {
+        "Greatest Hits: Huey Lewis And The News": [
+          300889
+        ]
+      },
+      "songs": [
+        "The Power Of Love"
+      ]
+    },
+    {
+      "name": "Baltimora",
+      "deezerId": 12794,
+      "albums": {
+        "Living In The Background": [
+          322239
+        ]
+      },
+      "songs": [
+        "Tarzan Boy"
+      ]
+    },
+    {
+      "name": "Frankie Goes to Hollywood",
+      "deezerId": 1145,
+      "albums": {
+        "Maximum Joy": [
+          60061042
+        ]
+      },
+      "songs": [
+        "Relax"
+      ]
+    },
+    {
+      "name": "Roxette",
+      "deezerId": 1755,
+      "albums": {
+        "Look Sharp! 30th Anniversary Edition": [
+          297617122
+        ],
+        "The Pop Hits": [
+          299390
+        ]
+      },
+      "songs": [
+        "Listen To Your Heart",
+        "The Look"
+      ]
+    },
+    {
+      "name": "Pet Shop Boys",
+      "deezerId": 986,
+      "albums": {
+        "Discography - Complete Singles Collection": [
+          301317
+        ],
+        "Please: Further Listening 1984 - 1986 (2018 Remaster)": [
+          57187532
+        ]
+      },
+      "songs": [
+        "It's a Sin",
+        "West End Girls (2018 Remaster)"
+      ]
+    },
+    {
+      "name": "Technotronic",
+      "deezerId": 988,
+      "albums": {
+        "Pump Up The Jam": [
+          287867
+        ]
+      },
+      "songs": [
+        "Pump Up The Jam"
+      ]
+    },
+    {
+      "name": "David Bowie",
+      "deezerId": 997,
+      "albums": {
+        "Loving the Alien (1983 - 1988)": [
+          75177902
+        ]
+      },
+      "songs": [
+        "Let's Dance (2018 Remaster)"
+      ]
+    },
+    {
+      "name": "Bobby McFerrin",
+      "deezerId": 3059,
+      "albums": {
+        "Simple Pleasures": [
+          301604
+        ]
+      },
+      "songs": [
+        "Don't Worry Be Happy"
+      ]
+    },
+    {
+      "name": "Belinda Carlisle",
+      "deezerId": 6328,
+      "albums": {
+        "Heaven Is a Place on Earth": [
+          906947392
+        ]
+      },
+      "songs": [
+        "Heaven Is A Place On Earth"
+      ]
+    },
+    {
+      "name": "Joy Division",
+      "deezerId": 1249,
+      "albums": {
+        "The Best Of": [
+          93066
+        ]
+      },
+      "songs": [
+        "Love Will Tear Us Apart"
+      ]
+    },
+    {
+      "name": "Desireless",
+      "deezerId": 4593,
+      "albums": {
+        "François": [
+          399842
+        ]
+      },
+      "songs": [
+        "Voyage voyage"
+      ]
+    },
+    {
+      "name": "Rick Astley",
+      "deezerId": 6160,
+      "albums": {
+        "Reeling In The Decades": [
+          1321413
+        ]
+      },
+      "songs": [
+        "Never Gonna Give You Up"
+      ]
+    },
+    {
+      "name": "Rockwell",
+      "deezerId": 145083162,
+      "albums": {
+        "Somebody's Watching Me": [
+          256434652
+        ]
+      },
+      "songs": [
+        "Somebody's Watching Me"
+      ]
+    },
+    {
+      "name": "Visage",
+      "deezerId": 4134,
+      "albums": {
+        "Fade To Grey: The Best Of Visage": [
+          228054
+        ]
+      },
+      "songs": [
+        "Fade To Grey"
+      ]
+    },
+    {
+      "name": "Nena",
+      "deezerId": 2211,
+      "albums": {
+        "99 Luftballons": [
+          901444142
+        ]
+      },
+      "songs": [
+        "99 Luftballons"
+      ]
+    },
+    {
+      "name": "Billy Idol",
+      "deezerId": 2111,
+      "albums": {
+        "Rebel Yell": [
+          40483331
+        ],
+        "Billy Idol": [
+          40714531
+        ]
+      },
+      "songs": [
+        "Rebel Yell",
+        "White Wedding (Pt. 1)"
+      ]
+    },
+    {
+      "name": "Dolly Parton",
+      "deezerId": 8741,
+      "albums": {
+        "9 To 5 And Odd Jobs": [
+          110191
+        ]
+      },
+      "songs": [
+        "9 to 5"
+      ]
+    },
+    {
+      "name": "Rick James",
+      "deezerId": 5091,
+      "albums": {
+        "Street Songs (Expanded Edition)": [
+          71060602
+        ]
+      },
+      "songs": [
+        "Super Freak"
+      ]
+    },
+    {
+      "name": "Kool & The Gang",
+      "deezerId": 305,
+      "albums": {
+        "Celebrate!": [
+          9751930
+        ],
+        "Emergency (Reissue)": [
+          71053912
+        ]
+      },
+      "songs": [
+        "Celebration",
+        "Cherish"
+      ]
+    },
+    {
+      "name": "Kim Wilde",
+      "deezerId": 1564,
+      "albums": {
+        "Kim Wilde": [
+          615956922
+        ]
+      },
+      "songs": [
+        "Kids In America"
+      ]
+    },
+    {
+      "name": "Air Supply",
+      "deezerId": 3876,
+      "albums": {
+        "Collections": [
+          72065
+        ]
+      },
+      "songs": [
+        "Making Love Out of Nothing at All"
+      ]
+    },
+    {
+      "name": "Limahl",
+      "deezerId": 3673,
+      "albums": {
+        "The Very Best Of Kajagoogoo": [
+          332942
+        ]
+      },
+      "songs": [
+        "Never Ending Story"
+      ]
+    },
+    {
+      "name": "Ozzy Osbourne",
+      "deezerId": 823,
+      "albums": {
+        "Memoirs of a Madman": [
+          8446705
+        ]
+      },
+      "songs": [
+        "Crazy Train"
+      ]
+    },
+    {
+      "name": "Talk Talk",
+      "deezerId": 8215,
+      "albums": {
+        "It's My Life": [
+          310726
+        ]
+      },
+      "songs": [
+        "It's My Life (1997 Remaster)"
+      ]
+    },
+    {
+      "name": "Paul Simon",
+      "deezerId": 1445,
+      "albums": {
+        "The Essential Paul Simon": [
+          610108
+        ]
+      },
+      "songs": [
+        "You Can Call Me Al"
+      ]
+    },
+    {
+      "name": "Murray Head",
+      "deezerId": 1383,
+      "albums": {
+        "One Night In Bangkok (Radio Edit / From “Chess” / Remastered 2016)": [
+          12519714
+        ]
+      },
+      "songs": [
+        "One Night In Bangkok (Radio Edit / From “Chess” / Remastered 2016)"
+      ]
+    },
+    {
+      "name": "Peter Gabriel",
+      "deezerId": 1048,
+      "albums": {
+        "So (Remastered)": [
+          70551012
+        ]
+      },
+      "songs": [
+        "Sledgehammer"
+      ]
+    },
+    {
+      "name": "Scorpions",
+      "deezerId": 863,
+      "albums": {
+        "Comeblack": [
+          1312860
+        ]
+      },
+      "songs": [
+        "Rock You Like a Hurricane (2011)"
+      ]
+    },
+    {
+      "name": "Mr. Mister",
+      "deezerId": 7949,
+      "albums": {
+        "Welcome To The Real World": [
+          1421226
+        ]
+      },
+      "songs": [
+        "Broken Wings"
+      ]
+    },
+    {
+      "name": "Joe Cocker",
+      "deezerId": 1866,
+      "albums": {
+        "The Ultimate Collection 1968-2003": [
+          303481
+        ]
+      },
+      "songs": [
+        "Up Where We Belong"
+      ]
+    },
+    {
+      "name": "Genesis",
+      "deezerId": 3037,
+      "albums": {
+        "Invisible Touch (2007 Remaster)": [
+          1347441
+        ]
+      },
+      "songs": [
+        "Invisible Touch (2007 Remaster)",
+        "Land of Confusion (2007 Remaster)"
+      ]
+    },
+    {
+      "name": "Lipps Inc.",
+      "deezerId": 160511,
+      "albums": {
+        "Dance #1's": [
+          102387
+        ]
+      },
+      "songs": [
+        "Funkytown (Single Version)"
+      ]
+    },
+    {
+      "name": "Chicago",
+      "deezerId": 2592,
+      "albums": {
+        "The Collection": [
+          6023449
+        ]
+      },
+      "songs": [
+        "Hard to Say I'm Sorry"
+      ]
+    },
+    {
+      "name": "Bananarama",
+      "deezerId": 13658,
+      "albums": {
+        "True Confessions (Collector's Edition)": [
+          50282662
+        ]
+      },
+      "songs": [
+        "Venus"
+      ]
+    },
+    {
+      "name": "Tiffany",
+      "deezerId": 16272,
+      "albums": {
+        "Tiffany": [
+          6380963
+        ]
+      },
+      "songs": [
+        "I Think We're Alone Now"
+      ]
+    },
+    {
+      "name": "New Order",
+      "deezerId": 2016,
+      "albums": {
+        "Singles (2016 Remaster)": [
+          13995194
+        ]
+      },
+      "songs": [
+        "Blue Monday (2016 Remaster)"
+      ]
+    },
+    {
+      "name": "Kajagoogoo",
+      "deezerId": 5821,
+      "albums": {
+        "White Feathers": [
+          319670
+        ]
+      },
+      "songs": [
+        "Too Shy"
+      ]
+    },
+    {
+      "name": "Billy Ocean",
+      "deezerId": 4700,
+      "albums": {
+        "The Best Of... / REVOKED NEW -> G010001877208R": [
+          216935
+        ]
+      },
+      "songs": [
+        "Caribbean Queen (No More Love on the Run)"
+      ]
+    },
+    {
+      "name": "Pat Benatar",
+      "deezerId": 2159,
+      "albums": {
+        "The Very Best Of Pat Benatar": [
+          89926772
+        ]
+      },
+      "songs": [
+        "Love Is A Battlefield"
+      ]
+    },
+    {
+      "name": "Erasure",
+      "deezerId": 2456,
+      "albums": {
+        "The Greatest 80s Party!": [
+          6056339
+        ]
+      },
+      "songs": [
+        "A Little Respect"
+      ]
+    },
+    {
+      "name": "Stevie Nicks",
+      "deezerId": 209,
+      "albums": {
+        "Crystal Visions...The Very Best of Stevie Nicks": [
+          82113
+        ]
+      },
+      "songs": [
+        "Edge of Seventeen"
+      ]
+    },
+    {
+      "name": "Laura Branigan",
+      "deezerId": 611,
+      "albums": {
+        "The Best of Branigan": [
+          81718
+        ]
+      },
+      "songs": [
+        "Gloria"
+      ]
+    },
+    {
+      "name": "Heart",
+      "deezerId": 7359,
+      "albums": {
+        "Bad Animals": [
+          301622
+        ]
+      },
+      "songs": [
+        "Alone"
+      ]
+    },
+    {
+      "name": "Ray Parker Jr.",
+      "deezerId": 3553,
+      "albums": {
+        "Arista Heritage Series: Ray Parker": [
+          108341
+        ]
+      },
+      "songs": [
+        "Ghostbusters (from the \"Ghostbusters\" Original Motion Picture Soundtrack)"
+      ]
+    },
+    {
+      "name": "Tom Petty",
+      "deezerId": 5229,
+      "albums": {
+        "Full Moon Fever": [
+          229564
+        ]
+      },
+      "songs": [
+        "Free Fallin'"
+      ]
+    },
+    {
+      "name": "Run-DMC",
+      "deezerId": 79236,
+      "albums": {
+        "RUN DMC \"High Profile: The Original Rhymes\"": [
+          110360
+        ]
+      },
+      "songs": [
+        "Walk This Way (feat. Aerosmith)",
+        "It's Tricky"
+      ]
+    },
+    {
+      "name": "Def Leppard",
+      "deezerId": 2557,
+      "albums": {
+        "Hysteria": [
+          54592642
+        ]
+      },
+      "songs": [
+        "Pour Some Sugar On Me"
+      ]
+    },
+    {
+      "name": "Talking Heads",
+      "deezerId": 181,
+      "albums": {
+        "Burning Down the House / I Get Wild / Wild Gravity": [
+          392090
+        ],
+        "Remain in Light (Deluxe Version)": [
+          467270
+        ]
+      },
+      "songs": [
+        "Burning Down the House",
+        "Once in a Lifetime (2005 Remaster)"
+      ]
+    },
+    {
+      "name": "Yazoo",
+      "deezerId": 2422,
+      "albums": {
+        "Essential: Eighties": [
+          1160609
+        ]
+      },
+      "songs": [
+        "Don't Go (2008 Remaster)"
+      ]
+    },
+    {
+      "name": "Duran Duran",
+      "deezerId": 596,
+      "albums": {
+        "Rio (Collector's Edition)": [
+          384432
+        ],
+        "Greatest": [
+          301791
+        ]
+      },
+      "songs": [
+        "Rio (2009 Remaster)",
+        "The Reflex"
+      ]
+    },
+    {
+      "name": "Olivia Newton-John",
+      "deezerId": 5632,
+      "albums": {
+        "Physical (Deluxe Edition) (Remastered 2021)": [
+          929111011
+        ]
+      },
+      "songs": [
+        "Physical (Remastered 2021)"
+      ]
+    },
+    {
+      "name": "A Flock of Seagulls",
+      "deezerId": 2747,
+      "albums": {
+        "We Are the '80s": [
+          927309821
+        ]
+      },
+      "songs": [
+        "I Ran (So Far Away)"
+      ]
+    },
+    {
+      "name": "REO Speedwagon",
+      "deezerId": 3875,
+      "albums": {
+        "The Essential REO Speedwagon": [
+          74883
+        ]
+      },
+      "songs": [
+        "Can't Fight This Feeling"
+      ]
+    },
+    {
+      "name": "Paula Abdul",
+      "deezerId": 3947,
+      "albums": {
+        "Greatest Hits - Straight Up!": [
+          300498
+        ]
+      },
+      "songs": [
+        "Straight Up"
+      ]
+    },
+    {
+      "name": "Whitesnake",
+      "deezerId": 9053,
+      "albums": {
+        "Here I Go Again (1987 Version)": [
+          307906
+        ]
+      },
+      "songs": [
+        "Here I Go Again (1987 Version; 2008 Remaster)"
+      ]
+    },
+    {
+      "name": "Aerosmith",
+      "deezerId": 1005,
+      "albums": {
+        "Permanent Vacation": [
+          213360
+        ]
+      },
+      "songs": [
+        "Dude (Looks Like A Lady)"
+      ]
+    },
+    {
+      "name": "Cher",
+      "deezerId": 3156,
+      "albums": {
+        "Heart Of Stone": [
+          229915
+        ]
+      },
+      "songs": [
+        "If I Could Turn Back Time"
+      ]
+    },
+    {
+      "name": "The Human League",
+      "deezerId": 172,
+      "albums": {
+        "The Greatest Hits": [
+          303080
+        ]
+      },
+      "songs": [
+        "Don't You Want Me"
+      ]
+    }
+  ]
+}

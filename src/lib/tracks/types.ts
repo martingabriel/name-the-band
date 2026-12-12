@@ -30,6 +30,11 @@ export interface Band {
    * (see bands.ts) these are the only albums its songs may come from.
    */
   albums?: readonly number[];
+  /**
+   * In a genre band (see bands.ts): the only songs (titles) it plays in that
+   * genre, such as a decade playlist's hits. Not part of the track cache.
+   */
+  songs?: readonly string[];
 }
 
 /** A playable 30 s preview: signed URL plus the moment its signature runs out. */

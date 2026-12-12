@@ -1,7 +1,7 @@
 # Name That Band
 
-A mobile-first guessing game. Pick a genre (**metalcore, pop-punk, emo or nu-metal**), hear a 1–3
-second snippet of a song and pick the band and the song from five options. Ten rounds per game.
+A mobile-first guessing game. Pick a genre (**metalcore, pop-punk, emo, nu-metal or 80s metal**) or a
+decade playlist (**80s, 90s or 00s hits**), hear a 1–3 second snippet of a song and pick the band and the song from five options. Ten rounds per game.
 
 - **Easy:** 3 s clip, auto-play + 3 replays, only each band's 3 most popular songs ·
   **Medium:** 2 s, + 2 replays · **Hard:** 1 s, + 1 replay
@@ -18,23 +18,37 @@ second snippet of a song and pick the band and the song from five options. Ten r
 A game uses only its genre's bands, for answers and wrong options. The lists are fixed; nothing is
 looked up at runtime ([`src/lib/bands.ts`](src/lib/bands.ts) loads and checks them):
 
-| Genre     | Bands | Source                                                                                                                                                                                                |
-| --------- | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Genre     | Bands | Source                                                                                                                                                                                                                                                                                           |
+| --------- | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Metalcore |    83 | [`metalcore-bands.json`](src/data/metalcore-bands.json): 92 bands exported from Artist Duel, kept as exported, minus Halestorm, Jutes, Black Tide, Caliban, Papa Roach, Avenged Sevenfold, Disturbed, Three Days Grace, Breaking Benjamin and Stone Sour, plus RED (Deezer 7035). 82 have songs. |
-| Pop-punk  |    51 | [`pop-punk-bands.json`](src/data/pop-punk-bands.json): composed from pop-punk rankings, ordered by Deezer fans, adjusted on request.                                                                  |
-| Emo       |    50 | [`emo-bands.json`](src/data/emo-bands.json): emo and scene bands, including crossovers with the other lists.                                                                                          |
-| Nu-metal  |    32 | [`nu-metal-bands.json`](src/data/nu-metal-bands.json): the genre's biggest bands, each limited to its albums of the peak years (late 90s to mid 2000s).                                               |
+| Pop-punk  |    51 | [`pop-punk-bands.json`](src/data/pop-punk-bands.json): composed from pop-punk rankings, ordered by Deezer fans, adjusted on request.                                                                                                                                                             |
+| Emo       |    50 | [`emo-bands.json`](src/data/emo-bands.json): emo and scene bands, including crossovers with the other lists.                                                                                                                                                                                     |
+| Nu-metal  |    32 | [`nu-metal-bands.json`](src/data/nu-metal-bands.json): the genre's biggest bands, each limited to its albums of the peak years (late 90s to mid 2000s).                                                                                                                                          |
+| 80s Metal |    45 | [`80s-metal-bands.json`](src/data/80s-metal-bands.json): the most famous metal and hard rock bands of the 1980s (heavy metal, thrash, glam), each limited to its albums released 1980–1989.                                                                                                      |
+| 80s Hits  |   128 | [`80s-hits.json`](src/data/80s-hits.json): playlist of the decade's 200 biggest hits across genres (a curated list of about 240, resolved on Deezer, cut to the 200 most popular).                                                                                                               |
+| 90s Hits  |   134 | [`90s-hits.json`](src/data/90s-hits.json): the same for the 1990s.                                                                                                                                                                                                                               |
+| 00s Hits  |   112 | [`00s-hits.json`](src/data/00s-hits.json): the same for 2000–2009.                                                                                                                                                                                                                               |
 
-A band may be in several genres (Paramore is pop-punk and emo; Black Veil Brides metalcore and emo).
+A band may be in several genres (Paramore is pop-punk and emo; Black Veil Brides metalcore and emo;
+Metallica 80s metal and 90s hits).
 
 **Albums:** a band in a genre list may name albums (title → Deezer album IDs of its editions);
 there its songs come only from those albums. Every nu-metal band uses this (Linkin Park: _Hybrid
-Theory_ and _Meteora_), and so does mgk in pop-punk (_Tickets To My Downfall_).
+Theory_ and _Meteora_), every 80s metal band (Iron Maiden: its seven 1980s albums), and mgk in
+pop-punk (_Tickets To My Downfall_).
+
+**Songs:** a band in a genre list may also name songs; there it plays only those. The decade
+playlists use this: each artist lists its hits and the albums they were found on (a-ha in 80s hits:
+"Take on Me" from _Hunting High and Low_).
 
 **Song limits:** 48 bands (e.g. Machine Head 3, Ice Nine Kills 25, Ramones 5, hellogoodbye 1) use
 only their N most popular songs, on every difficulty and in every genre they are in. `SONG_LIMITS`
 in `bands.ts` holds the numbers. `SONG_PICKS` names the only songs a band plays instead (Wildways:
-"Till I Die"). `npm run songs` writes [a Markdown list](#scripts) of every band
+"Till I Die").
+
+**Fame groups:** `FAME_TIER_OVERRIDES` in `bands.ts` puts a band in a fame group whatever its
+Deezer fans: Five Finger Death Punch counts as small (rarely the answer), While She Sleeps as big
+(often the answer). `npm run songs` writes [a Markdown list](#scripts) of every band
 and song the game can use, per genre.
 
 ## Stack
@@ -153,8 +167,8 @@ Measured on the server, so a client can't report a faster time (for leaderboards
   `/album/{id}` for each (plus `/album/{id}/tracks` past 25 tracks). Kept: tracks whose main
   artist is the listed band, that are readable and have a preview. Dropped: remixes, tracks marked
   as covers ("… (Rise Against Cover)"), instrumentals (below). Release notes such as "(2008
-  Remaster)" or "(Album Version)" are taken off titles. Cached per band in the database for 24 h
-  (stale data is used if Deezer is down); a band whose album list changed is fetched again. One
+  Remaster)" or "(Album Version)" are taken off titles. Cached per band in the database for 7 days
+  (track lists change slowly; stale data is used if Deezer is down); a band whose album list changed is fetched again. One
   release per song is chosen per genre, after the albums are applied.
 - **Instrumentals** are left out ([`src/lib/tracks/instrumental.ts`](src/lib/tracks/instrumental.ts)).
   Deezer has no instrumental flag, so two signals are used: "Instrumental(s)" in the track or album
@@ -188,6 +202,10 @@ Measured on the server, so a client can't report a faster time (for leaderboards
 - The first tap (difficulty button) unlocks audio: `AudioContext.resume()`, a silent buffer, and
   on iOS `navigator.audioSession.type = "playback"` so the ringer switch doesn't mute the game.
   After a reload the game asks for one tap ("Tap to listen") before it can play.
+- Browsers and audio devices put the output to sleep after a few seconds of silence (Chrome's
+  silent-context suspend, iOS's audio session, Bluetooth headphones), and waking up swallows the
+  start of the next sound: a 2 s clip was heard as its last part only. While the game screen is
+  open, a looping noise at about −80 dBFS (inaudible) keeps the output awake.
 - Every playback is recorded in `window.__ntbAudioLog` so the e2e test can check exact offsets and
   lengths.
 
@@ -214,7 +232,7 @@ band_tracks                     games                             rounds
 ─────────────                   ─────                             ──────
 band_id      PK (Deezer ID)     id            PK (UUID)           game_id        FK → games, PK
 tracks       jsonb CachedTrack[] player_id    anonymous UUID      number         1–10, PK
-fetched_at   timestamptz (24 h) genre         metalcore|pop-punk… audio_token    UUID, unique
+fetched_at   timestamptz (7 d)  genre         metalcore|pop-punk… audio_token    UUID, unique
 source       "top" or            difficulty   easy|medium|hard    track_id       answer's Deezer track
              "top+<album IDs>"
                                 clip_ms       3000|2000|1000      band_id        answer's band
@@ -282,10 +300,11 @@ so it needs a real Postgres:
 2. In the project, **Storage → Create Database → Neon** (Postgres), region Frankfurt. This sets
    `DATABASE_URL` and `POSTGRES_URL` for the project. Without one the build stops with a clear error.
 3. Add an environment variable `CRON_SECRET` (any long random string). Vercel Cron then calls
-   `/api/cron/warm` once a day with it; that loads every band of every genre from Deezer (about
-   45 s; the route may run up to 300 s, which needs Fluid compute, Vercel's default), so no player
-   has to wait for it. Without `CRON_SECRET` the endpoint refuses every call, and the first game
-   of each genre each day does the loading itself (10–20 s).
+   `/api/cron/warm` once a day with it; that refreshes the 250 stalest bands older than 3 days
+   (about 2 minutes; the route may run up to 300 s, which needs Fluid compute, Vercel's default),
+   so the 7-day cache never runs out and no player waits for Deezer. Without `CRON_SECRET` the
+   endpoint refuses every call, and a game whose genre has stale bands loads them itself (up to
+   about a minute for a decade playlist).
 4. Deploy. Every push to `main` deploys again; migrations run at the start of each build.
 
 On Vercel the server does not migrate or warm the cache at start (functions freeze after

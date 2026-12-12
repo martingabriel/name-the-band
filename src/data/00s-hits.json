@@ -1,0 +1,1600 @@
+{
+  "genre": "00s hits",
+  "source": "The biggest hits of the 2000s (2000–2009) across genres: a curated list resolved on Deezer, cut to the 200 most popular by Deezer rank. Each artist plays only these songs here (songs), from the album each was found on (albums), 2026-12-12.",
+  "bands": [
+    {
+      "name": "Rihanna",
+      "deezerId": 564,
+      "albums": {
+        "Good Girl Gone Bad: Reloaded": [
+          104188
+        ],
+        "A Girl Like Me": [
+          161439
+        ]
+      },
+      "songs": [
+        "Don't Stop The Music",
+        "Umbrella",
+        "Disturbia",
+        "SOS (Album Version)"
+      ]
+    },
+    {
+      "name": "Linkin Park",
+      "deezerId": 92,
+      "albums": {
+        "Hybrid Theory (Bonus Edition)": [
+          81763
+        ],
+        "Meteora (Bonus Edition)": [
+          81847
+        ],
+        "Minutes to Midnight": [
+          81817
+        ]
+      },
+      "songs": [
+        "In the End",
+        "Numb",
+        "What I've Done"
+      ]
+    },
+    {
+      "name": "Eminem",
+      "deezerId": 13,
+      "albums": {
+        "Curtain Call: The Hits": [
+          119606
+        ],
+        "The Eminem Show": [
+          103248
+        ]
+      },
+      "songs": [
+        "Lose Yourself",
+        "Mockingbird",
+        "Without Me",
+        "The Real Slim Shady",
+        "Stan"
+      ]
+    },
+    {
+      "name": "Evanescence",
+      "deezerId": 98,
+      "albums": {
+        "Fallen": [
+          8015598
+        ]
+      },
+      "songs": [
+        "Bring Me To Life",
+        "My Immortal"
+      ]
+    },
+    {
+      "name": "Coldplay",
+      "deezerId": 892,
+      "albums": {
+        "Parachutes": [
+          301663
+        ],
+        "Viva La Vida or Death and All His Friends": [
+          303627
+        ],
+        "A Rush of Blood to the Head": [
+          299821
+        ],
+        "X&Y": [
+          300328
+        ]
+      },
+      "songs": [
+        "Yellow",
+        "Viva La Vida",
+        "The Scientist",
+        "Clocks",
+        "Fix You"
+      ]
+    },
+    {
+      "name": "Amy Winehouse",
+      "deezerId": 9052,
+      "albums": {
+        "Back To Black": [
+          217795
+        ]
+      },
+      "songs": [
+        "Back To Black",
+        "Rehab"
+      ]
+    },
+    {
+      "name": "Destiny's Child",
+      "deezerId": 595,
+      "albums": {
+        "The Writing's On The Wall": [
+          74843
+        ],
+        "Survivor": [
+          78534
+        ]
+      },
+      "songs": [
+        "Say My Name",
+        "Survivor"
+      ]
+    },
+    {
+      "name": "Keane",
+      "deezerId": 106,
+      "albums": {
+        "Hopes And Fears": [
+          230778
+        ]
+      },
+      "songs": [
+        "Somewhere Only We Know"
+      ]
+    },
+    {
+      "name": "David Guetta",
+      "deezerId": 542,
+      "albums": {
+        "One More Love": [
+          95314202
+        ],
+        "When Love Takes Over": [
+          327004
+        ]
+      },
+      "songs": [
+        "Sexy Bitch (feat. Akon)",
+        "When Love Takes Over (feat. Kelly Rowland)"
+      ]
+    },
+    {
+      "name": "The Fray",
+      "deezerId": 4527,
+      "albums": {
+        "How To Save A Life": [
+          708661
+        ],
+        "The Fray": [
+          271596
+        ]
+      },
+      "songs": [
+        "How to Save a Life",
+        "You Found Me"
+      ]
+    },
+    {
+      "name": "JAY Z",
+      "deezerId": 1309,
+      "albums": {
+        "The Blueprint 3": [
+          9178393
+        ]
+      },
+      "songs": [
+        "Empire State Of Mind"
+      ]
+    },
+    {
+      "name": "System of a Down",
+      "deezerId": 458,
+      "albums": {
+        "Toxicity": [
+          1434890
+        ],
+        "Chop Suey!": [
+          98304
+        ]
+      },
+      "songs": [
+        "Toxicity",
+        "Chop Suey!"
+      ]
+    },
+    {
+      "name": "Red Hot Chili Peppers",
+      "deezerId": 182,
+      "albums": {
+        "By the Way (Deluxe Edition)": [
+          86560
+        ],
+        "Stadium Arcadium": [
+          82107
+        ]
+      },
+      "songs": [
+        "Can't Stop",
+        "Snow (Hey Oh)",
+        "Dani California",
+        "By the Way"
+      ]
+    },
+    {
+      "name": "Beyoncé",
+      "deezerId": 145,
+      "albums": {
+        "I AM...SASHA FIERCE": [
+          250046,
+          244223
+        ],
+        "Dangerously In Love": [
+          77201
+        ],
+        "B'Day Deluxe Edition": [
+          1205244
+        ]
+      },
+      "songs": [
+        "Halo",
+        "Crazy In Love (feat. JAŸ-Z)",
+        "Single Ladies (Put a Ring on It)",
+        "Irreplaceable"
+      ]
+    },
+    {
+      "name": "Muse",
+      "deezerId": 705,
+      "albums": {
+        "The Resistance": [
+          390984
+        ],
+        "Black Holes and Revelations": [
+          339063
+        ]
+      },
+      "songs": [
+        "Uprising",
+        "Starlight",
+        "Supermassive Black Hole"
+      ]
+    },
+    {
+      "name": "Lady Gaga",
+      "deezerId": 75491,
+      "albums": {
+        "The Fame Monster (International Deluxe)": [
+          433789
+        ],
+        "Bad Romance": [
+          423235
+        ],
+        "The Fame": [
+          253927
+        ]
+      },
+      "songs": [
+        "Paparazzi",
+        "Bad Romance",
+        "Poker Face",
+        "Just Dance"
+      ]
+    },
+    {
+      "name": "Katy Perry",
+      "deezerId": 144227,
+      "albums": {
+        "One Of The Boys": [
+          304290
+        ],
+        "Hot N Cold": [
+          303750
+        ]
+      },
+      "songs": [
+        "I Kissed A Girl",
+        "Hot N Cold"
+      ]
+    },
+    {
+      "name": "The Killers",
+      "deezerId": 897,
+      "albums": {
+        "Nu Rock": [
+          107198
+        ],
+        "Hot Fuss": [
+          286433
+        ],
+        "Direct Hits": [
+          7067736
+        ],
+        "Sam's Town": [
+          119617
+        ]
+      },
+      "songs": [
+        "Mr. Brightside",
+        "Somebody Told Me",
+        "Human",
+        "When You Were Young"
+      ]
+    },
+    {
+      "name": "Daft Punk",
+      "deezerId": 27,
+      "albums": {
+        "Discovery": [
+          302127
+        ]
+      },
+      "songs": [
+        "One More Time",
+        "Harder, Better, Faster, Stronger",
+        "Digital Love"
+      ]
+    },
+    {
+      "name": "Florence + The Machine",
+      "deezerId": 183716,
+      "albums": {
+        "Between Two Lungs": [
+          697730
+        ]
+      },
+      "songs": [
+        "Dog Days Are Over"
+      ]
+    },
+    {
+      "name": "Black Eyed Peas",
+      "deezerId": 1020109,
+      "albums": {
+        "THE E.N.D. (THE ENERGY NEVER DIES) (Deluxe Version)": [
+          424931
+        ],
+        "Monkey Business": [
+          680407
+        ],
+        "Elephunk": [
+          305742477
+        ]
+      },
+      "songs": [
+        "I Gotta Feeling",
+        "Pump It",
+        "Where Is The Love?",
+        "Boom Boom Pow"
+      ]
+    },
+    {
+      "name": "50 Cent",
+      "deezerId": 66,
+      "albums": {
+        "Get Rich Or Die Tryin'": [
+          122366
+        ],
+        "Candy Shop": [
+          223148
+        ]
+      },
+      "songs": [
+        "In Da Club",
+        "Candy Shop",
+        "21 Questions"
+      ]
+    },
+    {
+      "name": "Nickelback",
+      "deezerId": 338,
+      "albums": {
+        "The Best of Nickelback, Vol. 1": [
+          7057043
+        ]
+      },
+      "songs": [
+        "How You Remind Me",
+        "Rockstar"
+      ]
+    },
+    {
+      "name": "The White Stripes",
+      "deezerId": 636,
+      "albums": {
+        "The White Stripes Greatest Hits": [
+          188663612
+        ]
+      },
+      "songs": [
+        "Seven Nation Army"
+      ]
+    },
+    {
+      "name": "Franz Ferdinand",
+      "deezerId": 919,
+      "albums": {
+        "Franz Ferdinand": [
+          401371
+        ]
+      },
+      "songs": [
+        "Take Me Out"
+      ]
+    },
+    {
+      "name": "Alicia Keys",
+      "deezerId": 228,
+      "albums": {
+        "Songs In A Minor": [
+          107584
+        ],
+        "The Diary Of Alicia Keys": [
+          78637
+        ],
+        "As I Am (Expanded Edition)": [
+          242347
+        ]
+      },
+      "songs": [
+        "Fallin'",
+        "If I Ain't Got You",
+        "No One"
+      ]
+    },
+    {
+      "name": "Hoobastank",
+      "deezerId": 490,
+      "albums": {
+        "The Reason": [
+          87717642
+        ]
+      },
+      "songs": [
+        "The Reason"
+      ]
+    },
+    {
+      "name": "Timbaland",
+      "deezerId": 9662,
+      "albums": {
+        "Shock Value": [
+          431272
+        ],
+        "Dreaming Out Loud": [
+          103293
+        ]
+      },
+      "songs": [
+        "The Way I Are",
+        "Apologize (\"Shock Value\" Version)"
+      ]
+    },
+    {
+      "name": "Green Day",
+      "deezerId": 52,
+      "albums": {
+        "Boulevard of Broken Dreams": [
+          611243
+        ],
+        "American Idiot (Deluxe)": [
+          90799
+        ]
+      },
+      "songs": [
+        "Boulevard of Broken Dreams",
+        "Wake Me up When September Ends",
+        "American Idiot"
+      ]
+    },
+    {
+      "name": "Snow Patrol",
+      "deezerId": 1642,
+      "albums": {
+        "Chasing Cars": [
+          126536
+        ]
+      },
+      "songs": [
+        "Chasing Cars"
+      ]
+    },
+    {
+      "name": "Britney Spears",
+      "deezerId": 483,
+      "albums": {
+        "Circus (Deluxe Version)": [
+          8244316
+        ],
+        "In The Zone": [
+          1421245
+        ],
+        "Oops!... I Did It Again": [
+          1206015
+        ]
+      },
+      "songs": [
+        "Womanizer",
+        "Toxic",
+        "Oops!...I Did It Again",
+        "Circus"
+      ]
+    },
+    {
+      "name": "Usher",
+      "deezerId": 17,
+      "albums": {
+        "Confessions (Expanded Edition)": [
+          1261242
+        ]
+      },
+      "songs": [
+        "Yeah! (feat. Lil Jon & Ludacris)"
+      ]
+    },
+    {
+      "name": "Akon",
+      "deezerId": 38,
+      "albums": {
+        "Trouble": [
+          7842746
+        ],
+        "Konvicted": [
+          108938
+        ]
+      },
+      "songs": [
+        "Lonely",
+        "Smack That (Clean)"
+      ]
+    },
+    {
+      "name": "Daddy Yankee",
+      "deezerId": 3839,
+      "albums": {
+        "Barrio Fino (Bonus Track Version)": [
+          691271171
+        ]
+      },
+      "songs": [
+        "Gasolina"
+      ]
+    },
+    {
+      "name": "Nelly Furtado",
+      "deezerId": 133,
+      "albums": {
+        "Loose": [
+          239467,
+          123339
+        ]
+      },
+      "songs": [
+        "Promiscuous",
+        "Say It Right",
+        "Maneater"
+      ]
+    },
+    {
+      "name": "MGMT",
+      "deezerId": 69627,
+      "albums": {
+        "Oracular Spectacular": [
+          71318
+        ]
+      },
+      "songs": [
+        "Kids",
+        "Time to Pretend"
+      ]
+    },
+    {
+      "name": "Dr. Dre",
+      "deezerId": 763,
+      "albums": {
+        "2001": [
+          13606387
+        ]
+      },
+      "songs": [
+        "The Next Episode"
+      ]
+    },
+    {
+      "name": "Gnarls Barkley",
+      "deezerId": 3467,
+      "albums": {
+        "St. Elsewhere": [
+          271531
+        ]
+      },
+      "songs": [
+        "Crazy"
+      ]
+    },
+    {
+      "name": "Outkast",
+      "deezerId": 9,
+      "albums": {
+        "Stankonia": [
+          107858
+        ],
+        "Speakerboxxx/The Love Below": [
+          78617
+        ]
+      },
+      "songs": [
+        "Ms. Jackson",
+        "Hey Ya!"
+      ]
+    },
+    {
+      "name": "Estelle",
+      "deezerId": 16745,
+      "albums": {
+        "American Boy": [
+          343867647
+        ]
+      },
+      "songs": [
+        "American Boy"
+      ]
+    },
+    {
+      "name": "Vanessa Carlton",
+      "deezerId": 456,
+      "albums": {
+        "Be Not Nobody": [
+          109423
+        ]
+      },
+      "songs": [
+        "A Thousand Miles"
+      ]
+    },
+    {
+      "name": "Modjo",
+      "deezerId": 1545,
+      "albums": {
+        "Modjo (Remastered)": [
+          6883573
+        ]
+      },
+      "songs": [
+        "Lady (Hear Me Tonight)"
+      ]
+    },
+    {
+      "name": "Justin Timberlake",
+      "deezerId": 1147,
+      "albums": {
+        "FutureSex/LoveSounds Deluxe Edition": [
+          1431361
+        ],
+        "FutureSex/LoveSounds": [
+          73561
+        ],
+        "Justified": [
+          108359
+        ]
+      },
+      "songs": [
+        "SexyBack (feat. Timbaland)",
+        "What Goes Around.../...Comes Around (Interlude)",
+        "Cry Me a River",
+        "Rock Your Body"
+      ]
+    },
+    {
+      "name": "Sophie Ellis-Bextor",
+      "deezerId": 961,
+      "albums": {
+        "Read My Lips (Deluxe Version)": [
+          389866
+        ]
+      },
+      "songs": [
+        "Murder On The Dancefloor"
+      ]
+    },
+    {
+      "name": "Kings of Leon",
+      "deezerId": 385,
+      "albums": {
+        "Only By The Night": [
+          1435446
+        ],
+        "Use Somebody": [
+          284587
+        ]
+      },
+      "songs": [
+        "Sex on Fire",
+        "Use Somebody"
+      ]
+    },
+    {
+      "name": "Shakira",
+      "deezerId": 160,
+      "albums": {
+        "Filtr presents R&B Party": [
+          8985885
+        ],
+        "Laundry Service": [
+          1401302
+        ],
+        "She Wolf (Expanded Edition)": [
+          648801441
+        ]
+      },
+      "songs": [
+        "Hips Don't Lie (feat. Wyclef Jean)",
+        "Whenever, Wherever",
+        "She Wolf"
+      ]
+    },
+    {
+      "name": "Gorillaz",
+      "deezerId": 14,
+      "albums": {
+        "Gorillaz": [
+          299931
+        ]
+      },
+      "songs": [
+        "Clint Eastwood"
+      ]
+    },
+    {
+      "name": "Cascada",
+      "deezerId": 771,
+      "albums": {
+        "Everytime We Touch (Premium Edition)": [
+          7976692
+        ]
+      },
+      "songs": [
+        "Everytime We Touch"
+      ]
+    },
+    {
+      "name": "Papa Roach",
+      "deezerId": 89,
+      "albums": {
+        "To Be Loved: The Best Of Papa Roach (Explicit Version)": [
+          591524
+        ]
+      },
+      "songs": [
+        "Last Resort"
+      ]
+    },
+    {
+      "name": "Nelly",
+      "deezerId": 105,
+      "albums": {
+        "Nellyville": [
+          240897
+        ]
+      },
+      "songs": [
+        "Dilemma",
+        "Hot In Herre"
+      ]
+    },
+    {
+      "name": "Avril Lavigne",
+      "deezerId": 35,
+      "albums": {
+        "Let Go": [
+          1440870
+        ],
+        "Girlfriend EP": [
+          503137
+        ]
+      },
+      "songs": [
+        "Complicated",
+        "I'm with You",
+        "Sk8er Boi",
+        "Girlfriend"
+      ]
+    },
+    {
+      "name": "Jason Mraz",
+      "deezerId": 4011,
+      "albums": {
+        "We Sing. We Dance. We Steal Things. (Bonus Tracks Version)": [
+          260090
+        ]
+      },
+      "songs": [
+        "I'm Yours"
+      ]
+    },
+    {
+      "name": "Train",
+      "deezerId": 685,
+      "albums": {
+        "Save Me, San Francisco (Golden Gate Edition)": [
+          74789832
+        ],
+        "Drops Of Jupiter": [
+          6750058
+        ]
+      },
+      "songs": [
+        "Hey, Soul Sister",
+        "Drops of Jupiter (Tell Me)"
+      ]
+    },
+    {
+      "name": "Shaggy",
+      "deezerId": 461,
+      "albums": {
+        "The Boombastic Collection - Best Of Shaggy (International Version)": [
+          213082
+        ]
+      },
+      "songs": [
+        "It Wasn't Me",
+        "Angel"
+      ]
+    },
+    {
+      "name": "Robbie Williams",
+      "deezerId": 212,
+      "albums": {
+        "Escapology": [
+          299778
+        ]
+      },
+      "songs": [
+        "Feel"
+      ]
+    },
+    {
+      "name": "Dido",
+      "deezerId": 143,
+      "albums": {
+        "No Angel": [
+          107859
+        ],
+        "Life For Rent": [
+          257657
+        ]
+      },
+      "songs": [
+        "Thank You",
+        "White Flag"
+      ]
+    },
+    {
+      "name": "Kylie Minogue",
+      "deezerId": 479,
+      "albums": {
+        "Fever": [
+          299771
+        ]
+      },
+      "songs": [
+        "Can't Get You out of My Head"
+      ]
+    },
+    {
+      "name": "Maroon 5",
+      "deezerId": 1188,
+      "albums": {
+        "Songs About Jane": [
+          124797
+        ]
+      },
+      "songs": [
+        "She Will Be Loved",
+        "This Love"
+      ]
+    },
+    {
+      "name": "Three Days Grace",
+      "deezerId": 2978,
+      "albums": {
+        "One-X": [
+          932593
+        ]
+      },
+      "songs": [
+        "Animal I Have Become"
+      ]
+    },
+    {
+      "name": "Kanye West",
+      "deezerId": 230,
+      "albums": {
+        "Stronger": [
+          125958
+        ],
+        "Late Registration": [
+          126525
+        ],
+        "808s & Heartbreak": [
+          13833162
+        ]
+      },
+      "songs": [
+        "Stronger",
+        "Gold Digger",
+        "Heartless"
+      ]
+    },
+    {
+      "name": "Gwen Stefani",
+      "deezerId": 16,
+      "albums": {
+        "The Sweet Escape": [
+          161519
+        ],
+        "Love. Angel. Music. Baby.": [
+          109380
+        ]
+      },
+      "songs": [
+        "The Sweet Escape",
+        "Hollaback Girl"
+      ]
+    },
+    {
+      "name": "Bon Jovi",
+      "deezerId": 637,
+      "albums": {
+        "Bon Jovi Greatest Hits - The Ultimate Collection (Deluxe)": [
+          77211342
+        ]
+      },
+      "songs": [
+        "It's My Life"
+      ]
+    },
+    {
+      "name": "Ne-Yo",
+      "deezerId": 104,
+      "albums": {
+        "In My Own Words": [
+          161502
+        ],
+        "Closer": [
+          103038
+        ]
+      },
+      "songs": [
+        "So Sick",
+        "Closer"
+      ]
+    },
+    {
+      "name": "P!nk",
+      "deezerId": 69925,
+      "albums": {
+        "Funhouse": [
+          227687
+        ]
+      },
+      "songs": [
+        "So What (Main Version)"
+      ]
+    },
+    {
+      "name": "MIKA",
+      "deezerId": 6603,
+      "albums": {
+        "Life In Cartoon Motion (UK eDeluxe Album)": [
+          107231
+        ]
+      },
+      "songs": [
+        "Relax, Take It Easy",
+        "Grace Kelly"
+      ]
+    },
+    {
+      "name": "The Pussycat Dolls",
+      "deezerId": 83,
+      "albums": {
+        "PCD": [
+          124322
+        ]
+      },
+      "songs": [
+        "Don't Cha",
+        "Buttons"
+      ]
+    },
+    {
+      "name": "U2",
+      "deezerId": 163,
+      "albums": {
+        "All That You Can't Leave Behind": [
+          216487
+        ],
+        "How To Dismantle An Atomic Bomb": [
+          230586
+        ]
+      },
+      "songs": [
+        "Beautiful Day",
+        "Vertigo"
+      ]
+    },
+    {
+      "name": "Craig David",
+      "deezerId": 110,
+      "albums": {
+        "Born to Do It": [
+          15498174
+        ]
+      },
+      "songs": [
+        "7 Days"
+      ]
+    },
+    {
+      "name": "Owl City",
+      "deezerId": 183201,
+      "albums": {
+        "Ocean Eyes": [
+          390346
+        ]
+      },
+      "songs": [
+        "Fireflies"
+      ]
+    },
+    {
+      "name": "Mario",
+      "deezerId": 465,
+      "albums": {
+        "Turning Point": [
+          76228
+        ]
+      },
+      "songs": [
+        "Let Me Love You"
+      ]
+    },
+    {
+      "name": "Norah Jones",
+      "deezerId": 810,
+      "albums": {
+        "Don't Know Why": [
+          303440
+        ]
+      },
+      "songs": [
+        "Don't Know Why"
+      ]
+    },
+    {
+      "name": "Miley Cyrus",
+      "deezerId": 12436,
+      "albums": {
+        "Party In The U.S.A.": [
+          394156
+        ]
+      },
+      "songs": [
+        "Party In The U.S.A."
+      ]
+    },
+    {
+      "name": "Adele",
+      "deezerId": 75798,
+      "albums": {
+        "19": [
+          105781
+        ]
+      },
+      "songs": [
+        "Chasing Pavements"
+      ]
+    },
+    {
+      "name": "Daniel Powter",
+      "deezerId": 312,
+      "albums": {
+        "Daniel Powter": [
+          618084
+        ]
+      },
+      "songs": [
+        "Bad Day"
+      ]
+    },
+    {
+      "name": "Flo Rida",
+      "deezerId": 64333,
+      "albums": {
+        "Low (feat. T-Pain)": [
+          85757
+        ]
+      },
+      "songs": [
+        "Low (feat. T-Pain)"
+      ]
+    },
+    {
+      "name": "The Strokes",
+      "deezerId": 569,
+      "albums": {
+        "Room On Fire": [
+          1372305
+        ],
+        "Is This It": [
+          101618
+        ]
+      },
+      "songs": [
+        "Reptilia",
+        "Last Nite"
+      ]
+    },
+    {
+      "name": "Kelly Clarkson",
+      "deezerId": 68,
+      "albums": {
+        "Breakaway": [
+          71116
+        ],
+        "Greatest Hits - Chapter One": [
+          6091578
+        ]
+      },
+      "songs": [
+        "Because of You",
+        "Since U Been Gone"
+      ]
+    },
+    {
+      "name": "Sean Paul",
+      "deezerId": 88,
+      "albums": {
+        "Dutty Classics Collection": [
+          41925041
+        ]
+      },
+      "songs": [
+        "Get Busy"
+      ]
+    },
+    {
+      "name": "Sum 41",
+      "deezerId": 459,
+      "albums": {
+        "All Killer, No Filler": [
+          120933
+        ]
+      },
+      "songs": [
+        "In Too Deep",
+        "Fat Lip"
+      ]
+    },
+    {
+      "name": "Leona Lewis",
+      "deezerId": 13639,
+      "albums": {
+        "Spirit": [
+          54590
+        ]
+      },
+      "songs": [
+        "Bleeding Love"
+      ]
+    },
+    {
+      "name": "O-Zone",
+      "deezerId": 22,
+      "albums": {
+        "DiscO-Zone": [
+          238983152
+        ]
+      },
+      "songs": [
+        "Dragostea din tei"
+      ]
+    },
+    {
+      "name": "Arctic Monkeys",
+      "deezerId": 1182,
+      "albums": {
+        "Favourite Worst Nightmare": [
+          401346
+        ],
+        "Whatever People Say I Am, That's What I'm Not": [
+          401340
+        ]
+      },
+      "songs": [
+        "Fluorescent Adolescent",
+        "I Bet You Look Good On The Dancefloor"
+      ]
+    },
+    {
+      "name": "Lily Allen",
+      "deezerId": 4607,
+      "albums": {
+        "Alright, Still (Deluxe)": [
+          304040
+        ]
+      },
+      "songs": [
+        "Smile"
+      ]
+    },
+    {
+      "name": "Foo Fighters",
+      "deezerId": 566,
+      "albums": {
+        "Greatest Hits": [
+          401032
+        ]
+      },
+      "songs": [
+        "The Pretender",
+        "Best of You"
+      ]
+    },
+    {
+      "name": "3 Doors Down",
+      "deezerId": 340,
+      "albums": {
+        "Away From The Sun": [
+          217393
+        ],
+        "The Better Life": [
+          246646
+        ]
+      },
+      "songs": [
+        "Here Without You",
+        "Kryptonite"
+      ]
+    },
+    {
+      "name": "Chris Brown",
+      "deezerId": 102,
+      "albums": {
+        "Forever": [
+          1441069
+        ],
+        "With You": [
+          497289
+        ]
+      },
+      "songs": [
+        "Forever",
+        "With You (Main Version)"
+      ]
+    },
+    {
+      "name": "Mariah Carey",
+      "deezerId": 65,
+      "albums": {
+        "The Emancipation of Mimi": [
+          246690
+        ]
+      },
+      "songs": [
+        "We Belong Together"
+      ]
+    },
+    {
+      "name": "Fall Out Boy",
+      "deezerId": 404,
+      "albums": {
+        "Infinity On High": [
+          102729
+        ]
+      },
+      "songs": [
+        "Thnks fr th Mmrs",
+        "This Ain't A Scene, It's An Arms Race"
+      ]
+    },
+    {
+      "name": "Soulja Boy",
+      "deezerId": 352219,
+      "albums": {
+        "souljaboytellem.com": [
+          102608
+        ]
+      },
+      "songs": [
+        "Crank That (Soulja Boy)"
+      ]
+    },
+    {
+      "name": "James Blunt",
+      "deezerId": 287,
+      "albums": {
+        "Back to Bedlam": [
+          257970
+        ]
+      },
+      "songs": [
+        "You're Beautiful"
+      ]
+    },
+    {
+      "name": "Pitbull",
+      "deezerId": 776,
+      "albums": {
+        "Pitbull Starring In Rebelution": [
+          382127
+        ]
+      },
+      "songs": [
+        "I Know You Want Me (Calle Ocho)"
+      ]
+    },
+    {
+      "name": "The Script",
+      "deezerId": 71569,
+      "albums": {
+        "The Script": [
+          211128
+        ]
+      },
+      "songs": [
+        "The Man Who Can't Be Moved"
+      ]
+    },
+    {
+      "name": "blink-182",
+      "deezerId": 409,
+      "albums": {
+        "blink-182": [
+          13475611
+        ]
+      },
+      "songs": [
+        "I Miss You"
+      ]
+    },
+    {
+      "name": "T.I.",
+      "deezerId": 2527,
+      "albums": {
+        "Paper Trail": [
+          44657991,
+          44658001
+        ]
+      },
+      "songs": [
+        "Live Your Life",
+        "Whatever You Like"
+      ]
+    },
+    {
+      "name": "Taylor Swift",
+      "deezerId": 12246,
+      "albums": {
+        "Fearless (International Version)": [
+          283925
+        ],
+        "Fearless (Taylor's Version)": [
+          221543452
+        ]
+      },
+      "songs": [
+        "Love Story",
+        "You Belong With Me (Taylor’s Version)"
+      ]
+    },
+    {
+      "name": "My Chemical Romance",
+      "deezerId": 599,
+      "albums": {
+        "The Black Parade": [
+          81797
+        ]
+      },
+      "songs": [
+        "Welcome to the Black Parade"
+      ]
+    },
+    {
+      "name": "Creed",
+      "deezerId": 1783,
+      "albums": {
+        "Weathered": [
+          8015612
+        ]
+      },
+      "songs": [
+        "My Sacrifice"
+      ]
+    },
+    {
+      "name": "Sean Kingston",
+      "deezerId": 13442,
+      "albums": {
+        "Sean Kingston": [
+          1254198
+        ]
+      },
+      "songs": [
+        "Beautiful Girls"
+      ]
+    },
+    {
+      "name": "Lil Wayne",
+      "deezerId": 74309,
+      "albums": {
+        "Lollipop": [
+          100341
+        ],
+        "Tha Carter III": [
+          213326
+        ]
+      },
+      "songs": [
+        "Lollipop",
+        "A Milli (Album Version Explicit)"
+      ]
+    },
+    {
+      "name": "Paramore",
+      "deezerId": 10977,
+      "albums": {
+        "Riot!": [
+          356913
+        ],
+        "Decode": [
+          263017
+        ]
+      },
+      "songs": [
+        "Misery Business",
+        "Decode (Twilight Soundtrack Version)"
+      ]
+    },
+    {
+      "name": "Christina Aguilera",
+      "deezerId": 116,
+      "albums": {
+        "Stripped": [
+          107864
+        ]
+      },
+      "songs": [
+        "Beautiful"
+      ]
+    },
+    {
+      "name": "Jimmy Eat World",
+      "deezerId": 346,
+      "albums": {
+        "Bleed American": [
+          85606432
+        ]
+      },
+      "songs": [
+        "The Middle"
+      ]
+    },
+    {
+      "name": "Crazy Frog",
+      "deezerId": 28,
+      "albums": {
+        "Axel F": [
+          45252981
+        ]
+      },
+      "songs": [
+        "Axel F (Radio Edit)"
+      ]
+    },
+    {
+      "name": "Duffy",
+      "deezerId": 72519,
+      "albums": {
+        "Rockferry": [
+          254149
+        ]
+      },
+      "songs": [
+        "Mercy"
+      ]
+    },
+    {
+      "name": "Basshunter",
+      "deezerId": 5652,
+      "albums": {
+        "Now You're Gone": [
+          88463
+        ]
+      },
+      "songs": [
+        "Now You're Gone (feat. DJ Mental Theos Bazzheadz) (Radio Edit)"
+      ]
+    },
+    {
+      "name": "Phoenix",
+      "deezerId": 15,
+      "albums": {
+        "Wolfgang Amadeus Phoenix": [
+          650792321
+        ]
+      },
+      "songs": [
+        "1901"
+      ]
+    },
+    {
+      "name": "Fergie",
+      "deezerId": 5843,
+      "albums": {
+        "The Dutchess Deluxe": [
+          100164
+        ]
+      },
+      "songs": [
+        "Big Girls Don't Cry (Personal)"
+      ]
+    },
+    {
+      "name": "Bob Sinclar",
+      "deezerId": 157,
+      "albums": {
+        "Love Generation (Edit)": [
+          539426332
+        ]
+      },
+      "songs": [
+        "Love Generation (Edit)"
+      ]
+    },
+    {
+      "name": "Ciara",
+      "deezerId": 2619,
+      "albums": {
+        "Goodies": [
+          73903
+        ]
+      },
+      "songs": [
+        "1, 2 Step (feat. Missy Elliott) (Main)"
+      ]
+    },
+    {
+      "name": "Panic! At the Disco",
+      "deezerId": 402,
+      "albums": {
+        "A Fever You Can't Sweat Out": [
+          467291
+        ]
+      },
+      "songs": [
+        "I Write Sins Not Tragedies"
+      ]
+    },
+    {
+      "name": "Kaiser Chiefs",
+      "deezerId": 285,
+      "albums": {
+        "Souvenir : The Singles 2004 - 2012": [
+          2531211
+        ]
+      },
+      "songs": [
+        "Ruby"
+      ]
+    },
+    {
+      "name": "Missy Elliott",
+      "deezerId": 91,
+      "albums": {
+        "Miss E... So Addictive": [
+          81342
+        ]
+      },
+      "songs": [
+        "Get Ur Freak On"
+      ]
+    }
+  ]
+}

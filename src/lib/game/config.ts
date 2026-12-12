@@ -1,4 +1,14 @@
-export const GENRES = ["metalcore", "pop-punk", "emo", "nu-metal"] as const;
+/** Genres, then decade playlists (each decade's biggest hits across genres). */
+export const GENRES = [
+  "metalcore",
+  "pop-punk",
+  "emo",
+  "nu-metal",
+  "80s-metal",
+  "80s",
+  "90s",
+  "00s",
+] as const;
 export type Genre = (typeof GENRES)[number];
 
 export const GENRE_LABELS: Record<Genre, string> = {
@@ -6,6 +16,10 @@ export const GENRE_LABELS: Record<Genre, string> = {
   "pop-punk": "Pop-punk",
   emo: "Emo",
   "nu-metal": "Nu-metal",
+  "80s-metal": "80s Metal",
+  "80s": "80s Hits",
+  "90s": "90s Hits",
+  "00s": "00s Hits",
 };
 
 /** Games started without a genre (older clients) are metalcore, the original game. */

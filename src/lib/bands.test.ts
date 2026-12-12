@@ -103,10 +103,46 @@ describe("band lists", () => {
         expect(band, band.name).toEqual(BANDS.find((b) => b.id === band.id));
       }
     }
+    // Papa Roach is in nu-metal (its era albums) and 00s hits (Last Resort's album).
     const papaRoach = (bands: readonly Band[]) => bands.find((b) => b.name === "Papa Roach");
-    const nuMetalAlbums = papaRoach(GENRE_BANDS["nu-metal"])?.albums;
-    expect(nuMetalAlbums?.length).toBeGreaterThan(0);
-    expect(papaRoach(BANDS)?.albums).toEqual(nuMetalAlbums);
+    const genreAlbums = [
+      ...(papaRoach(GENRE_BANDS["nu-metal"])?.albums ?? []),
+      ...(papaRoach(GENRE_BANDS["00s"])?.albums ?? []),
+    ];
+    expect(papaRoach(BANDS)?.albums).toEqual([...new Set(genreAlbums)]);
+    // The cache entry carries no songs: those belong to the genre.
+    expect(BANDS.some((b) => b.songs)).toBe(false);
+  });
+
+  it("80s metal keeps every band to its 1980s albums", () => {
+    const metal = GENRE_BANDS["80s-metal"];
+    expect(metal).toHaveLength(45);
+    expect(names(metal)).toEqual(
+      expect.arrayContaining(["Iron Maiden", "Metallica", "Judas Priest", "Mötley Crüe", "Slayer"]),
+    );
+    for (const band of metal) {
+      expect(band.albums?.length, band.name).toBeGreaterThan(0);
+      expect(band.songs, band.name).toBeUndefined();
+    }
+  });
+
+  it("the decade playlists have 200 hits each, every artist with its songs and their albums", () => {
+    for (const decade of ["80s", "90s", "00s"] as const) {
+      const bands = GENRE_BANDS[decade];
+      expect(
+        bands.reduce((n, b) => n + (b.songs?.length ?? 0), 0),
+        decade,
+      ).toBe(200);
+      for (const band of bands) {
+        expect(band.songs?.length, band.name).toBeGreaterThan(0);
+        expect(band.albums?.length, band.name).toBeGreaterThan(0);
+      }
+    }
+    const songsOf = (decade: "80s" | "90s" | "00s", name: string) =>
+      GENRE_BANDS[decade].find((b) => b.name === name)?.songs ?? [];
+    expect(songsOf("80s", "a-ha")).toContain("Take on Me");
+    expect(songsOf("90s", "Nirvana")).toContain("Smells Like Teen Spirit");
+    expect(songsOf("00s", "The Killers")).toContain("Mr. Brightside");
   });
 
   it("moves Five Finger Death Punch down to the small bands and While She Sleeps up to the big ones", () => {
@@ -195,6 +231,16 @@ describe("songPool", () => {
       track(4, 400, 1, "Cvety (Acoustic)"),
     ];
     expect(songPool(wildways, tracks).map((t) => t.id)).toEqual([3]);
+  });
+
+  it("keeps only a genre band's own songs, from its albums", () => {
+    const band = { id: 1, name: "Hit maker", albums: [7], songs: ["Hit"] };
+    const tracks = [
+      track(1, 900, 99, "Hit"), // another album
+      track(2, 500, 7, "Hit (2016 Remaster)"),
+      track(3, 800, 7, "Deep cut"),
+    ];
+    expect(songPool(band, tracks).map((t) => t.id)).toEqual([2]);
   });
 
   it("keeps every song of a band without a limit", () => {

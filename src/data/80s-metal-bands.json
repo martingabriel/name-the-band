@@ -1,0 +1,769 @@
+{
+  "genre": "80s metal",
+  "source": "The most famous metal and hard rock bands of the 1980s (heavy metal, thrash, glam). Each band plays only songs from its albums released 1980–1989 (album title → Deezer album IDs of its editions), 2026-12-12.",
+  "bands": [
+    {
+      "name": "Iron Maiden",
+      "deezerId": 931,
+      "albums": {
+        "Iron Maiden": [
+          78630352
+        ],
+        "Killers": [
+          78628862
+        ],
+        "The Number of the Beast": [
+          78648022
+        ],
+        "Piece of Mind": [
+          78648012
+        ],
+        "Powerslave": [
+          78629152
+        ],
+        "Somewhere in Time": [
+          78675632
+        ],
+        "Seventh Son of a Seventh Son": [
+          78677632
+        ]
+      }
+    },
+    {
+      "name": "Metallica",
+      "deezerId": 119,
+      "albums": {
+        "Kill 'Em All": [
+          14581190
+        ],
+        "Ride the Lightning": [
+          14581762
+        ],
+        "Master of Puppets": [
+          51001312
+        ],
+        "...And Justice for All": [
+          76955902
+        ]
+      }
+    },
+    {
+      "name": "Judas Priest",
+      "deezerId": 533,
+      "albums": {
+        "British Steel": [
+          98389
+        ],
+        "Point of Entry": [
+          98356
+        ],
+        "Screaming for Vengeance": [
+          99223
+        ],
+        "Defenders of the Faith": [
+          99224
+        ],
+        "Ram It Down": [
+          98721
+        ],
+        "Turbo": [
+          15252013
+        ]
+      }
+    },
+    {
+      "name": "Def Leppard",
+      "deezerId": 2557,
+      "albums": {
+        "On Through the Night": [
+          54473752,
+          136402212
+        ],
+        "High 'n' Dry": [
+          136397482,
+          54592632
+        ],
+        "Pyromania": [
+          54593152
+        ],
+        "Hysteria": [
+          54592642
+        ]
+      }
+    },
+    {
+      "name": "Mötley Crüe",
+      "deezerId": 531,
+      "albums": {
+        "Too Fast for Love": [
+          1070928482
+        ],
+        "Shout at the Devil": [
+          905264502
+        ],
+        "Theatre of Pain": [
+          906068972
+        ],
+        "Girls, Girls, Girls": [
+          901480362
+        ],
+        "Dr. Feelgood": [
+          901402342
+        ]
+      }
+    },
+    {
+      "name": "Guns N' Roses",
+      "deezerId": 663,
+      "albums": {
+        "Appetite for Destruction": [
+          66644212
+        ],
+        "G N' R Lies": [
+          117753
+        ]
+      }
+    },
+    {
+      "name": "Bon Jovi",
+      "deezerId": 637,
+      "albums": {
+        "Bon Jovi": [
+          7373433
+        ],
+        "7800° Fahrenheit": [
+          85606852
+        ],
+        "Slippery When Wet": [
+          70200002
+        ],
+        "New Jersey": [
+          7928636
+        ]
+      }
+    },
+    {
+      "name": "Ozzy Osbourne",
+      "deezerId": 823,
+      "albums": {
+        "Blizzard of Ozz": [
+          172861592
+        ],
+        "Diary of a Madman": [
+          1100653
+        ],
+        "Bark at the Moon": [
+          78194
+        ],
+        "The Ultimate Sin": [
+          1408517
+        ],
+        "No Rest for the Wicked": [
+          96036
+        ]
+      }
+    },
+    {
+      "name": "Dio",
+      "deezerId": 3038,
+      "albums": {
+        "Holy Diver": [
+          122740
+        ],
+        "The Last in Line": [
+          104440
+        ],
+        "Sacred Heart": [
+          10916282
+        ],
+        "Dream Evil": [
+          119047
+        ]
+      }
+    },
+    {
+      "name": "Megadeth",
+      "deezerId": 3487,
+      "albums": {
+        "Killing Is My Business... and Business Is Good!": [
+          1210707,
+          60221402
+        ],
+        "Peace Sells... but Who's Buying?": [
+          299175,
+          1152715
+        ],
+        "So Far, So Good... So What!": [
+          53592062
+        ]
+      }
+    },
+    {
+      "name": "Slayer",
+      "deezerId": 3048,
+      "albums": {
+        "Show No Mercy": [
+          8991837
+        ],
+        "Hell Awaits": [
+          8986673
+        ],
+        "Reign in Blood": [
+          572338011
+        ],
+        "South of Heaven": [
+          6443119
+        ]
+      }
+    },
+    {
+      "name": "Anthrax",
+      "deezerId": 3580,
+      "albums": {
+        "Fistful of Metal": [
+          9351464
+        ],
+        "Spreading the Disease": [
+          125789
+        ],
+        "Among the Living": [
+          119067
+        ],
+        "State of Euphoria": [
+          245775
+        ]
+      }
+    },
+    {
+      "name": "Scorpions",
+      "deezerId": 863,
+      "albums": {
+        "Animal Magnetism": [
+          901410872
+        ],
+        "Blackout": [
+          901411042
+        ],
+        "Love at First Sting": [
+          906325682
+        ],
+        "Savage Amusement": [
+          900628552
+        ]
+      }
+    },
+    {
+      "name": "AC/DC",
+      "deezerId": 115,
+      "albums": {
+        "Back in Black": [
+          9410100
+        ],
+        "For Those About to Rock (We Salute You)": [
+          9410098
+        ],
+        "Flick of the Switch": [
+          9410094
+        ],
+        "Fly on the Wall": [
+          9410090
+        ],
+        "Who Made Who": [
+          9410092
+        ],
+        "Blow Up Your Video": [
+          9410088
+        ]
+      }
+    },
+    {
+      "name": "Van Halen",
+      "deezerId": 1168,
+      "albums": {
+        "1984": [
+          9884672
+        ],
+        "5150": [
+          356698,
+          491542595
+        ],
+        "Women and Children First": [
+          9900210
+        ],
+        "Fair Warning": [
+          9908222
+        ],
+        "Diver Down": [
+          9900222
+        ],
+        "OU812": [
+          491544255,
+          271493
+        ]
+      }
+    },
+    {
+      "name": "Twisted Sister",
+      "deezerId": 3004,
+      "albums": {
+        "Stay Hungry": [
+          905328852
+        ]
+      }
+    },
+    {
+      "name": "Quiet Riot",
+      "deezerId": 5732,
+      "albums": {
+        "Metal Health": [
+          111858,
+          1503158
+        ],
+        "Condition Critical": [
+          116712
+        ],
+        "QR III": [
+          116777
+        ]
+      }
+    },
+    {
+      "name": "Ratt",
+      "deezerId": 7738,
+      "albums": {
+        "Out of the Cellar": [
+          901481772
+        ],
+        "Invasion of Your Privacy": [
+          901222002
+        ],
+        "Dancing Undercover": [
+          901481802
+        ],
+        "Reach for the Sky": [
+          900664952
+        ]
+      }
+    },
+    {
+      "name": "Poison",
+      "deezerId": 5733,
+      "albums": {
+        "Look What the Cat Dragged In": [
+          302163
+        ],
+        "Open Up and Say... Ahh!": [
+          61417752
+        ]
+      }
+    },
+    {
+      "name": "Skid Row",
+      "deezerId": 3019,
+      "albums": {
+        "Skid Row": [
+          905329042
+        ]
+      }
+    },
+    {
+      "name": "Whitesnake",
+      "deezerId": 9053,
+      "albums": {
+        "Ready an' Willing": [
+          6525217
+        ],
+        "Come an' Get It": [
+          6523142
+        ],
+        "Saints & Sinners": [
+          6523146
+        ],
+        "Slide It In": [
+          887300092,
+          887300252
+        ],
+        "Whitesnake": [
+          887300492
+        ],
+        "Slip of the Tongue": [
+          887300042
+        ]
+      }
+    },
+    {
+      "name": "Europe",
+      "deezerId": 1903,
+      "albums": {
+        "Europe": [
+          1442661,
+          116798,
+          1383311
+        ],
+        "Wings of Tomorrow": [
+          114926
+        ],
+        "The Final Countdown": [
+          97615
+        ],
+        "Out of This World": [
+          114801
+        ]
+      }
+    },
+    {
+      "name": "Accept",
+      "deezerId": 5761,
+      "albums": {
+        "Breaker": [
+          6303476
+        ],
+        "Restless and Wild": [
+          1518090
+        ],
+        "Balls to the Wall": [
+          97648,
+          1455314
+        ],
+        "Metal Heart": [
+          121275
+        ],
+        "Russian Roulette": [
+          116602
+        ],
+        "Eat the Heat": [
+          1213745
+        ]
+      }
+    },
+    {
+      "name": "Saxon",
+      "deezerId": 8552,
+      "albums": {
+        "Wheels of Steel": [
+          900581072
+        ],
+        "Strong Arm of the Law": [
+          901493572
+        ],
+        "Denim and Leather": [
+          901194242,
+          901407632
+        ],
+        "Power & the Glory": [
+          900581242,
+          901444972
+        ],
+        "Crusader": [
+          891183842,
+          901194262
+        ]
+      }
+    },
+    {
+      "name": "Motörhead",
+      "deezerId": 2996,
+      "albums": {
+        "Ace of Spades": [
+          906139012
+        ],
+        "Iron Fist": [
+          904927942
+        ],
+        "Another Perfect Day": [
+          904928012
+        ],
+        "Orgasmatron": [
+          904927742
+        ],
+        "Rock 'n' Roll": [
+          904928062
+        ]
+      }
+    },
+    {
+      "name": "W.A.S.P.",
+      "deezerId": 3016,
+      "albums": {
+        "W.A.S.P.": [
+          171272
+        ],
+        "The Last Command": [
+          142315
+        ],
+        "Inside the Electric Circus": [
+          465278
+        ],
+        "The Headless Children": [
+          465415
+        ]
+      }
+    },
+    {
+      "name": "Dokken",
+      "deezerId": 5294,
+      "albums": {
+        "Breaking the Chains": [
+          900598322
+        ],
+        "Tooth and Nail": [
+          902147312
+        ],
+        "Under Lock and Key": [
+          901261522
+        ],
+        "Back for the Attack": [
+          909591342
+        ]
+      }
+    },
+    {
+      "name": "Cinderella",
+      "deezerId": 8397,
+      "albums": {
+        "Night Songs": [
+          123901
+        ],
+        "Long Cold Winter": [
+          72069622
+        ]
+      }
+    },
+    {
+      "name": "Warrant",
+      "deezerId": 8202,
+      "albums": {
+        "Dirty Rotten Filthy Stinking Rich": [
+          1398531
+        ]
+      }
+    },
+    {
+      "name": "Testament",
+      "deezerId": 13193,
+      "albums": {
+        "The Legacy": [
+          339715,
+          608460422
+        ],
+        "The New Order": [
+          340029,
+          608453312
+        ],
+        "Practice What You Preach": [
+          476227
+        ]
+      }
+    },
+    {
+      "name": "Exodus",
+      "deezerId": 16737,
+      "albums": {
+        "Bonded by Blood": [
+          10599666
+        ],
+        "Pleasures of the Flesh": [
+          10599672
+        ],
+        "Fabulous Disaster": [
+          10599664
+        ]
+      }
+    },
+    {
+      "name": "Helloween",
+      "deezerId": 2582,
+      "albums": {
+        "Walls of Jericho": [
+          904918172,
+          902148502
+        ],
+        "Keeper of the Seven Keys Part I": [
+          892838552
+        ],
+        "Keeper of the Seven Keys Part II": [
+          892838572
+        ]
+      }
+    },
+    {
+      "name": "Queensrÿche",
+      "deezerId": 6016,
+      "albums": {
+        "The Warning": [
+          314744
+        ],
+        "Rage for Order": [
+          309213
+        ],
+        "Operation: Mindcrime": [
+          300907,
+          319767
+        ]
+      }
+    },
+    {
+      "name": "KISS",
+      "deezerId": 67,
+      "albums": {
+        "Unmasked": [
+          162122
+        ],
+        "Creatures of the Night": [
+          382771537
+        ],
+        "Lick It Up": [
+          119313
+        ],
+        "Animalize": [
+          162307
+        ],
+        "Asylum": [
+          118800
+        ],
+        "Crazy Nights": [
+          118801
+        ],
+        "Hot in the Shade": [
+          433401
+        ]
+      }
+    },
+    {
+      "name": "Black Sabbath",
+      "deezerId": 647,
+      "albums": {
+        "Heaven and Hell": [
+          900596582
+        ],
+        "Mob Rules": [
+          900581572
+        ]
+      }
+    },
+    {
+      "name": "Manowar",
+      "deezerId": 5530,
+      "albums": {
+        "Fighting the World": [
+          512852
+        ],
+        "Kings of Metal": [
+          512482
+        ]
+      }
+    },
+    {
+      "name": "Alice Cooper",
+      "deezerId": 687,
+      "albums": {
+        "Constrictor": [
+          118404
+        ],
+        "Raise Your Fist and Yell": [
+          124328
+        ],
+        "Trash": [
+          111863
+        ]
+      }
+    },
+    {
+      "name": "White Lion",
+      "deezerId": 5290,
+      "albums": {
+        "Pride": [
+          356310
+        ],
+        "Big Game": [
+          612791
+        ]
+      }
+    },
+    {
+      "name": "Great White",
+      "deezerId": 9919,
+      "albums": {
+        "Once Bitten": [
+          409633997
+        ],
+        "...Twice Shy": [
+          409664667
+        ]
+      }
+    },
+    {
+      "name": "Tesla",
+      "deezerId": 7117,
+      "albums": {
+        "Mechanical Resonance": [
+          240768
+        ],
+        "The Great Radio Controversy": [
+          162048
+        ]
+      }
+    },
+    {
+      "name": "Winger",
+      "deezerId": 3427,
+      "albums": {
+        "Winger": [
+          902134132
+        ],
+        "In the Heart of the Young": [
+          901481862
+        ]
+      }
+    },
+    {
+      "name": "L.A. Guns",
+      "deezerId": 94963,
+      "albums": {
+        "L.A. Guns": [
+          6788943
+        ],
+        "Cocked & Loaded": [
+          680281
+        ]
+      }
+    },
+    {
+      "name": "Mercyful Fate",
+      "deezerId": 1067,
+      "albums": {
+        "Melissa": [
+          262161432,
+          500987601
+        ],
+        "Don't Break the Oath": [
+          262203432
+        ]
+      }
+    },
+    {
+      "name": "Savatage",
+      "deezerId": 3708,
+      "albums": {
+        "Hall of the Mountain King": [
+          1662597
+        ],
+        "Gutter Ballet": [
+          1662545
+        ]
+      }
+    },
+    {
+      "name": "Venom",
+      "deezerId": 15775,
+      "albums": {
+        "Welcome to Hell": [
+          901495832
+        ],
+        "Black Metal": [
+          901495892
+        ]
+      }
+    }
+  ]
+}
